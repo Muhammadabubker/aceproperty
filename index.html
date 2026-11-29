@@ -131,13 +131,6 @@ async function uploadToFreeStorage(file) {
   }
   const data = await response.json();
   return data.secure_url;
-}
-  const CLOUDINARY_CLOUD_NAME = "tulzvcya";
-const CLOUDINARY_UPLOAD_PRESET = "aceproperty_unsigned";
-
-const response = await fetch(
-  `https://cloudinary.com{CLOUDINARY_CLOUD_NAME}/auto/upload`,
-  { method: "POST", body: formData }
 );
 
 </body>
