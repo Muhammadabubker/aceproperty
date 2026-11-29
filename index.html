@@ -111,5 +111,25 @@
 </footer>
 
 <script type="module" src="app.js"></script>
+  // Cloudinary Free Storage Configuration (Account: tulzvcya)
+const CLOUDINARY_CLOUD_NAME = "tulzvcya";
+const CLOUDINARY_UPLOAD_PRESET = "aceproperty_unsigned";
+
+async function uploadToFreeStorage(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+  const response = await fetch(
+    `https://cloudinary.com{CLOUDINARY_CLOUD_NAME}/auto/upload`,
+    { method: "POST", body: formData }
+  );
+
+  if (!response.ok) {
+    throw new Error("Cloudinary upload failed. Check preset 'aceproperty_unsigned'.");
+  }
+  const data = await response.json();
+  return data.secure_url;
+}
 </body>
 </html>
