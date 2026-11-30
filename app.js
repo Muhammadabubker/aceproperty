@@ -18,7 +18,7 @@ const auth = getAuth(app);
 
 let allProperties = [];
 let confirmationResult = null;
-  async function uploadToCloudinary(file) {
+async function uploadToCloudinary(file) {
   const fd = new FormData();
   fd.append("file", file);
   fd.append("upload_preset", "aceproperty_unsigned");
