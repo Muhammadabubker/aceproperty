@@ -25,7 +25,7 @@ async function uploadToCloudinary(file) {
   const fd = new FormData();
   fd.append("file", file);
   fd.append("upload_preset", "aceproperty_unsigned");
-  const res = await fetch("https://cloudinary.com", { method: "POST", body: fd });
+  const res = await fetch("https://cloudinary.com/aceproperty_unsigned", { method: "POST", body: fd });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error ? data.error.message : "Cloudinary upload failed");
   return data.secure_url;
