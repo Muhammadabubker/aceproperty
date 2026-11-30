@@ -1,6 +1,8 @@
-import { initializeApp } from "https://gstatic.com";
-import { getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc, updateDoc, increment, query, orderBy } from "https://gstatic.com";
-import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://gstatic.com";
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc, updateDoc, increment, query, orderBy } from "https://gstatic.com/aceproperty-8a02d.firebasestorage.app";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://gstatic.com/aceproperty-8a02d/authentication.app";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD-Use-VkEP4eXEEFQKtdZnNRdRRjMcldk",
@@ -16,6 +18,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
+
+</script>
 
 let allProperties = [];
 let confirmationResult = null;
