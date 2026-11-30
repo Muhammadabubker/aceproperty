@@ -111,9 +111,10 @@
 <footer>
   <p><strong>ACE PROPERTY</strong> — Direct Owners Contact (No Commission) | Helpline: +92-300-6604229</p>
 </footer>
- <script type="module" src="app.js?v=2"></script>
+
+  <script type="module" src="app.js?v=2"></script>
   // Cloudinary Free Storage Configuration (Account: tulzvcya)
-*-*-
+
 const CLOUDINARY_CLOUD_NAME = "tulzvcya";
 const CLOUDINARY_UPLOAD_PRESET = "aceproperty_unsigned";
 
@@ -126,13 +127,7 @@ async function uploadToFreeStorage(file) {
     `https://cloudinary.com{CLOUDINARY_CLOUD_NAME}/auto/upload`,
     { method: "POST", body: formData }
   );
-
-  if (!response.ok) {
-    throw new Error("Cloudinary upload failed. Check preset 'aceproperty_unsigned'.");
-  }
-  const data = await response.json();
-  return data.secure_url;
-);
-
+</footer>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>
