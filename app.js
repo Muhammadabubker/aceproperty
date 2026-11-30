@@ -1,6 +1,6 @@
-import { initializeApp } from "https://gstatic.com";
-import { getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc, updateDoc, increment, query, orderBy } from "https://gstatic.com";
-import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://gstatic.com";
+import { initializeApp } from "https://gstatic.co/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc, updateDoc, increment, query, orderBy } from "https://gstatic.com/firebase-firestore.js";
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://gstatic.com/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD-Use-VkEP4eXEEFQKtdZnNRdRRjMcldk",
