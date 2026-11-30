@@ -22,7 +22,7 @@ async function uploadToCloudinary(file) {
   const fd = new FormData();
   fd.append("file", file);
   fd.append("upload_preset", "aceproperty_unsigned");
-  const res = await fetch("https://cloudinary.com/", {
+  const res = await fetch("https://cloudinary.com//v1_1/tulzvcya/auto/upload", {
     method: "POST",
     body: fd
   });
