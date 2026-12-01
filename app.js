@@ -395,7 +395,6 @@ window.closeModal = function () {
 window.sendFirebaseOTP = async function () {
   const tid = document.getElementById("trx-id").value.trim();
   const phone = document.getElementById("viewer-phone").value.trim();
-*-*
 // 6. Save New Property & Media
 window.handleFormSubmit = async function (e) {
   e.preventDefault();
