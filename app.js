@@ -22,6 +22,7 @@ let confirmationResult = null;
 
 // 1. Upload Media to Cloudinary (tulzvcya / aceproperty_unsigned)
 async function uploadToCloudinary(file) {
+  console.log("1. Uploading file to Cloudinary:", file.name);
   const fd = new FormData();
   fd.append("file", file);
   fd.append("upload_preset", "aceproperty_unsigned");
@@ -30,10 +31,13 @@ async function uploadToCloudinary(file) {
     body: fd
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error ? data.error.message : "Cloudinary upload failed");
+  if (!res.ok) {
+    console.error("Cloudinary Error:", data);
+    throw new Error(data.error ? data.error.message : "Cloudinary upload failed");
+  }
+  console.log("2. Cloudinary Success URL:", data.secure_url);
   return data.secure_url;
 }
-
 // 2. Interactive Map Preview & Current GPS Picker for Seller
 window.updateMapPreview = function () {
   const val = document.getElementById("mapUrl")?.value.trim();
