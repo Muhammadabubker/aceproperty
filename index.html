@@ -5,9 +5,13 @@
   <meta name="google-site-verification" content="google0181069514a3e6f4" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ACE PROPERTY | Direct Owners Contact — No Commission | Global Real Estate</title>
-  <meta name="description" content="Buy, sell, and rent Commercial, Domestic, and Industrial properties globally on ACE PROPERTY. Direct Owners contact with no commission, interactive Google Maps, 3+ photos, and installment plans.">
+  <meta name="description" content="Buy, sell, and rent Commercial, Domestic, and Industrial properties globally on ACE PROPERTY. Direct Owners contact with no commission, interactive Google Maps pins, and 3+ photos.">
   <link rel="canonical" href="https://github.io">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏢</text></svg>">
+
+  <!-- Interactive Map Library (Free, Zero API Billing Required) -->
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <script src="https://unpkg.com"></script>
 
   <!-- Google Analytics -->
   <script async src="https://googletagmanager.com"></script>
@@ -21,105 +25,82 @@
   <style>
     :root {
       --primary: #0f2942;
-      --secondary: #1d4ed8;
       --accent: #d97706;
       --bg: #f8fafc;
       --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
+      --text: #1e293b;
+      --border: #cbd5e1;
       --success: #15803d;
       --danger: #b91c1c;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.5; }
 
-    /* Modern Header */
-    header { background: linear-gradient(135deg, #091e36 0%, #1e3a8a 100%); color: #fff; padding: 28px 16px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-    header h1 { font-size: 32px; letter-spacing: 1.5px; font-weight: 800; }
-    header p { color: #cbd5e1; font-size: 15px; margin-top: 4px; }
+    /* Header & Live Counters */
+    header { background: linear-gradient(135deg, #0f2942, #1d4ed8); color: #fff; padding: 26px 15px; text-align: center; }
+    header h1 { font-size: 32px; letter-spacing: 1px; font-weight: 800; }
+    header p { color: #e2e8f0; font-size: 15px; margin-top: 4px; }
     .counters { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-    .counter-box { background: rgba(255,255,255,0.12); backdrop-filter: blur(4px); padding: 7px 14px; border-radius: 20px; font-size: 13px; border: 1px solid rgba(255,255,255,0.2); }
+    .counter-box { background: rgba(255,255,255,0.15); padding: 7px 14px; border-radius: 20px; font-size: 13px; }
     .counter-box strong { color: #fbbf24; font-size: 15px; }
 
-    /* Caution Policy Banner */
-    .caution-banner { max-width: 1200px; margin: 18px auto; background: #fffbeb; color: #92400e; border: 1px solid #fde68a; border-left: 5px solid var(--accent); padding: 14px 18px; border-radius: 8px; font-size: 14px; }
+    .caution-banner { max-width: 1200px; margin: 16px auto; background: #fffbeb; color: #92400e; border-left: 5px solid var(--accent); padding: 12px 18px; border-radius: 6px; font-size: 13.5px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+    .container { max-width: 1200px; margin: 20px auto; padding: 0 15px; }
+    .section-title { color: var(--primary); font-size: 22px; margin-bottom: 14px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
 
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
-    .section-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin: 24px 0 16px; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
-    .section-header h2 { color: var(--primary); font-size: 22px; font-weight: 800; }
-
-    /* Filter & Search Bar */
+    /* Filter Bar */
     .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; align-items: center; }
-    .filter-btn { padding: 8px 16px; border: 1px solid var(--border); background: #fff; color: var(--primary); border-radius: 20px; cursor: pointer; font-weight: 600; font-size: 13px; transition: 0.2s; }
-    .filter-btn.active, .filter-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .search-input { padding: 9px 16px; border: 1px solid #cbd5e1; border-radius: 20px; font-size: 13px; min-width: 250px; background: #fff; }
+    .filter-btn { padding: 8px 16px; border: 1px solid var(--primary); background: #fff; color: var(--primary); border-radius: 20px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .filter-btn.active, .filter-btn:hover { background: var(--primary); color: #fff; }
+    .search-input { padding: 8px 15px; border: 1px solid var(--border); border-radius: 20px; font-size: 13px; min-width: 250px; }
 
-    /* SEPARATED PROPERTY CARD DESIGN (Visual Media Block + Data Information Block) */
-    .listings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 24px; margin-bottom: 40px; }
-    .prop-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); display: flex; flex-direction: column; }
+    /* SEPARATED MEDIA & DATA PROPERTY CARDS */
+    .listings-grid { display: flex; flex-direction: column; gap: 26px; margin-bottom: 45px; }
+    .prop-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,0.06); display: grid; grid-template-columns: 1fr 1.25fr; }
+    @media (max-width: 850px) { .prop-card { grid-template-columns: 1fr; } }
 
-    /* 1. Separate Visual Gallery Container */
-    .media-section { background: #0f172a; padding: 10px; border-bottom: 2px solid var(--border); }
-    .media-label { color: #e2e8f0; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; display: flex; justify-content: space-between; }
-    .gallery-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 6px; height: 200px; }
-    .gallery-grid img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; cursor: pointer; transition: 0.2s; border: 1px solid rgba(255,255,255,0.15); }
-    .gallery-grid img:hover { opacity: 0.9; }
-    .gallery-stack { display: grid; grid-template-rows: 1fr 1fr; gap: 6px; height: 200px; }
-    .media-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .media-pill { background: rgba(255,255,255,0.14); color: #fff; text-decoration: none; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px; }
+    /* Left Panel: Dedicated Picture Gallery */
+    .media-panel { background: #0f172a; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; }
+    .main-photo { width: 100%; height: 260px; object-fit: cover; border-radius: 8px; border: 1px solid #334155; }
+    .thumb-row { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; padding-bottom: 4px; }
+    .thumb-img { width: 68px; height: 52px; object-fit: cover; border-radius: 5px; cursor: pointer; border: 2px solid transparent; opacity: 0.8; }
+    .thumb-img:hover, .thumb-img.active { border-color: #fbbf24; opacity: 1; }
+    .media-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .media-pill { background: rgba(255,255,255,0.12); color: #f8fafc; padding: 5px 10px; border-radius: 5px; font-size: 12px; text-decoration: none; font-weight: 600; }
     .media-pill:hover { background: var(--accent); }
 
-    /* 2. Separate Structured Data Information Container */
-    .data-section { padding: 18px; flex: 1; display: flex; flex-direction: column; background: #ffffff; }
-    .badges-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .badge { padding: 3px 9px; border-radius: 5px; font-size: 11px; font-weight: 700; color: #fff; background: var(--primary); }
+    /* Right Panel: Dedicated Structured Data Information */
+    .data-panel { padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
+    .badge { display: inline-block; background: var(--primary); color: #fff; padding: 3px 9px; border-radius: 4px; font-size: 11px; font-weight: 700; margin-right: 4px; }
     .badge-role { background: var(--accent); }
-    .badge-id { background: #0f766e; }
-    .prop-price { font-size: 22px; font-weight: 800; color: var(--success); margin-bottom: 4px; }
-    .prop-rent { font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 12px; }
+    .prop-price { font-size: 22px; font-weight: 800; color: var(--success); margin: 8px 0; }
+    .specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; margin: 8px 0; font-size: 13px; }
+    .spec-item strong { color: #0f2942; }
 
-    /* Structured Data Specs Table/Grid */
-    .specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px; font-size: 12.5px; }
-    .spec-item { display: flex; flex-direction: column; }
-    .spec-key { color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; }
-    .spec-val { color: var(--text); font-weight: 600; }
-    .spec-full { grid-column: 1 / -1; border-top: 1px dashed #cbd5e1; padding-top: 6px; margin-top: 2px; }
+    /* Dual Contacts */
+    .agent-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 9px 12px; border-radius: 6px; font-size: 13px; margin-top: 10px; color: #1e3a8a; }
+    .locked-box { background: #fef2f2; border: 1px dashed var(--danger); padding: 11px; border-radius: 6px; margin-top: 8px; font-size: 13px; }
+    .unlocked-box { background: #f0fdf4; border: 1px solid var(--success); padding: 11px; border-radius: 6px; margin-top: 8px; font-size: 13px; }
+    .btn-unlock { background: var(--accent); color: #fff; border: none; padding: 9px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; margin-top: 8px; width: 100%; font-size: 13px; }
 
-    /* Dual Contact Boxes */
-    .agent-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px 12px; border-radius: 8px; font-size: 13px; color: #1e3a8a; margin-bottom: 8px; }
-    .locked-box { background: #fef2f2; border: 1px dashed #f87171; padding: 12px; border-radius: 8px; font-size: 13px; }
-    .unlocked-box { background: #f0fdf4; border: 1px solid #4ade80; padding: 12px; border-radius: 8px; font-size: 13px; }
-    .btn-unlock { background: var(--accent); color: #fff; border: none; padding: 10px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; margin-top: 8px; width: 100%; font-size: 13px; }
-    .btn-unlock:hover { background: #b45309; }
-
-    /* Registration Form & Interactive Map Selector */
-    .form-card { background: var(--card); padding: 28px; border-radius: 12px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.07); margin-bottom: 40px; border-top: 5px solid var(--primary); }
-    .form-subhead { font-size: 15px; font-weight: 800; color: var(--primary); margin: 18px 0 10px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-bottom: 14px; }
+    /* Registration Form & Interactive Map Picker */
+    .card { background: var(--card); padding: 26px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); margin-bottom: 40px; border-top: 4px solid var(--primary); }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; margin-bottom: 15px; }
     .form-group { display: flex; flex-direction: column; }
     label { font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #1e293b; }
-    input, select { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; background: #fff; }
-    input:focus, select:focus { outline: none; border-color: var(--secondary); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12); }
-
-    /* Interactive Seller Map Box */
-    .map-picker-box { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px; margin: 14px 0; }
-    .map-controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    .btn-map { background: var(--secondary); color: #fff; border: none; padding: 9px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .btn-gps { background: #0f766e; color: #fff; border: none; padding: 9px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .live-map-frame { width: 100%; height: 240px; border: 1px solid #94a3b8; border-radius: 8px; background: #e2e8f0; }
-
-    .checkbox-group { display: flex; flex-wrap: wrap; gap: 16px; padding: 8px 0; }
-    .checkbox-group label { font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer; }
-    .btn-submit { background: var(--success); color: #fff; border: none; padding: 16px 24px; font-size: 16px; font-weight: 800; border-radius: 8px; cursor: pointer; width: 100%; margin-top: 16px; box-shadow: 0 4px 10px rgba(21, 128, 61, 0.25); }
-    .btn-submit:hover { background: #166534; }
+    input, select { padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; background: #fff; }
+    .map-picker-box { border: 1px solid var(--border); border-radius: 8px; padding: 14px; background: #f8fafc; margin-bottom: 16px; }
+    #seller-map-picker { height: 270px; width: 100%; border-radius: 6px; border: 1px solid #94a3b8; margin-top: 8px; z-index: 1; }
+    .btn-gps { background: #1d4ed8; color: #fff; border: none; padding: 7px 12px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .checkbox-group { display: flex; flex-wrap: wrap; gap: 14px; padding: 6px 0; }
+    .checkbox-group label { font-weight: 500; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .btn-submit { background: var(--success); color: #fff; border: none; padding: 15px; font-size: 16px; font-weight: 700; border-radius: 6px; cursor: pointer; width: 100%; margin-top: 12px; }
 
     /* Modal */
-    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.7); justify-content: center; align-items: center; z-index: 1000; }
-    .modal-content { background: #fff; padding: 24px; border-radius: 12px; max-width: 440px; width: 92%; box-shadow: 0 12px 28px rgba(0,0,0,0.25); }
-    .close-btn { float: right; font-size: 24px; cursor: pointer; font-weight: bold; color: #64748b; }
-
-    footer { background: #091e36; color: #cbd5e1; text-align: center; padding: 22px; font-size: 13px; margin-top: 30px; }
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); justify-content: center; align-items: center; z-index: 1000; }
+    .modal-content { background: #fff; padding: 24px; border-radius: 10px; max-width: 440px; width: 92%; }
+    .close-btn { float: right; font-size: 24px; cursor: pointer; font-weight: bold; }
+    footer { background: var(--primary); color: #cbd5e1; text-align: center; padding: 20px; font-size: 13px; }
   </style>
 </head>
 <body>
@@ -129,5 +110,46 @@
   <p>Direct Owners Contact — No Commission | Global Real Estate Portal & App</p>
   <div class="counters">
     <div class="counter-box">👁️ Visitors: <strong id="visitor-count">1,050</strong></div>
-    <div class="counter-box">🏢 Total: <strong id="total-count">0</strong></div>
+    <div class="counter-box">🏢 Total Listed: <strong id="total-count">0</strong></div>
     <div class="counter-box">🏪 Commercial: <strong id="comm-count">0</strong></div>
+    <div class="counter-box">🏠 Domestic: <strong id="dom-count">0</strong></div>
+    <div class="counter-box">🏭 Industrial: <strong id="ind-count">0</strong></div>
+  </div>
+</header>
+
+<div class="caution-banner">
+  <strong>⚠️ DIRECT OWNER VERIFICATION POLICY:</strong>
+  Every listing displays the <strong>1st Phone (Agent/Reference)</strong> publicly, while the <strong>2nd Phone (Direct Owner) & Exact Address</strong> stay hidden. Pay <strong>$10 (or equivalent PKR)</strong> via <strong>JazzCash / EasyPaisa / SadaPay (03006604229)</strong> or <strong>$25 Foreign</strong> + <strong>Mobile OTP</strong> to reveal Direct Owner contact.
+</div>
+
+<div class="container">
+  <div class="section-title">
+    <span>🌍 Live Global Property Listings (Pictures & Data Separated)</span>
+    <a href="#register-section" style="background:var(--accent); color:#fff; padding:8px 14px; border-radius:6px; text-decoration:none; font-size:14px; font-weight:bold;">➕ Post Property</a>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterProps('All', this)">All Properties</button>
+    <button class="filter-btn" onclick="filterProps('Commercial', this)">Commercial</button>
+    <button class="filter-btn" onclick="filterProps('Domestic', this)">Domestic</button>
+    <button class="filter-btn" onclick="filterProps('Industrial', this)">Industrial</button>
+    <button class="filter-btn" onclick="filterProps('Agricultural / Other', this)">Agricultural / Other</button>
+     <script type="module" src="app.js?v=2"></script>
+  // Cloudinary Free Storage Configuration (Account: tulzvcya)
+
+const CLOUDINARY_CLOUD_NAME = "tulzvcya";
+const CLOUDINARY_UPLOAD_PRESET = "aceproperty_unsigned";
+
+async function uploadToFreeStorage(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+  const response = await fetch(
+    `https://cloudinary.com{CLOUDINARY_CLOUD_NAME}/auto/upload`,
+    { method: "POST", body: formData }
+  );
+</footer>
+<script type="module" src="app.js?v=3"></script>
+</body>
+</html>
