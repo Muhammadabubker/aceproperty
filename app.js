@@ -201,3 +201,40 @@ window.handleFormSubmit = async function (e) {
       rent: document.getElementById("rent").value || "N/A",
       installments: document.getElementById("installments").value || "Cash Only",
       area: document.getElementById("area").value,
+
+  window.sendFirebaseOTP = async function () {
+  const tid = document.getElementById("trx-id").value.trim();
+  const phone = document.getElementById("viewer-phone").value.trim();
+  if (!tid || !phone.startsWith("+")) return alert("Enter Payment TID and phone with + country code.");
+  try {
+    confirmationResult = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
+    document.getElementById("otp-verify-section").style.display = "block";
+    alert("OTP sent to " + phone);
+  } catch (err) {
+    alert("OTP Error: " + err.message);
+  }
+};
+
+window.verifyOTPAndUnlock = async function () {
+  const code = document.getElementById("otp-code").value.trim();
+  const docId = document.getElementById("selected-prop-id").value;
+  try {
+    await confirmationResult.confirm(code);
+    await addDoc(collection(db, "payment_verifications"), {
+      propertyDocId: docId,
+      transactionId: document.getElementById("trx-id").value.trim(),
+      viewerPhone: document.getElementById("viewer-phone").value.trim(),
+      timestamp: Date.now()
+    });
+    localStorage.setItem("unlocked_" + docId, "true");
+    closeModal();
+    renderListings(allProperties);
+    alert("OTP Verified! Owner number unlocked.");
+  } catch (err) {
+    alert("Invalid OTP code.");
+  }
+};
+
+updateVisitors();
+loadCloudProperties();
+     
