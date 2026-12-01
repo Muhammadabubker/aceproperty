@@ -217,7 +217,6 @@ window.handleFormSubmit = async function (e) {
       exactAddress: document.getElementById("exactAddress").value,
       createdAt: Date.now()
     });
-
     alert("Property published globally!");
     document.getElementById("property-form").reset();
     await loadCloudProperties();
