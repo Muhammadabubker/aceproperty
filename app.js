@@ -167,7 +167,6 @@ window.renderListings = function (list) {
       </div>`;
   });
 };
-
 // 6. Save New Property & Media
 window.handleFormSubmit = async function (e) {
   e.preventDefault();
@@ -184,10 +183,10 @@ window.handleFormSubmit = async function (e) {
       imageUrls.push(await uploadToCloudinary(picFiles[i]));
     }
 
-    const mapFile = document.getElementById("mapScreenshot")?.files;
+    const mapFile = document.getElementById("mapScreenshot")?.files[0];
     const mapShotUrl = mapFile ? await uploadToCloudinary(mapFile) : "";
 
-    const vidFile = document.getElementById("videoClip")?.files;
+    const vidFile = document.getElementById("videoClip")?.files[0];
     const videoUrl = vidFile ? await uploadToCloudinary(vidFile) : "";
 
     const utilities = Array.from(document.querySelectorAll(".util-chk:checked")).map(c => c.value).join(", ");
@@ -201,6 +200,41 @@ window.handleFormSubmit = async function (e) {
       rent: document.getElementById("rent").value || "N/A",
       installments: document.getElementById("installments").value || "Cash Only",
       area: document.getElementById("area").value,
+      coveredArea: document.getElementById("coveredArea").value || "N/A",
+      condition: document.getElementById("condition").value,
+      floorsShops: document.getElementById("floorsShops").value || "N/A",
+      roomsBaths: document.getElementById("roomsBaths").value || "N/A",
+      finish: document.getElementById("finish").value,
+      approach: document.getElementById("approach").value || "N/A",
+      qualities: document.getElementById("qualities").value,
+      utilities: utilities || "Standard",
+      mapUrl: document.getElementById("mapUrl").value,
+      images: imageUrls,
+      mapShotUrl: mapShotUrl,
+      videoUrl: videoUrl,
+      agentPhone: document.getElementById("agentPhone").value,
+      ownerPhone: document.getElementById("ownerPhone").value,
+      exactAddress: document.getElementById("exactAddress").value,
+      createdAt: Date.now()
+    });
+
+    alert("Property published globally!");
+    document.getElementById("property-form").reset();
+    await loadCloudProperties();
+  } catch (err) {
+    alert("Error: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "Publish Property Globally on ACE PROPERTY";
+  }
+};
+
+window.filterProps = function (cat, btn) {
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderListings(cat === "All" ? allProperties : allProperties.filter(p => p.category === cat));
+};
+
 window.openUnlockModal = function (docId) {
   document.getElementById("selected-prop-id").value = docId;
   document.getElementById("unlock-modal").style.display = "flex";
@@ -248,3 +282,4 @@ window.verifyOTPAndUnlock = async function () {
 
 updateVisitors();
 loadCloudProperties();
+
