@@ -143,6 +143,10 @@ const CLOUDINARY_UPLOAD_PRESET = "aceproperty_unsigned";
 async function uploadToFreeStorage(file) {
   const formData = new FormData();
   formData.append("file", file);
+  <form id="property-form" onsubmit="handleFormSubmit(event)">
+type="submit":
+<button type="submit" class="btn-submit">Publish Property Globally on ACE PROPERTY</button>
+
   formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
 
   const response = await fetch(
