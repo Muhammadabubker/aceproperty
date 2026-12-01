@@ -4,8 +4,8 @@ import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.g
 
 const firebaseConfig = {
   apiKey: "AIzaSyD-Use-VkEP4eXEEFQKtdZnNRdRRjMcldk",
-  authDomain: "://firebaseapp.com",
-  databaseURL: "https://firebaseio.com",
+  authDomain: "aceproperty-8a02d.firebaseapp.com",
+  databaseURL: "https://aceproperty-8a02d-default-rtdb.firebaseio.com",
   projectId: "aceproperty-8a02d",
   storageBucket: "aceproperty-8a02d.firebasestorage.app",
   messagingSenderId: "195642216443",
@@ -171,6 +171,231 @@ window.renderListings = function (list) {
       </div>`;
   });
 };
+// Initialize Clickable Seller Map Picker (Leaflet)
+let sellerMap, sellerMarker;
+window.addEventListener("DOMContentLoaded", () => {
+  const mapDiv = document.getElementById("seller-map-picker");
+  if (mapDiv && typeof L !== "undefined") {
+    sellerMap = L.map("seller-map-picker").setView([31.4504, 73.1350], 12); // Faisalabad default
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap"
+    }).addTo(sellerMap);
+    sellerMarker = L.marker([31.4504, 73.1350], { draggable: true }).addTo(sellerMap);
+
+    const setCoords = (lat, lng) => {
+      const val = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+      const input = document.getElementById("mapUrl");
+      if (input) input.value = val;
+    };
+
+    sellerMap.on("click", (e) => {
+      sellerMarker.setLatLng(e.latlng);
+      setCoords(e.latlng.lat, e.latlng.lng);
+    });
+    sellerMarker.on("dragend", () => {
+      const pos = sellerMarker.getLatLng();
+      setCoords(pos.lat, pos.lng);
+    });
+  }
+});
+
+window.useMyGPSLocation = function () {
+  if (!navigator.geolocation) return alert("GPS not supported on this browser.");
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const { latitude, longitude } = pos.coords;
+      const input = document.getElementById("mapUrl");
+      if (input) input.value = `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+      if (sellerMap && sellerMarker) {
+        sellerMap.setView([latitude, longitude], 15);
+        sellerMarker.setLatLng([latitude, longitude]);
+      }
+    },
+    () => alert("Please allow location access or click directly on the map.")
+  );
+};
+
+// Switch Main Photo When Thumbnail Clicked
+window.switchMainPhoto = function (cardIdx, imgUrl, thumbEl) {
+  const mainImg = document.getElementById(`main-photo-${cardIdx}`);
+  if (mainImg) mainImg.src = imgUrl;
+  thumbEl.parentElement.querySelectorAll(".thumb-img").forEach(t => t.classList.remove("active"));
+  thumbEl.classList.add("active");
+};
+
+// 5. Render Separate Pictures (Left) + Separate Data Info (Right)
+window.renderListings = function (list) {
+  const grid = document.getElementById("listings-grid");
+  if (!grid) return;
+  grid.innerHTML = "";
+
+  const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+  setTxt("total-count", allProperties.length);
+  setTxt("comm-count", allProperties.filter(p => p.category === "Commercial").length);
+  setTxt("dom-count", allProperties.filter(p => p.category === "Domestic").length);
+  setTxt("ind-count", allProperties.filter(p => p.category === "Industrial").length);
+
+  if (list.length === 0) {
+    grid.innerHTML = "<p style='padding:20px; text-align:center;'>No properties found. Add the first property below!</p>";
+    return;
+  }
+
+  list.forEach((p, idx) => {
+    const imgs = Array.isArray(p.images) ? p.images : [];
+    const unlocked = localStorage.getItem("unlocked_" + p.docId) === "true";
+    const mapQuery = encodeURIComponent(p.mapUrl || p.qualities || "Faisalabad, Pakistan");
+
+    const thumbsHTML = imgs.map((url, i) =>
+      `<img src="${url}" class="thumb-img ${i === 0 ? "active" : ""}" onclick="switchMainPhoto(${idx}, '${url}', this)" alt="Photo ${i + 1}">`
+    ).join("");
+
+    const contactHTML = unlocked
+      ? `<div class="unlocked-box">
+           <strong>✅ 2nd Phone (Direct Owner):</strong> <a href="tel:${p.ownerPhone}">${p.ownerPhone}</a><br>
+           <strong>📍 Exact Address:</strong> ${p.exactAddress}
+         </div>`
+      : `<div class="locked-box">
+           <strong>🔒 2nd Phone (Direct Owner) & Exact Address Hidden</strong><br>
+           Pay <b>$10 (or eq. PKR)</b> via JazzCash / EasyPaisa / SadaPay to <b>03006604229</b> or <b>$25 Foreign</b>.<br>
+           <button class="btn-unlock" onclick="openUnlockModal('${p.docId}')">Verify Payment & OTP to Unlock Owner No.</button>
+         </div>`;
+
+    grid.innerHTML += `
+      <div class="prop-card">
+        <!-- LEFT PANEL: SEPARATE PICTURES & MEDIA -->
+        <div class="media-panel">
+          <div>
+            <img id="main-photo-${idx}" src="${imgs || ""}" class="main-photo" alt="Property Photo">
+            <div class="thumb-row">${thumbsHTML}</div>
+          </div>
+          <div class="media-links">
+            <a class="media-pill" href="https://google.com{mapQuery}" target="_blank">🗺️ Open Google Map</a>
+            ${p.mapShotUrl ? `<a class="media-pill" href="${p.mapShotUrl}" target="_blank">🖼️ Map Screenshot</a>` : ""}
+            ${p.videoUrl ? `<a class="media-pill" href="${p.videoUrl}" target="_blank">🎥 Video Clip</a>` : ""}
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL: SEPARATE DATA INFORMATION -->
+        <div class="data-panel">
+          <div>
+            <div>
+              <span class="badge badge-role">${p.role}</span>
+              <span class="badge">${p.category}</span>
+              <span class="badge" style="background:#475569;">${p.road}</span>
+              <span class="badge" style="background:#0f766e;">${p.id}</span>
+            </div>
+            <div class="prop-price">${p.demand} <small style="font-size:13px; color:#64748b;">(Rent: ${p.rent})</small></div>
+
+            <div class="specs-grid">
+              <div class="spec-item"><strong>Location:</strong> ${p.qualities}</div>
+              <div class="spec-item"><strong>Area:</strong> ${p.area} (Cov: ${p.coveredArea})</div>
+              <div class="spec-item"><strong>Floors/Shops:</strong> ${p.floorsShops}</div>
+              <div class="spec-item"><strong>Rooms/Baths:</strong> ${p.roomsBaths}</div>
+              <div class="spec-item"><strong>Condition:</strong> ${p.condition} (${p.finish})</div>
+              <div class="spec-item"><strong>Utilities:</strong> ${p.utilities}</div>
+              <div class="spec-item"><strong>Approach:</strong> ${p.approach}</div>
+              <div class="spec-item"><strong>Installments:</strong> ${p.installments}</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="agent-box"><strong>📞 1st Phone (Agent / Reference):</strong> ${p.agentPhone}</div>
+            ${contactHTML}
+          </div>
+        </div>
+      </div>`;
+  });
+};
+
+// 6. Save New Property & Media
+window.handleFormSubmit = async function (e) {
+  e.preventDefault();
+  const picFiles = document.getElementById("pictures")?.files;
+  if (!picFiles || picFiles.length < 3) return alert("Select at least 3 actual pictures.");
+
+  const btn = e.target.querySelector("button[type='submit']");
+  btn.disabled = true;
+  btn.innerText = "Uploading Pictures & Saving... Please Wait";
+
+  try {
+    const imageUrls = [];
+    for (let i = 0; i < picFiles.length; i++) {
+      imageUrls.push(await uploadToCloudinary(picFiles[i]));
+    }
+
+    const mapFile = document.getElementById("mapScreenshot")?.files;
+    const mapShotUrl = mapFile ? await uploadToCloudinary(mapFile) : "";
+
+    const vidFile = document.getElementById("videoClip")?.files;
+    const videoUrl = vidFile ? await uploadToCloudinary(vidFile) : "";
+
+    const utilities = Array.from(document.querySelectorAll(".util-chk:checked")).map(c => c.value).join(", ");
+
+    await addDoc(collection(db, "properties"), {
+      id: "ACE-" + Math.floor(1000 + Math.random() * 9000),
+      role: document.getElementById("role").value,
+      category: document.getElementById("category").value,
+      road: document.getElementById("road").value,
+      demand: document.getElementById("demand").value,
+      rent: document.getElementById("rent").value || "N/A",
+      installments: document.getElementById("installments").value || "Cash Only",
+      area: document.getElementById("area").value,
+      coveredArea: document.getElementById("coveredArea").value || "N/A",
+      condition: document.getElementById("condition").value,
+      floorsShops: document.getElementById("floorsShops").value || "N/A",
+      roomsBaths: document.getElementById("roomsBaths").value || "N/A",
+      finish: document.getElementById("finish").value,
+      approach: document.getElementById("approach").value || "N/A",
+      qualities: document.getElementById("qualities").value,
+      utilities: utilities || "Standard",
+      mapUrl: document.getElementById("mapUrl").value,
+      images: imageUrls,
+      mapShotUrl: mapShotUrl,
+      videoUrl: videoUrl,
+      agentPhone: document.getElementById("agentPhone").value,
+      ownerPhone: document.getElementById("ownerPhone").value,
+      exactAddress: document.getElementById("exactAddress").value,
+      createdAt: Date.now()
+    });
+
+    alert("Property published globally!");
+    document.getElementById("property-form").reset();
+    await loadCloudProperties();
+  } catch (err) {
+    alert("Error: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "🚀 Publish Property Globally on ACE PROPERTY";
+  }
+};
+
+window.filterProps = function (cat, btn) {
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderListings(cat === "All" ? allProperties : allProperties.filter(p => p.category === cat));
+};
+
+window.searchProps = function () {
+  const q = (document.getElementById("search-box")?.value || "").toLowerCase();
+  renderListings(allProperties.filter(p => JSON.stringify(p).toLowerCase().includes(q)));
+};
+
+window.openUnlockModal = function (docId) {
+  document.getElementById("selected-prop-id").value = docId;
+  document.getElementById("unlock-modal").style.display = "flex";
+  if (!window.recaptchaVerifier) {
+    window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "normal" });
+  }
+};
+
+window.closeModal = function () {
+  document.getElementById("unlock-modal").style.display = "none";
+};
+
+window.sendFirebaseOTP = async function () {
+  const tid = document.getElementById("trx-id").value.trim();
+  const phone = document.getElementById("viewer-phone").value.trim();
+*-*
 // 6. Save New Property & Media
 window.handleFormSubmit = async function (e) {
   e.preventDefault();
