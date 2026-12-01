@@ -14,8 +14,11 @@
   <script src="https://unpkg.com"></script>
 
   <!-- Google Analytics -->
-  <script async src="https://googletagmanager.com"></script>
-  <script>
+  <script type="module" src="https://unpkg.com/run"></script>
+<script type="text/ts">
+  import confetti from "canvas-confetti";
+  confetti({ particleCount: 80, spread: 70 });
+</script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
@@ -265,7 +268,6 @@
 <footer>
   <p><strong>ACE PROPERTY</strong> — Direct Owners Contact (No Commission) | Helpline: +92-300-6604229</p>
 </footer>
-
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>
