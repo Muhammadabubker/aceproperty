@@ -201,8 +201,19 @@ window.handleFormSubmit = async function (e) {
       rent: document.getElementById("rent").value || "N/A",
       installments: document.getElementById("installments").value || "Cash Only",
       area: document.getElementById("area").value,
+window.openUnlockModal = function (docId) {
+  document.getElementById("selected-prop-id").value = docId;
+  document.getElementById("unlock-modal").style.display = "flex";
+  if (!window.recaptchaVerifier) {
+    window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "normal" });
+  }
+};
 
-  window.sendFirebaseOTP = async function () {
+window.closeModal = function () {
+  document.getElementById("unlock-modal").style.display = "none";
+};
+
+window.sendFirebaseOTP = async function () {
   const tid = document.getElementById("trx-id").value.trim();
   const phone = document.getElementById("viewer-phone").value.trim();
   if (!tid || !phone.startsWith("+")) return alert("Enter Payment TID and phone with + country code.");
@@ -237,4 +248,3 @@ window.verifyOTPAndUnlock = async function () {
 
 updateVisitors();
 loadCloudProperties();
-     
