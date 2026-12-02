@@ -1,6 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { initializeFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc, updateDoc, increment, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-//import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getAuth, sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 
@@ -122,9 +121,6 @@ window.handleFormSubmit = async (e) => {
 
 window.filterProps = (c, b) => { document.querySelectorAll(".filter-btn").forEach(x => x.classList.remove("active")); b?.classList.add("active"); renderListings(c === "All" ? allProperties : allProperties.filter(p => p.category === c)); };
 window.searchProps = () => { const q = document.getElementById("search-box").value.toLowerCase(); renderListings(allProperties.filter(p => JSON.stringify(p).toLowerCase().includes(q))); };
-//window.openUnlockModal = id => { document.getElementById("selected-prop-id").value = id; document.getElementById("unlock-modal").style.display = "flex"; if (!window.recaptchaVerifier) window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "normal" }); };
-//window.closeModal = () => { document.getElementById("unlock-modal").style.display = "none"; };
-//window.sendFirebaseOTP = async () => { const tid = document.getElementById("trx-id").value.trim(), ph = document.getElementById("viewer-phone").value.trim(); if (!tid || !ph.startsWith("+")) return alert("Enter TID & +phone"); try { confirmationResult = await signInWithPhoneNumber(auth, ph, window.recaptchaVerifier); document.getElementById("otp-verify-section").style.display = "block"; alert("OTP sent"); } catch (e) { alert(e.message); } };
 window.openUnlockModal = function (docId) {
   document.getElementById("selected-prop-id").value = docId;
   document.getElementById("email-status-msg").innerText = "";
