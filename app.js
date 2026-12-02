@@ -151,7 +151,7 @@ window.sendFreeEmailLink = async function () {
 
   try {
     const actionCodeSettings = {
-      url: "https://github.io",
+      url: "muhammadabubker.github.io",
       handleCodeInApp: true
     };
     await sendSignInLinkToEmail(auth, email, actionCodeSettings);
