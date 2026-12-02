@@ -65,14 +65,19 @@ async function updateVisitors() {
   } catch (e) {}
 }
 
-window.loadCloudProperties = async () => {
+window.loadCloudProperties = async function () {
   const grid = document.getElementById("listings-grid");
   if (!grid) return;
+  grid.innerHTML = "<p style='padding:15px; text-align:center;'>Loading global properties...</p>";
   try {
-    const snap = await getDocs(query(collection(db, "properties"), orderBy("createdAt", "desc")));
-    allProperties = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+    const snap = await getDocs(collection(db, "properties"));
+    allProperties = snap.docs
+      .map(d => ({ docId: d.id, ...d.data() }))
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     renderListings(allProperties);
-  } catch (err) { grid.innerHTML = `<p style="color:red;">${err.message}</p>`; }
+  } catch (err) {
+    grid.innerHTML = `<p style="color:#b91c1c; padding:15px;">Error loading properties: ${err.message}</p>`;
+  }
 };
 
 window.renderListings = (list) => {
