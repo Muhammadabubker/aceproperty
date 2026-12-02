@@ -40,12 +40,30 @@ function initSellerMap() {
   sellerMarker.on("dragend", () => { const p = sellerMarker.getLatLng(); setVal(p.lat, p.lng); });
 }
 
-window.useMyGPSLocation = () => {
-  navigator.geolocation?.getCurrentPosition(pos => {
-    const { latitude: la, longitude: ln } = pos.coords;
-    document.getElementById("mapUrl").value = `${la.toFixed(6)}, ${ln.toFixed(6)}`;
-    if (sellerMap) { sellerMap.setView([la, ln], 15); sellerMarker.setLatLng([la, ln]); }
-  }, () => alert("Allow GPS or click on the map."));
+window.useMyGPSLocation = function () {
+  if (!navigator.geolocation) {
+    return alert("Geolocation is not supported by your browser. Please click directly on the map.");
+  }
+  const btn = document.querySelector(".btn-gps");
+  if (btn) btn.innerText = "⏳ Detecting Location...";
+
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const { latitude, longitude } = pos.coords;
+      const input = document.getElementById("mapUrl");
+      if (input) input.value = `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+      if (sellerMap && sellerMarker) {
+        sellerMap.setView([latitude, longitude], 16);
+        sellerMarker.setLatLng([latitude, longitude]);
+      }
+      if (btn) btn.innerText = "📍 Use My Current GPS";
+    },
+    (err) => {
+      if (btn) btn.innerText = "📍 Use My Current GPS";
+      alert("GPS Notice (" + err.message + "): Please click the lock/tune icon in your browser address bar to Allow Location, or click directly on the map below.");
+    },
+    { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+  );
 };
 
 window.switchMainPhoto = (idx, url, el) => {
