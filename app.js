@@ -22,11 +22,11 @@ let confirmationResult = null;
 
 // 1. Upload Media to Cloudinary (tulzvcya / aceproperty_unsigned)
 async function uploadToCloudinary(file) {
+ const res = await fetch("https://api.cloudinary.com/v1_1/tulzvcya/auto/upload", {
   console.log("1. Uploading file to Cloudinary:", file.name);
   const fd = new FormData();
   fd.append("file", file);
   fd.append("upload_preset", "aceproperty_unsigned");
- const res = await fetch("https://api.cloudinary.com/v1_1/tulzvcya/auto/upload", {
     method: "POST",
     body: fd
   });
@@ -410,7 +410,6 @@ window.handleFormSubmit = async function (e) {
     for (let i = 0; i < picFiles.length; i++) {
       imageUrls.push(await uploadToCloudinary(picFiles[i]));
     }
-
     const mapFile = document.getElementById("mapScreenshot")?.files[0];
     const mapShotUrl = mapFile ? await uploadToCloudinary(mapFile) : "";
 
