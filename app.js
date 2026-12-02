@@ -26,7 +26,9 @@ async function uploadToCloudinary(file) {
   const fd = new FormData();
   fd.append("file", file);
   fd.append("upload_preset", "aceproperty_unsigned");
-  const res = await fetch("https://api.cloudinary.com/v1_1/tulzvcya/auto/upload", { method: "POST", body: fd });
+
+  const res = await fetch("https://api.cloudinary.com/v1_1/tulzvcya/auto/upload", {
+  //const res = await fetch("https://cloudinary.com", { method: "POST", body: fd });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error ? data.error.message : "Cloudinary upload failed");
   return data.secure_url;
@@ -38,11 +40,7 @@ function initSellerMap() {
   sellerMap = L.map("seller-map-picker").setView([31.4504, 73.1350], 12);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(sellerMap);
   sellerMarker = L.marker([31.4504, 73.1350], { draggable: true }).addTo(sellerMap);
-
-  const updateInput = (lat, lng) => {
-    const input = document.getElementById("mapUrl");
-    if (input) input.value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-  };
+  const updateInput = (lat, lng) => { const i = document.getElementById("mapUrl"); if (i) i.value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`; };
   sellerMap.on("click", (e) => { sellerMarker.setLatLng(e.latlng); updateInput(e.latlng.lat, e.latlng.lng); });
   sellerMarker.on("dragend", () => { const p = sellerMarker.getLatLng(); updateInput(p.lat, p.lng); });
 }
@@ -52,11 +50,11 @@ window.useMyGPSLocation = function () {
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       const { latitude, longitude } = pos.coords;
-      const input = document.getElementById("mapUrl");
-      if (input) input.value = `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+      const i = document.getElementById("mapUrl");
+      if (i) i.value = `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
       if (sellerMap && sellerMarker) { sellerMap.setView([latitude, longitude], 15); sellerMarker.setLatLng([latitude, longitude]); }
     },
-    () => alert("Allow location permission or click on the map.")
+    () => alert("Allow location access or click directly on the map.")
   );
 };
 
@@ -91,27 +89,6 @@ window.loadCloudProperties = async function () {
     grid.innerHTML = `<p style="color:#b91c1c; padding:15px;">Error: ${err.message}</p>`;
   }
 };
-
-window.renderListings = function (list) {
-  const grid = document.getElementById("listings-grid");
-  if (!grid) return;
-  grid.innerHTML = "";
-
-  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
-  setTxt("total-count", allProperties.length);
-  setTxt("comm-count", allProperties.filter(p => p.category === "Commercial").length);
-  setTxt("dom-count", allProperties.filter(p => p.category === "Domestic").length);
-  setTxt("ind-count", allProperties.filter(p => p.category === "Industrial").length);
-
-  if (list.length === 0) {
-    grid.innerHTML = "<p style='padding:20px; text-align:center;'>No properties listed yet. Post the first one below!</p>";
-    return;
-  }
-
-  list.forEach((p, idx) => {
-    const imgs = Array.isArray(p.images) ? p.images : [];
-    const unlocked = localStorage.getItem("unlocked_" + p.docId) === "true";
-    const mapQuery = encodeURIComponent(p.mapUrl || p.qualities || "Faisalabad");
 
     const thumbs = imgs.map((u, i) => `<img src="${u}" class="thumb-img ${i === 0 ? "active" : ""}" onclick="switchMainPhoto(${idx}, '${u}', this)" alt="Photo">`).join("");
     const contact = unlocked
