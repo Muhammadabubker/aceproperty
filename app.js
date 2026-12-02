@@ -126,6 +126,10 @@ window.openUnlockModal = function (docId) {
   document.getElementById("email-status-msg").innerText = "";
   document.getElementById("unlock-modal").style.display = "flex";
 };
+const actionCodeSettings = {
+  url: "https://github.io",
+  handleCodeInApp: true
+};
 
 window.closeModal = function () {
   document.getElementById("unlock-modal").style.display = "none";
