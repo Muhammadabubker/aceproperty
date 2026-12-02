@@ -14,7 +14,7 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-const db = initializeFirestore(app, { experimentalForceLongPolling: true });
+const db = initializeFirestore(getFirestore(app), { experimentalForceLongPolling: true });
 const auth = getAuth(app);
 
 let allProperties = [];
@@ -24,7 +24,7 @@ async function uploadToCloudinary(file) {
   const fd = new FormData();
   fd.append("file", file);
   fd.append("upload_preset", "aceproperty_unsigned");
-  const res = await fetch("https://cloudinary.com", {
+  const res = await fetch("https://api.cloudinary.com/v1_1/tulzvcya/auto/upload", {
     method: "POST",
     body: fd
   });
