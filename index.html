@@ -247,30 +247,28 @@
 </div>
 
 <!-- Free Email Verification & Payment Unlock Modal -->
+<!-- Unlimited Free Google Verification & Payment Unlock Modal -->
 <div id="unlock-modal" class="modal">
   <div class="modal-content">
     <span class="close-btn" onclick="closeModal()">&times;</span>
     <h3 style="color:#0f2942; margin-bottom:8px;">🔒 Unlock Direct Owner Contact</h3>
     <p style="font-size:13px; margin-bottom:10px;">
-      Send <strong>$10 (or eq. PKR)</strong> via JazzCash / EasyPaisa / SadaPay to <strong>03006604229</strong> (or <strong>$25 Foreign</strong>), then enter your Payment TID & Email to receive a free instant unlock link:
+      Send <strong>$10 (or eq. PKR)</strong> via JazzCash / EasyPaisa / SadaPay to <strong>03006604229</strong> (or <strong>$25 Foreign</strong>), then enter your Transaction ID & verify with Google:
     </p>
     <input type="hidden" id="selected-prop-id">
-    <div class="form-group" style="margin-bottom:10px;">
+    <div class="form-group" style="margin-bottom:12px;">
       <label>Payment Transaction ID (TID) *</label>
       <input type="text" id="trx-id" placeholder="e.g. 09876543210" required>
     </div>
-    <div class="form-group" style="margin-bottom:10px;">
-      <label>Your Email Address (For Free Verification Link) *</label>
-      <input type="email" id="viewer-email" placeholder="buyer@example.com" required>
-    </div>
-    <button class="btn-unlock" id="send-email-btn" onclick="sendFreeEmailLink()">📧 Send Free Verification Link to Email</button>
-    <p id="email-status-msg" style="font-size:12.5px; color:#15803d; font-weight:600; margin-top:10px;"></p>
+    <button class="btn-unlock" id="google-verify-btn" onclick="verifyWithGoogleAndUnlock()">
+      ✅ Verify with Google & Unlock Owner No.
+    </button>
   </div>
 </div>
 
-<footer>
+  <footer>
   <p><strong>ACE PROPERTY</strong> — Direct Owners Contact (No Commission) | Helpline: +92-300-6604229</p>
 </footer>
-<script type="module" src="app.js?v=10"></script>
+<script type="module" src="app.js?v=11"></script>
 </body>
 </html>
