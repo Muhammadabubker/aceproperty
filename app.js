@@ -127,7 +127,7 @@ window.openUnlockModal = function (docId) {
   document.getElementById("unlock-modal").style.display = "flex";
 };
 const actionCodeSettings = {
-  url: "https://muhammadabubker.github.io",
+  url: "https://muhammadabubker.github.io/aceproperty/",
   handleCodeInApp: true
 };
 
@@ -151,7 +151,7 @@ window.sendFreeEmailLink = async function () {
 
   try {
     const actionCodeSettings = {
-      url: "https://muhammadabubker.github.io",
+      url: "https://muhammadabubker.github.io/aceproperty/",
       handleCodeInApp: true
     };
     await sendSignInLinkToEmail(auth, email, actionCodeSettings);
