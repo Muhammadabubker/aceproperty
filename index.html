@@ -246,27 +246,49 @@
   </div>
 </div>
 
-<!-- Payment & OTP Modal -->
+//<!-- Payment & OTP Modal -->
+//<div id="unlock-modal" class="modal">
+//<div class="modal-content">
+//  <span class="close-btn" onclick="closeModal()">&times;</span>
+//  <h3 style="color:#0f2942; margin-bottom:8px;">🔒 Unlock Direct Owner Contact</h3>
+//  <p style="font-size:13px; margin-bottom:10px;">Send <strong>$10 (or eq. PKR)</strong> via JazzCash / EasyPaisa / SadaPay to <strong>03006604229</strong> (or <strong>$25 Foreign</strong>), then verify via Mobile OTP:</p>
+//  <input type="hidden" id="selected-prop-id">
+//  <div class="form-group" style="margin-bottom:10px;"><label>Payment Transaction ID (TID) *</label><input type="text" id="trx-id" placeholder="Enter TID"></div>
+//  <div class="form-group" style="margin-bottom:10px;"><label>Your Mobile No (with + Country Code) *</label><input type="tel" id="viewer-phone" placeholder="+923001234567"></div>
+//  <div id="recaptcha-container"></div>
+//  <button class="btn-unlock" onclick="sendFirebaseOTP()">Send SMS OTP</button>
+//  <div id="otp-verify-section" style="display:none; margin-top:12px;">
+//    <input type="text" id="otp-code" placeholder="6-digit OTP" style="width:100%; margin-bottom:8px;">
+//      <button class="btn-submit" style="margin-top:0; padding:10px;" onclick="verifyOTPAndUnlock()">Verify OTP & Reveal Owner</button>
+//    </div>
+//  </div>
+//</div>
+
+  <!-- Free Email Verification & Payment Unlock Modal -->
 <div id="unlock-modal" class="modal">
   <div class="modal-content">
     <span class="close-btn" onclick="closeModal()">&times;</span>
     <h3 style="color:#0f2942; margin-bottom:8px;">🔒 Unlock Direct Owner Contact</h3>
-    <p style="font-size:13px; margin-bottom:10px;">Send <strong>$10 (or eq. PKR)</strong> via JazzCash / EasyPaisa / SadaPay to <strong>03006604229</strong> (or <strong>$25 Foreign</strong>), then verify via Mobile OTP:</p>
+    <p style="font-size:13px; margin-bottom:10px;">
+      Send <strong>$10 (or eq. PKR)</strong> via JazzCash / EasyPaisa / SadaPay to <strong>03006604229</strong> (or <strong>$25 Foreign</strong>), then enter your Payment TID & Email to receive a free instant unlock link:
+    </p>
     <input type="hidden" id="selected-prop-id">
-    <div class="form-group" style="margin-bottom:10px;"><label>Payment Transaction ID (TID) *</label><input type="text" id="trx-id" placeholder="Enter TID"></div>
-    <div class="form-group" style="margin-bottom:10px;"><label>Your Mobile No (with + Country Code) *</label><input type="tel" id="viewer-phone" placeholder="+923001234567"></div>
-    <div id="recaptcha-container"></div>
-    <button class="btn-unlock" onclick="sendFirebaseOTP()">Send SMS OTP</button>
-    <div id="otp-verify-section" style="display:none; margin-top:12px;">
-      <input type="text" id="otp-code" placeholder="6-digit OTP" style="width:100%; margin-bottom:8px;">
-      <button class="btn-submit" style="margin-top:0; padding:10px;" onclick="verifyOTPAndUnlock()">Verify OTP & Reveal Owner</button>
+    <div class="form-group" style="margin-bottom:10px;">
+      <label>Payment Transaction ID (TID) *</label>
+      <input type="text" id="trx-id" placeholder="e.g. 09876543210" required>
     </div>
+    <div class="form-group" style="margin-bottom:10px;">
+      <label>Your Email Address (For Free Verification Link) *</label>
+      <input type="email" id="viewer-email" placeholder="buyer@example.com" required>
+    </div>
+    <button class="btn-unlock" id="send-email-btn" onclick="sendFreeEmailLink()">📧 Send Free Verification Link to Email</button>
+    <p id="email-status-msg" style="font-size:12.5px; color:#15803d; font-weight:600; margin-top:10px;"></p>
   </div>
 </div>
 
 <footer>
   <p><strong>ACE PROPERTY</strong> — Direct Owners Contact (No Commission) | Helpline: +92-300-6604229</p>
 </footer>
-<script type="module" src="app.js?v=8"></script>
+<script type="module" src="app.js?v=9"></script>
 </body>
 </html>
