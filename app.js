@@ -31,13 +31,33 @@ async function uploadToCloudinary(file) {
 
 function initSellerMap() {
   const el = document.getElementById("seller-map-picker");
-  if (!el || typeof L === "undefined" || sellerMap) return;
-  sellerMap = L.map("seller-map-picker").setView([31.4504, 73.1350], 12);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(sellerMap);
+  if (!el || sellerMap) return;
+  if (typeof L === "undefined") {
+    setTimeout(initSellerMap, 300);
+    return;
+  }
+  sellerMap = L.map("seller-map-picker").setView([31.4504, 73.1350], 13);
+  L.tileLayer("https://openstreetmap.org{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "&copy; OpenStreetMap"
+  }).addTo(sellerMap);
+
   sellerMarker = L.marker([31.4504, 73.1350], { draggable: true }).addTo(sellerMap);
-  const setVal = (la, ln) => { const i = document.getElementById("mapUrl"); if (i) i.value = `${la.toFixed(6)}, ${ln.toFixed(6)}`; };
-  sellerMap.on("click", e => { sellerMarker.setLatLng(e.latlng); setVal(e.latlng.lat, e.latlng.lng); });
-  sellerMarker.on("dragend", () => { const p = sellerMarker.getLatLng(); setVal(p.lat, p.lng); });
+  const setVal = (la, ln) => {
+    const i = document.getElementById("mapUrl");
+    if (i) i.value = `${la.toFixed(6)}, ${ln.toFixed(6)}`;
+  };
+
+  sellerMap.on("click", e => {
+    sellerMarker.setLatLng(e.latlng);
+    setVal(e.latlng.lat, e.latlng.lng);
+  });
+  sellerMarker.on("dragend", () => {
+    const p = sellerMarker.getLatLng();
+    setVal(p.lat, p.lng);
+  });
+
+  setTimeout(() => sellerMap.invalidateSize(), 400);
 }
 
 window.useMyGPSLocation = function () {
