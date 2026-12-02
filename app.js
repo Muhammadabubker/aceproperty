@@ -4,7 +4,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstati
 
 const firebaseConfig = {
   apiKey: "AIzaSyD-Use-VkEP4eXEEFQKtdZnNRdRRjMcldk",
-  authDomain: ":firebaseapp.com",
+  authDomain: "aceproperty-8a02d.firebaseapp.com",
   databaseURL: "firebaseio.com",
   projectId: "aceproperty-8a02d",
   storageBucket: "aceproperty-8a02d.firebasestorage.app",
