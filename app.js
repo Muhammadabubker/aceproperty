@@ -1,7 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { initializeFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc, updateDoc, increment, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { getAuth, sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-
+import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD-Use-VkEP4eXEEFQKtdZnNRdRRjMcldk",
@@ -123,87 +122,49 @@ window.filterProps = (c, b) => { document.querySelectorAll(".filter-btn").forEac
 window.searchProps = () => { const q = document.getElementById("search-box").value.toLowerCase(); renderListings(allProperties.filter(p => JSON.stringify(p).toLowerCase().includes(q))); };
 window.openUnlockModal = function (docId) {
   document.getElementById("selected-prop-id").value = docId;
-  document.getElementById("email-status-msg").innerText = "";
   document.getElementById("unlock-modal").style.display = "flex";
-};
-const actionCodeSettings = {
-  url: "https://muhammadabubker.github.io/aceproperty/",
-  handleCodeInApp: true
 };
 
 window.closeModal = function () {
   document.getElementById("unlock-modal").style.display = "none";
 };
 
-// 1. Send Free Verification Link to Buyer's Email
-window.sendFreeEmailLink = async function () {
+window.verifyWithGoogleAndUnlock = async function () {
   const tid = document.getElementById("trx-id").value.trim();
-  const email = document.getElementById("viewer-email").value.trim();
   const docId = document.getElementById("selected-prop-id").value;
-  const btn = document.getElementById("send-email-btn");
+  const btn = document.getElementById("google-verify-btn");
 
-  if (!tid || !email.includes("@")) {
-    return alert("Please enter both your Payment Transaction ID (TID) and a valid Email address.");
-  }
+  if (!tid) return alert("Please enter your JazzCash / EasyPaisa / SadaPay Transaction ID (TID) first.");
 
   btn.disabled = true;
-  btn.innerText = "Sending Free Verification Link...";
+  btn.innerText = "Verifying Google Account...";
 
   try {
-    const actionCodeSettings = {
-      url: "https://muhammadabubker.github.io/aceproperty/",
-      handleCodeInApp: true
-    };
-    await sendSignInLinkToEmail(auth, email, actionCodeSettings);
+    const provider = new GoogleAuthProvider();
+    const result = await signInWithPopup(auth, provider);
+    const user = result.user;
 
-    // Save pending unlock details locally until buyer clicks the email link
-    localStorage.setItem("pending_email", email);
-    localStorage.setItem("pending_tid", tid);
-    localStorage.setItem("pending_prop_id", docId);
+    await addDoc(collection(db, "payment_verifications"), {
+      propertyDocId: docId,
+      transactionId: tid,
+      viewerName: user.displayName || "Buyer",
+      viewerEmail: user.email,
+      viewerUid: user.uid,
+      timestamp: Date.now()
+    });
 
-    document.getElementById("email-status-msg").innerText =
-      "✅ Verification link sent to " + email + "! Open your email (check Inbox or Spam) and click the link to unlock the Direct Owner phone number.";
+    localStorage.setItem("unlocked_" + docId, "true");
+    closeModal();
+    renderListings(allProperties);
+    alert("✅ Verified as " + user.email + "! Direct Owner phone number & exact address are now unlocked.");
   } catch (err) {
-    alert("Email Error: " + err.message);
+    alert("Verification Error: " + err.message);
   } finally {
     btn.disabled = false;
-    btn.innerText = "📧 Send Free Verification Link to Email";
+    btn.innerText = "✅ Verify with Google & Unlock Owner No.";
   }
 };
 
-// 2. Automatically Verify & Reveal Owner Contact When Buyer Clicks the Email Link
-async function checkEmailLinkReturn() {
-  if (!isSignInWithEmailLink(auth, window.location.href)) return;
-
-  let email = localStorage.getItem("pending_email");
-  if (!email) {
-    email = window.prompt("Please confirm your email address to complete unlocking:");
-  }
-  const tid = localStorage.getItem("pending_tid") || "EMAIL-VERIFIED";
-  const docId = localStorage.getItem("pending_prop_id");
-
-  try {
-    await signInWithEmailLink(auth, email, window.location.href);
-    if (docId) {
-      await addDoc(collection(db, "payment_verifications"), {
-        propertyDocId: docId,
-        transactionId: tid,
-        viewerEmail: email,
-        timestamp: Date.now()
-      });
-      localStorage.setItem("unlocked_" + docId, "true");
-    }
-    localStorage.removeItem("pending_email");
-    localStorage.removeItem("pending_tid");
-    localStorage.removeItem("pending_prop_id");
-    window.history.replaceState({}, document.title, window.location.pathname);
-    alert("✅ Email Verified! Direct Owner phone number & exact address are now unlocked.");
-  } catch (err) {
-    alert("Verification Error: " + err.message);
-  }
-}
-
 initSellerMap();
 updateVisitors();
-checkEmailLinkReturn().then(() => loadCloudProperties());
-
+loadCloudProperties();
