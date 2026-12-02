@@ -117,6 +117,88 @@ window.handleFormSubmit = async (e) => {
 
 window.filterProps = (c, b) => { document.querySelectorAll(".filter-btn").forEach(x => x.classList.remove("active")); b?.classList.add("active"); renderListings(c === "All" ? allProperties : allProperties.filter(p => p.category === c)); };
 window.searchProps = () => { const q = document.getElementById("search-box").value.toLowerCase(); renderListings(allProperties.filter(p => JSON.stringify(p).toLowerCase().includes(q))); };
-window.openUnlockModal = id => { document.getElementById("selected-prop-id").value = id; document.getElementById("unlock-modal").style.display = "flex"; if (!window.recaptchaVerifier) window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "normal" }); };
-window.closeModal = () => { document.getElementById("unlock-modal").style.display = "none"; };
-window.sendFirebaseOTP = async () => { const tid = document.getElementById("trx-id").value.trim(), ph = document.getElementById("viewer-phone").value.trim(); if (!tid || !ph.startsWith("+")) return alert("Enter TID & +phone"); try { confirmationResult = await signInWithPhoneNumber(auth, ph, window.recaptchaVerifier); document.getElementById("otp-verify-section").style.display = "block"; alert("OTP sent"); } catch (e) { alert(e.message); } };
+//window.openUnlockModal = id => { document.getElementById("selected-prop-id").value = id; document.getElementById("unlock-modal").style.display = "flex"; if (!window.recaptchaVerifier) window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "normal" }); };
+//window.closeModal = () => { document.getElementById("unlock-modal").style.display = "none"; };
+//window.sendFirebaseOTP = async () => { const tid = document.getElementById("trx-id").value.trim(), ph = document.getElementById("viewer-phone").value.trim(); if (!tid || !ph.startsWith("+")) return alert("Enter TID & +phone"); try { confirmationResult = await signInWithPhoneNumber(auth, ph, window.recaptchaVerifier); document.getElementById("otp-verify-section").style.display = "block"; alert("OTP sent"); } catch (e) { alert(e.message); } };
+window.openUnlockModal = function (docId) {
+  document.getElementById("selected-prop-id").value = docId;
+  document.getElementById("email-status-msg").innerText = "";
+  document.getElementById("unlock-modal").style.display = "flex";
+};
+
+window.closeModal = function () {
+  document.getElementById("unlock-modal").style.display = "none";
+};
+
+// 1. Send Free Verification Link to Buyer's Email
+window.sendFreeEmailLink = async function () {
+  const tid = document.getElementById("trx-id").value.trim();
+  const email = document.getElementById("viewer-email").value.trim();
+  const docId = document.getElementById("selected-prop-id").value;
+  const btn = document.getElementById("send-email-btn");
+
+  if (!tid || !email.includes("@")) {
+    return alert("Please enter both your Payment Transaction ID (TID) and a valid Email address.");
+  }
+
+  btn.disabled = true;
+  btn.innerText = "Sending Free Verification Link...";
+
+  try {
+    const actionCodeSettings = {
+      url: "https://github.io",
+      handleCodeInApp: true
+    };
+    await sendSignInLinkToEmail(auth, email, actionCodeSettings);
+
+    // Save pending unlock details locally until buyer clicks the email link
+    localStorage.setItem("pending_email", email);
+    localStorage.setItem("pending_tid", tid);
+    localStorage.setItem("pending_prop_id", docId);
+
+    document.getElementById("email-status-msg").innerText =
+      "✅ Verification link sent to " + email + "! Open your email (check Inbox or Spam) and click the link to unlock the Direct Owner phone number.";
+  } catch (err) {
+    alert("Email Error: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "📧 Send Free Verification Link to Email";
+  }
+};
+
+// 2. Automatically Verify & Reveal Owner Contact When Buyer Clicks the Email Link
+async function checkEmailLinkReturn() {
+  if (!isSignInWithEmailLink(auth, window.location.href)) return;
+
+  let email = localStorage.getItem("pending_email");
+  if (!email) {
+    email = window.prompt("Please confirm your email address to complete unlocking:");
+  }
+  const tid = localStorage.getItem("pending_tid") || "EMAIL-VERIFIED";
+  const docId = localStorage.getItem("pending_prop_id");
+
+  try {
+    await signInWithEmailLink(auth, email, window.location.href);
+    if (docId) {
+      await addDoc(collection(db, "payment_verifications"), {
+        propertyDocId: docId,
+        transactionId: tid,
+        viewerEmail: email,
+        timestamp: Date.now()
+      });
+      localStorage.setItem("unlocked_" + docId, "true");
+    }
+    localStorage.removeItem("pending_email");
+    localStorage.removeItem("pending_tid");
+    localStorage.removeItem("pending_prop_id");
+    window.history.replaceState({}, document.title, window.location.pathname);
+    alert("✅ Email Verified! Direct Owner phone number & exact address are now unlocked.");
+  } catch (err) {
+    alert("Verification Error: " + err.message);
+  }
+}
+
+initSellerMap();
+updateVisitors();
+checkEmailLinkReturn().then(() => loadCloudProperties());
+
