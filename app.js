@@ -28,7 +28,6 @@ async function uploadToCloudinary(file) {
   if (!res.ok) throw new Error(data.error?.message || "Cloudinary upload failed");
   return data.secure_url;
 }
-
 function initSellerMap() {
   const el = document.getElementById("seller-map-picker");
   if (!el || sellerMap) return;
@@ -37,10 +36,11 @@ function initSellerMap() {
     return;
   }
   sellerMap = L.map("seller-map-picker").setView([31.4504, 73.1350], 13);
-  L.tileLayer("https://openstreetmap.org{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: "&copy; OpenStreetMap"
-  }).addTo(sellerMap);
+                       
+  L.tileLayer("https://jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css/{z}/{x}/{y}.png", {
+  maxZoom: 19,
+  attribution: "&copy; OpenStreetMap"
+}).addTo(sellerMap);
 
   sellerMarker = L.marker([31.4504, 73.1350], { draggable: true }).addTo(sellerMap);
   const setVal = (la, ln) => {
