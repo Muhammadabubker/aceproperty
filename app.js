@@ -28,59 +28,30 @@ async function uploadToCloudinary(file) {
   if (!res.ok) throw new Error(data.error?.message || "Cloudinary upload failed");
   return data.secure_url;
 }
-function initSellerMap() {
-  const el = document.getElementById("seller-map-picker");
-  if (!el || sellerMap) return;
-  if (typeof L === "undefined") {
-    setTimeout(initSellerMap, 300);
-    return;
+window.updateLiveMapFrame = function () {
+  const val = document.getElementById("mapUrl")?.value.trim() || "Faisalabad, Pakistan";
+  const frame = document.getElementById("seller-google-map");
+  if (frame) {
+    frame.src = `https://google.com{encodeURIComponent(val)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
   }
-  sellerMap = L.map("seller-map-picker").setView([31.4504, 73.1350], 13);
-                       
-  L.tileLayer("https://jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css/{z}/{x}/{y}.png", {
-  maxZoom: 19,
-  attribution: "&copy; OpenStreetMap"
-}).addTo(sellerMap);
-
-  sellerMarker = L.marker([31.4504, 73.1350], { draggable: true }).addTo(sellerMap);
-  const setVal = (la, ln) => {
-    const i = document.getElementById("mapUrl");
-    if (i) i.value = `${la.toFixed(6)}, ${ln.toFixed(6)}`;
-  };
-
-  sellerMap.on("click", e => {
-    sellerMarker.setLatLng(e.latlng);
-    setVal(e.latlng.lat, e.latlng.lng);
-  });
-  sellerMarker.on("dragend", () => {
-    const p = sellerMarker.getLatLng();
-    setVal(p.lat, p.lng);
-  });
-
-  setTimeout(() => sellerMap.invalidateSize(), 400);
-}
+};
 
 window.useMyGPSLocation = function () {
-  if (!navigator.geolocation) {
-    return alert("Geolocation is not supported by your browser. Please click directly on the map.");
-  }
+  if (!navigator.geolocation) return alert("GPS not supported on this browser.");
   const btn = document.querySelector(".btn-gps");
-  if (btn) btn.innerText = "⏳ Detecting Location...";
+  if (btn) btn.innerText = "⏳ Detecting...";
 
   navigator.geolocation.getCurrentPosition(
     (pos) => {
-      const { latitude, longitude } = pos.coords;
+      const coords = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
       const input = document.getElementById("mapUrl");
-      if (input) input.value = `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
-      if (sellerMap && sellerMarker) {
-        sellerMap.setView([latitude, longitude], 16);
-        sellerMarker.setLatLng([latitude, longitude]);
-      }
+      if (input) input.value = coords;
+      window.updateLiveMapFrame();
       if (btn) btn.innerText = "📍 Use My Current GPS";
     },
-    (err) => {
+    () => {
       if (btn) btn.innerText = "📍 Use My Current GPS";
-      alert("GPS Notice (" + err.message + "): Please click the lock/tune icon in your browser address bar to Allow Location, or click directly on the map below.");
+      alert("Please allow Location in your browser address bar, or type your area name (e.g. Canal Road Faisalabad).");
     },
     { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
   );
