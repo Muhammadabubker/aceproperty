@@ -32,7 +32,9 @@ window.updateLiveMapFrame = function () {
   const val = document.getElementById("mapUrl")?.value.trim() || "Faisalabad, Pakistan";
   const frame = document.getElementById("seller-google-map");
   if (frame) {
-    frame.src = `https://google.com{encodeURIComponent(val)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+    const base = "https://google.com";
+    const suffix = "&t=&z=15&ie=UTF8&iwloc=&output=embed";
+    frame.src = base + encodeURIComponent(val) + suffix;
   }
 };
 
