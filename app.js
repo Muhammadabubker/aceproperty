@@ -174,6 +174,5 @@ window.verifyWithGoogleAndUnlock = async function () {
   }
 };
 
-initSellerMap();
 updateVisitors();
 loadCloudProperties();
