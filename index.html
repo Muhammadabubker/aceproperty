@@ -10,8 +10,6 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏢</text></svg>">
 
   <!-- Interactive Map Library (Free, Zero API Billing Required) -->
-  <link rel="stylesheet" href="https://jsdelivr.net" />
-  <script src="https://jsdelivr.net"></script>
 
   <!-- Google Analytics -->
 <script type="text/ts">
@@ -220,14 +218,16 @@
       </div>
 
       <!-- INTERACTIVE CLICK-TO-PIN MAP PICKER FOR SELLER -->
-      <div class="map-picker-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <label style="margin:0;">🗺️ Click on the Map to Pin Exact Property Location *</label>
-          <button type="button" class="btn-gps" onclick="useMyGPSLocation()">📍 Use My Current GPS</button>
-        </div>
-        <input type="text" id="mapUrl" placeholder="Click map below or paste coordinates / Google Maps link" required style="width:100%; margin-top:8px;">
-        <div id="seller-map-picker"></div>
-      </div>
+     <!-- INTERACTIVE GOOGLE MAP LOCATION PICKER (WORKS 100% IN PAKISTAN) -->
+<div class="map-picker-box">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+    <label style="margin:0;">🗺️ Enter Area / Coordinates or Detect GPS to Pin Location *</label>
+    <button type="button" class="btn-gps" onclick="useMyGPSLocation()">📍 Use My Current GPS</button>
+  </div>
+  <input type="text" id="mapUrl" placeholder="Type e.g. D Ground Faisalabad, or click GPS button" oninput="updateLiveMapFrame()" required style="width:100%; margin-top:8px;">
+  <iframe id="seller-google-map" style="width:100%; height:260px; border:1px solid #94a3b8; border-radius:6px; margin-top:8px;" loading="lazy" src="https://google.com"></iframe>
+</div>
+
 
       <div class="grid-3">
         <div class="form-group"><label>Upload 3+ Actual Pictures *</label><input type="file" id="pictures" accept="image/*" multiple required></div>
