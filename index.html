@@ -141,17 +141,7 @@
   <div id="register-section" class="card">
     <div class="section-title">📝 Register Property or Requirement (Global Data Entry)</div>
     <form id="property-form" onsubmit="handleFormSubmit(event)">
-      <div class="grid-3">
-        <div class="form-group">
-          <label>I am a (Role) *</label>
-          <select id="role" required>
-            <form id="property-form" onsubmit="handleFormSubmit(event)">
-            <option value="Seller">Seller (Direct Owner)</option>
-            <option value="Buyer">Buyer (Want to Purchase)</option>
-            <option value="Landlord">Landlord (For Rent)</option>
-            <option value="Tenant">Tenant (Need on Rent)</option>
-          </select>
-        </div>
+      Demand Range
         <div class="form-group">
           <label>Property Category *</label>
           <select id="category" required>
@@ -172,8 +162,7 @@
       </div>
 
       <div class="grid-3">
-        <div class="form-group"><label>Demand Range (Sale Price) *</label><input type="text" id="demand" placeholder="e.g. PKR 1.8 Crore or $65,000" required></div>
-        <div class="form-group"><label>Rent Required</label><input type="text" id="rent" placeholder="e.g. PKR 75,000/month or N/A"></div>
+        Demand Range
         <div class="form-group"><label>Installments & Duration</label><input type="text" id="installments" placeholder="e.g. Cash / 24 Months"></div>
       </div>
 
@@ -268,6 +257,6 @@
   <footer>
   <p><strong>ACE PROPERTY</strong> — Direct Owners Contact (No Commission) | Helpline: +92-300-6604229</p>
 </footer>
-<script type="module" src="app.js?v=15"></script>
+<script type="module" src="app.js?v=17"></script>
 </body>
 </html>
