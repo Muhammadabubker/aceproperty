@@ -14,7 +14,7 @@ const firebaseConfig = {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-  const MAPS_BASE = ["https:/", "https://google.com", "maps?q="].join("/");
+  const MAPS_BASE = "https://" + "https://google.com" + "/maps?q=";
   const MAPS_PARAMS = "&t=&z=15&ie=UTF8&iwloc=&output=embed";
 
   const partyRole = document.getElementById("partyRole");
