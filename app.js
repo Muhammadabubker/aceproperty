@@ -1,4 +1,4 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { initializeApp } from "https://gstatic.com";
 import {
   getFirestore,
   collection,
@@ -7,18 +7,17 @@ import {
   query,
   orderBy,
   serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+} from "https://gstatic.com";
 
 // ==========================================
 // 1. CLOUDINARY & FIREBASE CONFIGURATION
 // ==========================================
 const CLOUDINARY_CLOUD_NAME = "tulzvcya";
-// IMPORTANT: Enter your Unsigned Upload Preset NAME from Cloudinary Settings -> Upload (NOT a URL)
 const CLOUDINARY_UPLOAD_PRESET = "aceproperty_unsigned";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD-Use-VkEP4eXEEFQKtdZnNRdRRjMcldk",
-  authDomain: "aceproperty-8a02d.firebaseapp.com",
+  authDomain: "https://firebaseapp.com",
   projectId: "aceproperty-8a02d",
   storageBucket: "aceproperty-8a02d.firebasestorage.app",
   messagingSenderId: "195642216443",
@@ -128,7 +127,7 @@ if (detectLocationBtn && liveGoogleMap) {
 // ==========================================
 async function uploadToCloudinary(file, resourceType = "auto") {
   if (!file) return null;
-  const uploadUrl = `https://cloudinary.com{CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`;
+  const uploadUrl = "https://" + "api.cloudinary." + "com/v1_1/" + CLOUDINARY_CLOUD_NAME + "/" + resourceType + "/upload";
   const formData = new FormData();
   formData.append("file", file);
   formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
@@ -201,7 +200,7 @@ function renderProperties() {
   listingsGrid.innerHTML = filtered
     .map((item) => {
       const photos = item.photos || [];
-      const mainImg = photos[0] || "https://placeholder.com";
+      const mainImg = photos.length > 0 ? photos[0] : "https://placehold.co";
       const mapQuery = encodeURIComponent(item.coordinates || item.address || "Faisalabad");
       const mapLink = MAPS_BASE + mapQuery;
 
@@ -215,6 +214,8 @@ function renderProperties() {
       const videoPill = item.videoUrl
         ? `<a href="${item.videoUrl}" target="_blank" class="media-pill">🎬 Watch Video Clip</a>`
         : "";
+
+      const safeAddress = (item.address || "").replace(/'/g, "\\'");
 
       return `
         <div class="prop-card">
