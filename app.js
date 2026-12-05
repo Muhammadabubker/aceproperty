@@ -236,3 +236,10 @@ function renderProperties() {
         `<div style="font-size:13px; color:#334155;">${utilHtml}${approachHtml}${notesHtml}</div>` +
         `</div>` +
         `<div>` +
+<div class="agent-box"><strong>1st Contact (Public):</strong> <a href="tel:${item.phone1}">${item.phone1}</a></div> +
+<div class="locked-box"><strong>Direct Owner 2nd Phone &amp; Exact Address:</strong> Protected +
+<button type="button" class="btn-unlock" onclick="unlockOwner('${item.id}', '${item.phone2 || ""}', '${safeAddress}')">Unlock Direct Owner Contact ($10 / Eq. PKR)</button> +
+</div> +
+</div> +
+</div> +
+</div>
