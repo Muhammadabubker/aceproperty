@@ -74,11 +74,11 @@ if (detectLocationBtn && liveGoogleMap) {
         const lng = pos.coords.longitude.toFixed(6);
         if (mapCoordsInput) mapCoordsInput.value = `${lat}, ${lng}`;
         liveGoogleMap.src = MAPS_BASE + `${lat},${lng}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
-        detectLocationBtn.textContent = "📍 Location Updated";
+        detectLocationBtn.textContent = "Location Updated";
       },
       () => {
         alert("Allow location access or type the address manually.");
-        detectLocationBtn.textContent = "📍 Use My Live GPS Location";
+        detectLocationBtn.textContent = "Use My Live GPS Location";
       }
     );
   });
@@ -86,7 +86,8 @@ if (detectLocationBtn && liveGoogleMap) {
 
 async function uploadToCloudinary(file, resourceType) {
   if (!file) return null;
-  const url = "https://" + "api.cloudinary." + "com/v1_1/" + CLOUDINARY_CLOUD_NAME + "/" + resourceType + "/upload";
+  1. 
+	const url = "https://" + "api.cloudinary." + "com/v1_1/" + CLOUDINARY_CLOUD_NAME + "/" + resourceType + "/upload";
   const fd = new FormData();
   fd.append("file", file);
   fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
@@ -94,20 +95,22 @@ async function uploadToCloudinary(file, resourceType) {
   if (!res.ok) throw new Error("Cloudinary error: " + (await res.text()));
   return (await res.json()).secure_url;
 }
-onSnapshot(
-db.collection("properties").orderBy("createdAt", "desc").onSnapshot(
-  (snap) => {
-    allListings = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    if ($("total-count")) $("total-count").textContent = allListings.length;
-    if ($("comm-count")) $("comm-count").textContent = allListings.filter((p) => p.category === "Commercial").length;
-    if ($("dom-count")) $("dom-count").textContent = allListings.filter((p) => p.category === "Domestic").length;
-    if ($("ind-count")) $("ind-count").textContent = allListings.filter((p) => p.category === "Industrial").length;
-    renderProperties();
-  },
-  (err) => {
-    if (listingsGrid) listingsGrid.textContent = "Database error: " + err.message;
-  }
-);
+
+db.collection("properties")
+  .orderBy("createdAt", "desc")
+  .onSnapshot(
+    (snap) => {
+      allListings = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      if ($("total-count")) $("total-count").textContent = allListings.length;
+      if ($("comm-count")) $("comm-count").textContent = allListings.filter((p) => p.category === "Commercial").length;
+      if ($("dom-count")) $("dom-count").textContent = allListings.filter((p) => p.category === "Domestic").length;
+      if ($("ind-count")) $("ind-count").textContent = allListings.filter((p) => p.category === "Industrial").length;
+      renderProperties();
+    },
+    (err) => {
+      if (listingsGrid) listingsGrid.textContent = "Database error: " + err.message;
+    }
+  );
 
 function renderProperties() {
   if (!listingsGrid) return;
@@ -128,12 +131,10 @@ function renderProperties() {
   }
 
   listingsGrid.innerHTML = filtered.map((item) => {
-    // Support both new ('photos') and older ('images', 'imageUrls', 'pic1'..'pic3') field names
     const rawPhotos = item.photos || item.images || item.imageUrls || [item.pic1, item.pic2, item.pic3];
     const photos = (Array.isArray(rawPhotos) ? rawPhotos : []).filter((u) => typeof u === "string" && u.startsWith("http"));
-    const mainImg = photos[0] || ("https://" + "placehold." + "co/600x400?text=ACE+PROPERTY");
+    const mainImg = photos[0] || "https://placehold.co";
 
-    // Support both new ('phone1'/'phone2') and older ('phone'/'agentPhone'/'ownerPhone') field names
     const publicPhone = item.phone1 || item.agentPhone || item.phone || item.contact || "Not Provided";
     const ownerPhone = item.phone2 || item.ownerPhone || item.directPhone || publicPhone;
     const addrText = item.address || item.location || "Faisalabad";
@@ -142,7 +143,7 @@ function renderProperties() {
     const mapExternalUrl = MAPS_BASE + mapQuery;
 
     const thumbs = photos.map((src) => `<img src="${src}" class="thumb-img" onclick="this.closest('.media-panel').querySelector('.main-photo').src='${src}'">`).join("");
-    const vid = item.videoUrl || item.clipUrl ? `<a href="${item.videoUrl || item.clipUrl}" target="_blank" class="media-pill">🎬 Watch Video</a>` : "";
+    const vid = item.videoUrl || item.clipUrl ? `<a href="${item.videoUrl || item.clipUrl}" target="_blank" class="media-pill">Watch Video</a>` : "";
     const inst = item.installments && String(item.installments).startsWith("Yes") ? `<span class="badge badge-inst">Installments: ${item.installmentPlan || "Yes"}</span>` : "";
     const safeAddr = addrText.replace(/'/g, "\\'");
 
@@ -156,7 +157,7 @@ function renderProperties() {
           </div>
           <div class="media-links">
             ${vid}
-            <a href="${mapExternalUrl}" target="_blank" class="media-pill">🗺️ Full Google Map</a>
+            <a href="${mapExternalUrl}" target="_blank" class="media-pill">Full Google Map</a>
           </div>
         </div>
         <div class="data-panel">
@@ -182,10 +183,10 @@ function renderProperties() {
             </div>
           </div>
           <div>
-            <div class="agent-box"><strong>📞 1st Contact (Public):</strong> <a href="tel:${publicPhone}">${publicPhone}</a></div>
+            <div class="agent-box"><strong>1st Contact (Public):</strong> <a href="tel:${publicPhone}">${publicPhone}</a></div>
             <div class="locked-box">
-              <strong>🔒 Direct Owner 2nd Phone & Exact Address:</strong> Protected
-    <button type="button" class="btn-unlock" onclick="unlockOwner('${item.phone2 || ""}', '${safeAddr}')">Unlock Direct Owner Contact ($10 / Eq. PKR)</button>
+              <strong>Direct Owner 2nd Phone & Exact Address:</strong> Protected
+              <button type="button" class="btn-unlock" onclick="unlockOwner('${ownerPhone}', '${safeAddr}')">Unlock Direct Owner Contact ($10 / Eq. PKR)</button>
             </div>
           </div>
         </div>
@@ -206,11 +207,22 @@ if (filterSearch) filterSearch.addEventListener("input", renderProperties);
 if (propertyForm) {
   propertyForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (publishBtn) { publishBtn.disabled = true; publishBtn.textContent = "Uploading Photos & Publishing..."; }
+        if (publishBtn) {
+      publishBtn.disabled = true;
+      publishBtn.textContent = "Uploading Photos & Publishing...";
+    }
+
     try {
       const fd = new FormData(propertyForm);
-      const photos = (await Promise.all(picInputs.map((i) => (i && i.files && i.files[0] ? uploadToCloudinary(i.files[0], "image") : null)))).filter(Boolean);
-            const videoUrl =
+      const photos = (
+        await Promise.all(
+          picInputs.map((i) =>
+            i && i.files && i.files[0] ? uploadToCloudinary(i.files[0], "image") : null
+          )
+        )
+      ).filter(Boolean);
+
+      const videoUrl =
         videoClipInput && videoClipInput.files && videoClipInput.files[0]
           ? await uploadToCloudinary(videoClipInput.files[0], "video")
           : null;
@@ -248,7 +260,6 @@ if (propertyForm) {
       propertyForm.reset();
       if (sellerOnlySection) sellerOnlySection.style.display = "none";
     } catch (err) {
-      console.error("Publish error:", err);
       alert("Error publishing property: " + err.message);
     } finally {
       if (publishBtn) {
