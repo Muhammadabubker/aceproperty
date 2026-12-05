@@ -9,9 +9,6 @@ import {
   serverTimestamp
 } from "https://gstatic.com";
 
-// ==========================================
-// 1. CLOUDINARY & FIREBASE CONFIGURATION
-// ==========================================
 const CLOUDINARY_CLOUD_NAME = "tulzvcya";
 const CLOUDINARY_UPLOAD_PRESET = "aceproperty_unsigned";
 
@@ -28,9 +25,6 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// ==========================================
-// 2. DOM ELEMENTS & LIVE GOOGLE MAP
-// ==========================================
 const MAPS_BASE = "https://" + "maps." + "google." + "com/maps?q=";
 const MAPS_PARAMS = "&t=&z=15&ie=UTF8&iwloc=&output=embed";
 
@@ -60,12 +54,10 @@ const filterSearch = document.getElementById("filterSearch");
 
 let allListings = [];
 
-// Load default map centered on Faisalabad
 if (liveGoogleMap) {
   liveGoogleMap.src = MAPS_BASE + "Faisalabad,Pakistan" + MAPS_PARAMS;
 }
 
-// Toggle Seller-only fields
 if (partyRole && sellerOnlySection) {
   partyRole.addEventListener("change", () => {
     const isSeller = partyRole.value === "Seller";
@@ -76,7 +68,6 @@ if (partyRole && sellerOnlySection) {
   });
 }
 
-// Toggle Installment Plan details
 if (installmentsSelect && installmentDetailsBox) {
   installmentsSelect.addEventListener("change", () => {
     const hasInstallments = installmentsSelect.value.startsWith("Yes");
@@ -84,7 +75,6 @@ if (installmentsSelect && installmentDetailsBox) {
   });
 }
 
-// Update Live Google Map when address is typed
 if (addressInput && liveGoogleMap) {
   let addressTimer;
   addressInput.addEventListener("input", () => {
@@ -98,7 +88,6 @@ if (addressInput && liveGoogleMap) {
   });
 }
 
-// Use Device Live GPS Location
 if (detectLocationBtn && liveGoogleMap) {
   detectLocationBtn.addEventListener("click", () => {
     if (!navigator.geolocation) {
@@ -112,19 +101,16 @@ if (detectLocationBtn && liveGoogleMap) {
         const lng = position.coords.longitude.toFixed(6);
         if (mapCoordsInput) mapCoordsInput.value = `${lat}, ${lng}`;
         liveGoogleMap.src = MAPS_BASE + `${lat},${lng}` + "&t=&z=16&ie=UTF8&iwloc=&output=embed";
-        detectLocationBtn.textContent = "📍 Location Updated";
+        detectLocationBtn.textContent = "Location Updated";
       },
       () => {
         alert("Unable to retrieve your location. Please allow location access or enter the address manually.");
-        detectLocationBtn.textContent = "📍 Use My Live GPS Location";
+        detectLocationBtn.textContent = "Use My Live GPS Location";
       }
     );
   });
 }
 
-// ==========================================
-// 3. CLOUDINARY MEDIA UPLOAD HELPER
-// ==========================================
 async function uploadToCloudinary(file, resourceType = "auto") {
   if (!file) return null;
   const uploadUrl = "https://" + "api.cloudinary." + "com/v1_1/" + CLOUDINARY_CLOUD_NAME + "/" + resourceType + "/upload";
@@ -141,9 +127,6 @@ async function uploadToCloudinary(file, resourceType = "auto") {
   return data.secure_url;
 }
 
-// ==========================================
-// 4. REAL-TIME FIRESTORE LISTENER & RENDER
-// ==========================================
 const propsQuery = query(collection(db, "properties"), orderBy("createdAt", "desc"));
 
 onSnapshot(
@@ -200,7 +183,8 @@ function renderProperties() {
   listingsGrid.innerHTML = filtered
     .map((item) => {
       const photos = item.photos || [];
-      const mainImg = photos.length > 0 ? photos[0] : "https://placehold.co";
+      const placeholderImg = "https://" + "placehold." + "co/600x400?text=ACE+PROPERTY";
+      const mainImg = photos.length > 0 ? photos[0] : placeholderImg;
       const mapQuery = encodeURIComponent(item.coordinates || item.address || "Faisalabad");
       const mapLink = MAPS_BASE + mapQuery;
 
@@ -212,43 +196,43 @@ function renderProperties() {
         .join("");
 
       const videoPill = item.videoUrl
-        ? `<a href="${item.videoUrl}" target="_blank" class="media-pill">🎬 Watch Video Clip</a>`
+        ? `<a href="${item.videoUrl}" target="_blank" class="media-pill">Watch Video Clip</a>`
         : "";
 
       const safeAddress = (item.address || "").replace(/'/g, "\\'");
+      const instBadge =
+        item.installments && item.installments.startsWith("Yes")
+          ? `<span class="badge badge-inst">Installments: ${item.installmentPlan || "Yes"}</span>`
+          : "";
+      const utilHtml =
+        item.qualities && item.qualities.length
+          ? `<div><strong>Utilities:</strong> ${item.qualities.join(", ")}</div>`
+          : "";
+      const approachHtml = item.approach ? `<div><strong>Approach:</strong> ${item.approach}</div>` : "";
+      const notesHtml = item.extraQualities ? `<div><strong>Notes:</strong> ${item.extraQualities}</div>` : "";
 
-      return `
-        <div class="prop-card">
-          <div class="media-panel">
-            <div>
-              <img src="${mainImg}" class="main-photo" alt="Property Main Photo">
-              <div class="thumb-row">${thumbsHtml}</div>
-            </div>
-            <div class="media-links">
-              ${videoPill}
-              <a href="${mapLink}" target="_blank" class="media-pill">📍 Open Google Map</a>
-            </div>
-          </div>
-
-          <div class="data-panel">
-            <div>
-              <div>
-                <span class="badge badge-role">${item.role || ""}</span>
-                <span class="badge">${item.category || ""}</span>
-                <span class="badge">${item.road || ""}</span>
-                ${
-                  item.installments && item.installments.startsWith("Yes")
-                    ? `<span class="badge badge-inst">Installments: ${item.installmentPlan || "Yes"}</span>`
-                    : ""
-                }
-              </div>
-
-              <div class="prop-price">Demand: ${item.demand || ""}</div>
-
-              <div class="specs-grid">
-                <div class="spec-item"><strong>Area:</strong> ${item.area || "-"}</div>
-                <div class="spec-item"><strong>Covered:</strong> ${item.coveredArea || "-"}</div>
-                <div class="spec-item"><strong>Floors:</strong> ${item.floors || "-"}</div>
-                <div class="spec-item"><strong>Shops:</strong> ${item.shops || "-"}</div>
-                <div class="spec-item"><strong>Rooms:</strong> ${item.rooms || "-"}</div>
-                <div class="spec-item"><strong>Baths:</strong> ${item.baths || "-"}</div>
+      return (
+        `<div class="prop-card">` +
+        `<div class="media-panel">` +
+        `<div><img src="${mainImg}" class="main-photo" alt="Property Main Photo"><div class="thumb-row">${thumbsHtml}</div></div>` +
+        `<div class="media-links">${videoPill}<a href="${mapLink}" target="_blank" class="media-pill">Open Google Map</a></div>` +
+        `</div>` +
+        `<div class="data-panel">` +
+        `<div>` +
+        `<div><span class="badge badge-role">${item.role || ""}</span><span class="badge">${item.category || ""}</span><span class="badge">${item.road || ""}</span>${instBadge}</div>` +
+        `<div class="prop-price">Demand: ${item.demand || ""}</div>` +
+        `<div class="specs-grid">` +
+        `<div class="spec-item"><strong>Area:</strong> ${item.area || "-"}</div>` +
+        `<div class="spec-item"><strong>Covered:</strong> ${item.coveredArea || "-"}</div>` +
+        `<div class="spec-item"><strong>Floors:</strong> ${item.floors || "-"}</div>` +
+        `<div class="spec-item"><strong>Shops:</strong> ${item.shops || "-"}</div>` +
+        `<div class="spec-item"><strong>Rooms:</strong> ${item.rooms || "-"}</div>` +
+        `<div class="spec-item"><strong>Baths:</strong> ${item.baths || "-"}</div>` +
+        `<div class="spec-item"><strong>Kitchens:</strong> ${item.kitchens || "-"}</div>` +
+        `<div class="spec-item"><strong>Stores:</strong> ${item.stores || "-"}</div>` +
+        `<div class="spec-item"><strong>Condition:</strong> ${item.condition || "-"}</div>` +
+        `<div class="spec-item"><strong>Finish:</strong> ${item.tilesPlaster || "-"}</div>` +
+        `</div>` +
+        `<div style="font-size:13px; color:#334155;">${utilHtml}${approachHtml}${notesHtml}</div>` +
+        `</div>` +
+        `<div>` +
