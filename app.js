@@ -1,9 +1,3 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-
-const CLOUDINARY_CLOUD_NAME = "tulzvcya";
-const CLOUDINARY_UPLOAD_PRESET = "aceproperty_unsigned";
-
 const firebaseConfig = {
   apiKey: "AIzaSyD-Use-VkEP4eXEEFQKtdZnNRdRRjMcldk",
   authDomain: "aceproperty-8a02d.firebaseapp.com",
@@ -18,7 +12,7 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 const MAPS_BASE = "https://" + "maps." + "google." + "com/maps?q=";
-const MAPS_PARAMS = "&t=&z=15&ie=UTF8&iwloc=&output=embed";
+const MAPS_EMBED = "&t=&z=15&ie=UTF8&iwloc=&output=embed";
 
 const $ = (id) => document.getElementById(id);
 const partyRole = $("partyRole");
@@ -32,15 +26,15 @@ const detectLocationBtn = $("detectLocationBtn");
 const mapCoordsInput = $("mapCoords");
 const liveGoogleMap = $("liveGoogleMap");
 const propertyForm = $("propertyEntryForm");
-const publishBtn = propertyForm ? propertyForm.querySelector("button[type='submit']") : null;
-const listingsGrid = $("listings-grid") || $("propertiesGrid");
+const publishBtn = $("publishBtn");
+const listingsGrid = $("listings-grid");
 const filterRole = $("filterRole");
 const filterCategory = $("filterCategory");
 const filterSearch = $("filterSearch");
 
 let allListings = [];
 
-if (liveGoogleMap) liveGoogleMap.src = MAPS_BASE + "Faisalabad,Pakistan" + MAPS_PARAMS;
+if (liveGoogleMap) liveGoogleMap.src = MAPS_BASE + "Faisalabad,Pakistan" + MAPS_EMBED;
 
 if (partyRole && sellerOnlySection) {
   partyRole.addEventListener("change", () => {
@@ -62,7 +56,7 @@ if (addressInput && liveGoogleMap) {
     clearTimeout(timer);
     timer = setTimeout(() => {
       const q = encodeURIComponent(addressInput.value.trim());
-      if (q) liveGoogleMap.src = MAPS_BASE + q + MAPS_PARAMS;
+      if (q) liveGoogleMap.src = MAPS_BASE + q + MAPS_EMBED;
     }, 800);
   });
 }
@@ -77,11 +71,11 @@ if (detectLocationBtn && liveGoogleMap) {
         const lng = pos.coords.longitude.toFixed(6);
         if (mapCoordsInput) mapCoordsInput.value = `${lat}, ${lng}`;
         liveGoogleMap.src = MAPS_BASE + `${lat},${lng}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
-        detectLocationBtn.textContent = "Location Updated";
+        detectLocationBtn.textContent = "📍 Location Updated";
       },
       () => {
-        alert("Unable to retrieve location. Allow location permission or enter address manually.");
-        detectLocationBtn.textContent = "Use My Live GPS Location";
+        alert("Allow location access or type the address manually.");
+        detectLocationBtn.textContent = "📍 Use My Live GPS Location";
       }
     );
   });
@@ -94,7 +88,7 @@ async function uploadToCloudinary(file, resourceType) {
   fd.append("file", file);
   fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
   const res = await fetch(url, { method: "POST", body: fd });
-  if (!res.ok) throw new Error("Cloudinary upload failed: " + (await res.text()));
+  if (!res.ok) throw new Error("Cloudinary error: " + (await res.text()));
   return (await res.json()).secure_url;
 }
 
@@ -109,8 +103,7 @@ onSnapshot(
     renderProperties();
   },
   (err) => {
-    console.error("Firestore error:", err);
-    if (listingsGrid) listingsGrid.textContent = "Error loading properties: " + err.message;
+    if (listingsGrid) listingsGrid.textContent = "Database error: " + err.message;
   }
 );
 
@@ -121,36 +114,53 @@ function renderProperties() {
   const sVal = filterSearch ? filterSearch.value.toLowerCase().trim() : "";
 
   const filtered = allListings.filter((item) => {
-    const mRole = rVal === "all" || item.role === rVal;
-    const mCat = cVal === "all" || item.category === cVal;
-    const mSearch = !sVal || [item.address, item.area, item.road, item.demand].some((v) => v && v.toLowerCase().includes(sVal));
+    const mRole = rVal === "all" || (item.role || "").toLowerCase() === rVal.toLowerCase();
+    const mCat = cVal === "all" || (item.category || "").toLowerCase() === cVal.toLowerCase();
+    const mSearch = !sVal || [item.address, item.area, item.road, item.demand, item.city].some((v) => v && String(v).toLowerCase().includes(sVal));
     return mRole && mCat && mSearch;
   });
 
   if (!filtered.length) {
-    listingsGrid.innerHTML = "<p>No properties found matching your filter. Post a property below!</p>";
+    listingsGrid.innerHTML = "<p>No properties found. Add a new listing below!</p>";
     return;
   }
 
   listingsGrid.innerHTML = filtered.map((item) => {
-    const photos = Array.isArray(item.photos) ? item.photos : [];
+    // Support both new ('photos') and older ('images', 'imageUrls', 'pic1'..'pic3') field names
+    const rawPhotos = item.photos || item.images || item.imageUrls || [item.pic1, item.pic2, item.pic3];
+    const photos = (Array.isArray(rawPhotos) ? rawPhotos : []).filter((u) => typeof u === "string" && u.startsWith("http"));
     const mainImg = photos[0] || ("https://" + "placehold." + "co/600x400?text=ACE+PROPERTY");
-    const mapLink = MAPS_BASE + encodeURIComponent(item.coordinates || item.address || "Faisalabad");
+
+    // Support both new ('phone1'/'phone2') and older ('phone'/'agentPhone'/'ownerPhone') field names
+    const publicPhone = item.phone1 || item.agentPhone || item.phone || item.contact || "Not Provided";
+    const ownerPhone = item.phone2 || item.ownerPhone || item.directPhone || publicPhone;
+    const addrText = item.address || item.location || "Faisalabad";
+    const mapQuery = encodeURIComponent(item.coordinates || addrText);
+    const mapEmbedSrc = MAPS_BASE + mapQuery + MAPS_EMBED;
+    const mapExternalUrl = MAPS_BASE + mapQuery;
+
     const thumbs = photos.map((src) => `<img src="${src}" class="thumb-img" onclick="this.closest('.media-panel').querySelector('.main-photo').src='${src}'">`).join("");
-    const vid = item.videoUrl ? `<a href="${item.videoUrl}" target="_blank" class="media-pill">Watch Video Clip</a>` : "";
-    const inst = item.installments && item.installments.startsWith("Yes") ? `<span class="badge badge-inst">Installments: ${item.installmentPlan || "Yes"}</span>` : "";
-    const safeAddr = (item.address || "").replace(/'/g, "\\'");
+    const vid = item.videoUrl || item.clipUrl ? `<a href="${item.videoUrl || item.clipUrl}" target="_blank" class="media-pill">🎬 Watch Video</a>` : "";
+    const inst = item.installments && String(item.installments).startsWith("Yes") ? `<span class="badge badge-inst">Installments: ${item.installmentPlan || "Yes"}</span>` : "";
+    const safeAddr = addrText.replace(/'/g, "\\'");
 
     return `
       <div class="prop-card">
         <div class="media-panel">
-          <div><img src="${mainImg}" class="main-photo"><div class="thumb-row">${thumbs}</div></div>
-          <div class="media-links">${vid}<a href="${mapLink}" target="_blank" class="media-pill">Open Google Map</a></div>
+          <div>
+            <img src="${mainImg}" class="main-photo" alt="Property">
+            <div class="thumb-row">${thumbs}</div>
+            <iframe src="${mapEmbedSrc}" width="100%" height="130" style="border:0;border-radius:6px;margin-top:8px;" loading="lazy"></iframe>
+          </div>
+          <div class="media-links">
+            ${vid}
+            <a href="${mapExternalUrl}" target="_blank" class="media-pill">🗺️ Full Google Map</a>
+          </div>
         </div>
         <div class="data-panel">
           <div>
-            <div><span class="badge badge-role">${item.role || ""}</span><span class="badge">${item.category || ""}</span><span class="badge">${item.road || ""}</span>${inst}</div>
-            <div class="prop-price">Demand: ${item.demand || ""}</div>
+            <div><span class="badge badge-role">${item.role || "Listing"}</span><span class="badge">${item.category || ""}</span><span class="badge">${item.road || ""}</span>${inst}</div>
+            <div class="prop-price">Demand: ${item.demand || item.price || "-"}</div>
             <div class="specs-grid">
               <div class="spec-item"><strong>Area:</strong> ${item.area || "-"}</div>
               <div class="spec-item"><strong>Covered:</strong> ${item.coveredArea || "-"}</div>
@@ -170,10 +180,10 @@ function renderProperties() {
             </div>
           </div>
           <div>
-            <div class="agent-box"><strong>1st Contact (Public):</strong> <a href="tel:${item.phone1}">${item.phone1 || ""}</a></div>
+            <div class="agent-box"><strong>📞 1st Contact (Public):</strong> <a href="tel:${publicPhone}">${publicPhone}</a></div>
             <div class="locked-box">
-              <strong>Direct Owner 2nd Phone & Exact Address:</strong> Protected
-              <button type="button" class="btn-unlock" onclick="unlockOwner('${item.phone2 || ""}', '${safeAddr}')">Unlock Direct Owner Contact ($10 / Eq. PKR)</button>
+              <strong>🔒 Direct Owner 2nd Phone & Exact Address:</strong> Protected
+    <button type="button" class="btn-unlock" onclick="unlockOwner('${item.phone2 || ""}', '${safeAddr}')">Unlock Direct Owner Contact ($10 / Eq. PKR)</button>
             </div>
           </div>
         </div>
