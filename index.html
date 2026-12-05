@@ -153,6 +153,33 @@
 
   <!-- Seller / Buyer / Landlord / Tenant Registration Form -->
   <section class="property-form-container">
+    <!-- Published Properties Section -->
+<section class="listings-section">
+  <div class="listings-header">
+    <h2>Published Properties</h2>
+    <div class="filter-bar">
+      <select id="filterRole">
+        <option value="all">All Roles (Seller / Buyer / Landlord / Tenant)</option>
+        <option value="Seller">Seller</option>
+        <option value="Buyer">Buyer</option>
+        <option value="Landlord">Landlord</option>
+        <option value="Tenant">Tenant</option>
+      </select>
+
+      <select id="filterCategory">
+        <option value="all">All Categories</option>
+        <option value="Commercial">Commercial</option>
+        <option value="Domestic">Domestic</option>
+        <option value="Industrial">Industrial</option>
+      </select>
+
+      <input type="text" id="filterSearch" placeholder="Search area, road, address...">
+    </div>
+  </div>
+
+  <div id="propertiesGrid" class="properties-grid"></div>
+</section>
+
   <h2>Add Property Listing / Requirement</h2>
   <form id="propertyEntryForm">
     
