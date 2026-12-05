@@ -169,54 +169,62 @@ document.addEventListener("DOMContentLoaded", () => {
   const liveGoogleMap = document.getElementById("liveGoogleMap");
   const propertyForm = document.getElementById("propertyEntryForm");
 
-  // 1. Toggle Seller-only fields (3 pictures, video clip, installments)
-  partyRole.addEventListener("change", () => {
-    const isSeller = partyRole.value === "Seller";
-    sellerOnlySection.style.display = isSeller ? "block" : "none";
-    picInputs.forEach(input => {
-      input.required = isSeller;
+  // 1. Toggle Seller-only fields
+  if (partyRole && sellerOnlySection) {
+    partyRole.addEventListener("change", () => {
+      const isSeller = partyRole.value === "Seller";
+      sellerOnlySection.style.display = isSeller ? "block" : "none";
+      picInputs.forEach(input => {
+        if (input) input.required = isSeller;
+      });
     });
-  });
+  }
 
   // 2. Toggle Installment Plan details
-  installmentsSelect.addEventListener("change", () => {
-    const hasInstallments = installmentsSelect.value.startsWith("Yes");
-    installmentDetailsBox.style.display = hasInstallments ? "block" : "none";
-  });
+  if (installmentsSelect && installmentDetailsBox) {
+    installmentsSelect.addEventListener("change", () => {
+      const hasInstallments = installmentsSelect.value.startsWith("Yes");
+      installmentDetailsBox.style.display = hasInstallments ? "block" : "none";
+    });
+  }
 
   // 3. Update Live Google Map when address is typed
-  let addressTimer;
-  addressInput.addEventListener("input", () => {
-    clearTimeout(addressTimer);
-    addressTimer = setTimeout(() => {
-      const query = encodeURIComponent(addressInput.value.trim());
-      if (query) {
-        liveGoogleMap.src = `https://google.com{query}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
-      }
-    }, 800);
-  });
+  if (addressInput && liveGoogleMap) {
+    let addressTimer;
+    addressInput.addEventListener("input", () => {
+      clearTimeout(addressTimer);
+      addressTimer = setTimeout(() => {
+        const query = encodeURIComponent(addressInput.value.trim());
+        if (query) {
+          liveGoogleMap.src = `https://google.com{query}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+        }
+      }, 800);
+    });
+  }
 
   // 4. Use Device Live GPS Location
-  detectLocationBtn.addEventListener("click", () => {
-    if (!navigator.geolocation) {
-      alert("Geolocation is not supported by your browser.");
-      return;
-    }
-    detectLocationBtn.textContent = "Locating...";
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const lat = position.coords.latitude.toFixed(6);
-        const lng = position.coords.longitude.toFixed(6);
-        mapCoordsInput.value = `${lat}, ${lng}`;
-        liveGoogleMap.src = `https://google.com{lat},${lng}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
-        detectLocationBtn.textContent = "📍 Location Updated";
-      },
-      () => {
-        alert("Unable to retrieve your location. Please allow location access or enter the address manually.");
-        detectLocationBtn.textContent = "📍 Use My Live GPS Location";
+  if (detectLocationBtn && liveGoogleMap) {
+    detectLocationBtn.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        alert("Geolocation is not supported by your browser.");
+        return;
       }
-    );
-  });
+      detectLocationBtn.textContent = "Locating...";
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const lat = position.coords.latitude.toFixed(6);
+          const lng = position.coords.longitude.toFixed(6);
+          if (mapCoordsInput) mapCoordsInput.value = `${lat}, ${lng}`;
+          liveGoogleMap.src = `https://google.com{lat},${lng}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+          detectLocationBtn.textContent = "📍 Location Updated";
+        },
+        () => {
+          alert("Unable to retrieve your location. Please allow location access or enter the address manually.");
+          detectLocationBtn.textContent = "📍 Use My Live GPS Location";
+        }
+      );
+    });
+  }
 
   // 5. Handle Publish Button Click
   propertyForm.addEventListener("submit", (e) => {
