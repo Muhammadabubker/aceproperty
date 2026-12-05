@@ -62,7 +62,7 @@ if (partyRole && sellerOnlySection) {
   partyRole.addEventListener("change", () => {
     const isSeller = partyRole.value === "Seller";
     sellerOnlySection.style.display = isSeller ? "block" : "none";
-    picInputs.forEach(input => {
+    picInputs.forEach((input) => {
       if (input) input.required = isSeller;
     });
   });
@@ -99,8 +99,8 @@ if (detectLocationBtn && liveGoogleMap) {
       (position) => {
         const lat = position.coords.latitude.toFixed(6);
         const lng = position.coords.longitude.toFixed(6);
-        if (mapCoordsInput) mapCoordsInput.value = `${lat}, ${lng}`;
-        liveGoogleMap.src = MAPS_BASE + `${lat},${lng}` + "&t=&z=16&ie=UTF8&iwloc=&output=embed";
+        if (mapCoordsInput) mapCoordsInput.value = lat + ", " + lng;
+        liveGoogleMap.src = MAPS_BASE + lat + "," + lng + "&t=&z=16&ie=UTF8&iwloc=&output=embed";
         detectLocationBtn.textContent = "Location Updated";
       },
       () => {
@@ -111,7 +111,7 @@ if (detectLocationBtn && liveGoogleMap) {
   });
 }
 
-async function uploadToCloudinary(file, resourceType = "auto") {
+async function uploadToCloudinary(file, resourceType) {
   if (!file) return null;
   const uploadUrl = "https://" + "api.cloudinary." + "com/v1_1/" + CLOUDINARY_CLOUD_NAME + "/" + resourceType + "/upload";
   const formData = new FormData();
@@ -139,7 +139,7 @@ onSnapshot(
   (error) => {
     console.error("Firestore read error:", error);
     if (listingsGrid) {
-      listingsGrid.innerHTML = `<p style="color:#b91c1c;">Error loading properties: ${error.message}</p>`;
+      listingsGrid.textContent = "Error loading properties: " + error.message;
     }
   }
 );
@@ -151,13 +151,21 @@ function updateCounters() {
   const indEl = document.getElementById("ind-count");
 
   if (totalEl) totalEl.textContent = allListings.length;
-  if (commEl) commEl.textContent = allListings.filter(p => p.category === "Commercial").length;
-  if (domEl) domEl.textContent = allListings.filter(p => p.category === "Domestic").length;
-  if (indEl) indEl.textContent = allListings.filter(p => p.category === "Industrial").length;
+  if (commEl) commEl.textContent = allListings.filter((p) => p.category === "Commercial").length;
+  if (domEl) domEl.textContent = allListings.filter((p) => p.category === "Domestic").length;
+  if (indEl) indEl.textContent = allListings.filter((p) => p.category === "Industrial").length;
+}
+
+function makeEl(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
 }
 
 function renderProperties() {
   if (!listingsGrid) return;
+  listingsGrid.innerHTML = "";
 
   const roleVal = filterRole ? filterRole.value : "all";
   const catVal = filterCategory ? filterCategory.value : "all";
@@ -176,70 +184,87 @@ function renderProperties() {
   });
 
   if (filtered.length === 0) {
-    listingsGrid.innerHTML = "<p>No properties found matching your filter. Post a property below!</p>";
+    listingsGrid.appendChild(makeEl("p", "", "No properties found matching your filter. Post a property below!"));
     return;
   }
 
-  listingsGrid.innerHTML = filtered
-    .map((item) => {
-      const photos = item.photos || [];
-      const placeholderImg = "https://" + "placehold." + "co/600x400?text=ACE+PROPERTY";
-      const mainImg = photos.length > 0 ? photos[0] : placeholderImg;
-      const mapQuery = encodeURIComponent(item.coordinates || item.address || "Faisalabad");
-      const mapLink = MAPS_BASE + mapQuery;
+  filtered.forEach((item) => {
+    const card = makeEl("div", "prop-card");
 
-      const thumbsHtml = photos
-        .map(
-          (src, idx) =>
-            `<img src="${src}" class="thumb-img" alt="Photo ${idx + 1}" onclick="this.closest('.media-panel').querySelector('.main-photo').src='${src}'">`
-        )
-        .join("");
+    // Left Media Panel
+    const mediaPanel = makeEl("div", "media-panel");
+    const mediaTop = makeEl("div");
+    const photos = Array.isArray(item.photos) ? item.photos : [];
+    const placeholderImg = "https://" + "placehold." + "co/600x400?text=ACE+PROPERTY";
+    const mainImg = makeEl("img", "main-photo");
+    mainImg.src = photos.length > 0 ? photos[0] : placeholderImg;
+    mainImg.alt = "Property Photo";
+    mediaTop.appendChild(mainImg);
 
-      const videoPill = item.videoUrl
-        ? `<a href="${item.videoUrl}" target="_blank" class="media-pill">Watch Video Clip</a>`
-        : "";
+    const thumbRow = makeEl("div", "thumb-row");
+    photos.forEach((src, idx) => {
+      const thumb = makeEl("img", "thumb-img");
+      thumb.src = src;
+      thumb.alt = "Photo " + (idx + 1);
+      thumb.addEventListener("click", () => {
+        mainImg.src = src;
+      });
+      thumbRow.appendChild(thumb);
+    });
+    mediaTop.appendChild(thumbRow);
+    mediaPanel.appendChild(mediaTop);
 
-      const safeAddress = (item.address || "").replace(/'/g, "\\'");
-      const instBadge =
-        item.installments && item.installments.startsWith("Yes")
-          ? `<span class="badge badge-inst">Installments: ${item.installmentPlan || "Yes"}</span>`
-          : "";
-      const utilHtml =
-        item.qualities && item.qualities.length
-          ? `<div><strong>Utilities:</strong> ${item.qualities.join(", ")}</div>`
-          : "";
-      const approachHtml = item.approach ? `<div><strong>Approach:</strong> ${item.approach}</div>` : "";
-      const notesHtml = item.extraQualities ? `<div><strong>Notes:</strong> ${item.extraQualities}</div>` : "";
+    const mediaLinks = makeEl("div", "media-links");
+    if (item.videoUrl) {
+      const vidLink = makeEl("a", "media-pill", "Watch Video Clip");
+      vidLink.href = item.videoUrl;
+      vidLink.target = "_blank";
+      mediaLinks.appendChild(vidLink);
+    }
+    const mapLink = makeEl("a", "media-pill", "Open Google Map");
+    mapLink.href = MAPS_BASE + encodeURIComponent(item.coordinates || item.address || "Faisalabad");
+    mapLink.target = "_blank";
+    mediaLinks.appendChild(mapLink);
+    mediaPanel.appendChild(mediaLinks);
 
-      return (
-        `<div class="prop-card">` +
-        `<div class="media-panel">` +
-        `<div><img src="${mainImg}" class="main-photo" alt="Property Main Photo"><div class="thumb-row">${thumbsHtml}</div></div>` +
-        `<div class="media-links">${videoPill}<a href="${mapLink}" target="_blank" class="media-pill">Open Google Map</a></div>` +
-        `</div>` +
-        `<div class="data-panel">` +
-        `<div>` +
-        `<div><span class="badge badge-role">${item.role || ""}</span><span class="badge">${item.category || ""}</span><span class="badge">${item.road || ""}</span>${instBadge}</div>` +
-        `<div class="prop-price">Demand: ${item.demand || ""}</div>` +
-        `<div class="specs-grid">` +
-        `<div class="spec-item"><strong>Area:</strong> ${item.area || "-"}</div>` +
-        `<div class="spec-item"><strong>Covered:</strong> ${item.coveredArea || "-"}</div>` +
-        `<div class="spec-item"><strong>Floors:</strong> ${item.floors || "-"}</div>` +
-        `<div class="spec-item"><strong>Shops:</strong> ${item.shops || "-"}</div>` +
-        `<div class="spec-item"><strong>Rooms:</strong> ${item.rooms || "-"}</div>` +
-        `<div class="spec-item"><strong>Baths:</strong> ${item.baths || "-"}</div>` +
-        `<div class="spec-item"><strong>Kitchens:</strong> ${item.kitchens || "-"}</div>` +
-        `<div class="spec-item"><strong>Stores:</strong> ${item.stores || "-"}</div>` +
-        `<div class="spec-item"><strong>Condition:</strong> ${item.condition || "-"}</div>` +
-        `<div class="spec-item"><strong>Finish:</strong> ${item.tilesPlaster || "-"}</div>` +
-        `</div>` +
-        `<div style="font-size:13px; color:#334155;">${utilHtml}${approachHtml}${notesHtml}</div>` +
-        `</div>` +
-        `<div>` +
-<div class="agent-box"><strong>1st Contact (Public):</strong> <a href="tel:${item.phone1}">${item.phone1}</a></div> +
-<div class="locked-box"><strong>Direct Owner 2nd Phone &amp; Exact Address:</strong> Protected +
-<button type="button" class="btn-unlock" onclick="unlockOwner('${item.id}', '${item.phone2 || ""}', '${safeAddress}')">Unlock Direct Owner Contact ($10 / Eq. PKR)</button> +
-</div> +
-</div> +
-</div> +
-</div>
+    // Right Data Panel
+    const dataPanel = makeEl("div", "data-panel");
+    const dataTop = makeEl("div");
+
+    const badgeRow = makeEl("div");
+    badgeRow.appendChild(makeEl("span", "badge badge-role", item.role || ""));
+    badgeRow.appendChild(makeEl("span", "badge", item.category || ""));
+    badgeRow.appendChild(makeEl("span", "badge", item.road || ""));
+    if (item.installments && item.installments.startsWith("Yes")) {
+      badgeRow.appendChild(makeEl("span", "badge badge-inst", "Installments: " + (item.installmentPlan || "Yes")));
+    }
+    dataTop.appendChild(badgeRow);
+
+    dataTop.appendChild(makeEl("div", "prop-price", "Demand: " + (item.demand || "")));
+
+    const specsGrid = makeEl("div", "specs-grid");
+    const specs = [
+      ["Area", item.area],
+      ["Covered", item.coveredArea],
+      ["Floors", item.floors],
+      ["Shops", item.shops],
+      ["Rooms", item.rooms],
+      ["Baths", item.baths],
+      ["Kitchens", item.kitchens],
+      ["Stores", item.stores],
+      ["Condition", item.condition],
+      ["Finish", item.tilesPlaster]
+    ];
+    specs.forEach(([label, val]) => {
+      const specItem = makeEl("div", "spec-item");
+      const strong = makeEl("strong", "", label + ": ");
+      specItem.appendChild(strong);
+      specItem.appendChild(document.createTextNode(val || "-"));
+      specsGrid.appendChild(specItem);
+    });
+    dataTop.appendChild(specsGrid);
+
+    const extraBox = makeEl("div");
+    extraBox.style.fontSize = "13px";
+    extraBox.style.color = "#334155";
+    if (Array.isArray(item.qualities) && item.qualities.length > 0) {
