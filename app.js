@@ -28,14 +28,39 @@ async function uploadToCloudinary(file) {
   if (!res.ok) throw new Error(data.error?.message || "Cloudinary upload failed");
   return data.secure_url;
 }
-window.updateLiveMapFrame = function () {
-  const val = document.getElementById("mapUrl")?.value.trim() || "Faisalabad, Pakistan";
-  const frame = document.getElementById("seller-google-map");
-  if (frame) {
-    const domain = "maps." + "google.com";
-    frame.src = "https://" + domain + "/maps?q=" + encodeURIComponent(val) + "&t=&z=15&ie=UTF8&iwloc=&output=embed";
-  }
-};
+  // 3. Update Live Google Map when address is typed
+  let addressTimer;
+  addressInput.addEventListener("input", () => {
+    clearTimeout(addressTimer);
+    addressTimer = setTimeout(() => {
+      const query = encodeURIComponent(addressInput.value.trim());
+      if (query) {
+        liveGoogleMap.src = `https://google.com{query}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+      }
+    }, 800);
+  });
+
+  // 4. Use Device Live GPS Location
+  detectLocationBtn.addEventListener("click", () => {
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by your browser.");
+      return;
+    }
+    detectLocationBtn.textContent = "Locating...";
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const lat = position.coords.latitude.toFixed(6);
+        const lng = position.coords.longitude.toFixed(6);
+        mapCoordsInput.value = `${lat}, ${lng}`;
+        liveGoogleMap.src = `https://google.com{lat},${lng}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+        detectLocationBtn.textContent = "📍 Location Updated";
+      },
+      () => {
+        alert("Unable to retrieve your location. Please allow location access or enter the address manually.");
+        detectLocationBtn.textContent = "📍 Use My Live GPS Location";
+      }
+    );
+  });
 const roleFilter = document.getElementById('userRole');
 const typeFilter = document.getElementById('listingType');
 
