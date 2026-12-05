@@ -1,13 +1,9 @@
-const CDN = "https://" + "www.gstatic." + "com/firebasejs/10.12.0/";
-const { initializeApp } = await import(CDN + "firebase-app.js");
-const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } = await import(CDN + "firebase-firestore.js");
-
 const CLOUDINARY_CLOUD_NAME = "tulzvcya";
 const CLOUDINARY_UPLOAD_PRESET = "aceproperty_unsigned";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD-Use-VkEP4eXEEFQKtdZnNRdRRjMcldk",
-  authDomain: "aceproperty-8a02d." + "firebaseapp." + "com",
+  authDomain: "aceproperty-8a02d.firebaseapp.com",
   projectId: "aceproperty-8a02d",
   storageBucket: "aceproperty-8a02d.firebasestorage.app",
   messagingSenderId: "195642216443",
@@ -15,8 +11,8 @@ const firebaseConfig = {
   measurementId: "G-RDT5E0XYQC"
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
 
 const MAPS_BASE = "https://" + "maps." + "google." + "com/maps?q=";
 const MAPS_EMBED = "&t=&z=15&ie=UTF8&iwloc=&output=embed";
@@ -98,9 +94,8 @@ async function uploadToCloudinary(file, resourceType) {
   if (!res.ok) throw new Error("Cloudinary error: " + (await res.text()));
   return (await res.json()).secure_url;
 }
-
 onSnapshot(
-  query(collection(db, "properties"), orderBy("createdAt", "desc")),
+db.collection("properties").orderBy("createdAt", "desc").onSnapshot(
   (snap) => {
     allListings = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     if ($("total-count")) $("total-count").textContent = allListings.length;
@@ -220,7 +215,7 @@ if (propertyForm) {
           ? await uploadToCloudinary(videoClipInput.files[0], "video")
           : null;
 
-      await addDoc(collection(db, "properties"), {
+      await db.collection("properties").add({
         role: fd.get("partyRole"),
         category: fd.get("propertyCategory"),
         road: fd.get("roadLocation"),
@@ -246,7 +241,7 @@ if (propertyForm) {
         coordinates: fd.get("mapCoords"),
         photos: photos,
         videoUrl: videoUrl,
-        createdAt: serverTimestamp()
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
 
       alert("Property Published Live!");
