@@ -1,4 +1,4 @@
-`import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { initializeFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc, updateDoc, increment, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
@@ -12,8 +12,29 @@ const firebaseConfig = {
   appId: "1:195642216443:web:ce5cfca78fd1c46d01855e",
   measurementId: "G-RDT5E0XYQC"
 };
-
 document.addEventListener("DOMContentLoaded", () => {
+  // ==========================================
+  // 1. ENTER YOUR CLOUDINARY & FIREBASE KEYS
+  // ==========================================
+  const CLOUDINARY_CLOUD_NAME = "tulzvcya";
+  const CLOUDINARY_UPLOAD_PRESET = "https://api.cloudinary.com/v1_1/tulzvcya/auto/upload";
+
+  const firebaseConfig = {
+    apiKey: "YOUR_FIREBASE_API_KEY",
+    authDomain: "YOUR_PROJECT_https://firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT_https://appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  // Initialize Firebase & Firestore
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  // ==========================================
+  // 2. DOM ELEMENTS & MAP SETUP
+  // ==========================================
   const MAPS_BASE = "https://" + "maps." + "google." + "com/maps?q=";
   const MAPS_PARAMS = "&t=&z=15&ie=UTF8&iwloc=&output=embed";
 
@@ -24,6 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("pic2"),
     document.getElementById("pic3")
   ];
+  const videoClipInput = document.getElementById("videoClip");
 
   const installmentsSelect = document.getElementById("installments");
   const installmentDetailsBox = document.getElementById("installmentDetailsBox");
@@ -33,13 +55,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const mapCoordsInput = document.getElementById("mapCoords");
   const liveGoogleMap = document.getElementById("liveGoogleMap");
   const propertyForm = document.getElementById("propertyEntryForm");
+  const publishBtn = propertyForm ? propertyForm.querySelector(".btn-publish") : null;
 
   const propertiesGrid = document.getElementById("propertiesGrid");
   const filterRole = document.getElementById("filterRole");
   const filterCategory = document.getElementById("filterCategory");
   const filterSearch = document.getElementById("filterSearch");
 
-  // Load default map centered on Faisalabad
+  let allListings = [];
+
   if (liveGoogleMap) {
     liveGoogleMap.src = MAPS_BASE + "Faisalabad,Pakistan" + MAPS_PARAMS;
   }
@@ -101,39 +125,57 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Helper: Convert uploaded image file to compressed Base64 data URL
-  function compressImage(file) {
-    return new Promise((resolve) => {
-      if (!file) return resolve(null);
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const maxWidth = 500;
-          const scale = Math.min(1, maxWidth / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL("image/jpeg", 0.7));
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+  // ==========================================
+  // 3. CLOUDINARY UPLOAD HELPER (IMAGES & VIDEO)
+  // ==========================================
+  async function uploadToCloudinary(file, resourceType = "image") {
+    if (!file) return null;
+    const url = `https://cloudinary.com{CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`;
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+    const response = await fetch(url, {
+      method: "POST",
+      body: formData
     });
+
+    if (!response.ok) {
+      throw new Error("Cloudinary upload failed");
+    }
+    const data = await response.json();
+    return data.secure_url;
   }
 
-  // Render Property Cards
+  // ==========================================
+  // 4. LOAD & RENDER FROM FIRESTORE IN REAL TIME
+  // ==========================================
+  db.collection("properties")
+    .orderBy("createdAt", "desc")
+    .onSnapshot(
+      (snapshot) => {
+        allListings = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        renderProperties();
+      },
+      (error) => {
+        console.error("Firestore read error:", error);
+        if (propertiesGrid) {
+          propertiesGrid.innerHTML = "<p>Unable to load properties. Check your Firebase config and rules.</p>";
+        }
+      }
+    );
+
   function renderProperties() {
     if (!propertiesGrid) return;
-    const listings = JSON.parse(localStorage.getItem("aceProperties") || "[]");
 
     const roleVal = filterRole ? filterRole.value : "all";
     const catVal = filterCategory ? filterCategory.value : "all";
     const searchVal = filterSearch ? filterSearch.value.toLowerCase().trim() : "";
 
-    const filtered = listings.filter((item) => {
+    const filtered = allListings.filter((item) => {
       const matchRole = roleVal === "all" || item.role === roleVal;
       const matchCat = catVal === "all" || item.category === catVal;
       const matchSearch =
@@ -145,7 +187,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (filtered.length === 0) {
-      propertiesGrid.innerHTML = "<p>No properties found. Add a new listing above to see it here!</p>";
+      propertiesGrid.innerHTML = "<p>No properties found matching your filter.</p>";
       return;
     }
 
@@ -153,8 +195,14 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item) => {
         const photosHtml =
           item.photos && item.photos.length
-            ? `<div class="card-media">${item.photos.map((src) => `<img src="${src}" alt="Property photo">`).join("")}</div>`
+            ? `<div class="card-media">${item.photos
+                .map((src) => `<a href="${src}" target="_blank"><img src="${src}" alt="Property photo"></a>`)
+                .join("")}</div>`
             : "";
+
+        const videoHtml = item.videoUrl
+          ? `<div style="padding: 8px 15px 0;"><video src="${item.videoUrl}" controls style="width:100%; max-height:180px; border-radius:6px;"></video></div>`
+          : "";
 
         const mapQuery = encodeURIComponent(item.coordinates || item.address || "Faisalabad");
         const mapLink = MAPS_BASE + mapQuery;
@@ -175,12 +223,17 @@ document.addEventListener("DOMContentLoaded", () => {
         return `
           <div class="property-card">
             ${photosHtml}
+            ${videoHtml}
             <div class="card-body">
               <div class="badges">
                 <span class="badge">${item.role}</span>
                 <span class="badge">${item.category}</span>
                 <span class="badge">${item.road}</span>
-                ${item.installments && item.installments.startsWith("Yes") ? `<span class="badge installment">Installments: ${item.installmentPlan || "Available"}</span>` : ""}
+                ${
+                  item.installments && item.installments.startsWith("Yes")
+                    ? `<span class="badge installment">Installments: ${item.installmentPlan || "Available"}</span>`
+                    : ""
+                }
               </div>
               <div class="card-price">Demand: ${item.demand}</div>
               <div><strong>Address:</strong> ${item.address}</div>
@@ -196,7 +249,7 @@ document.addEventListener("DOMContentLoaded", () => {
               <a href="tel:${item.phone1}" class="btn-call">📞 ${item.phone1}</a>
               ${item.phone2 ? `<a href="tel:${item.phone2}" class="btn-call">📞 ${item.phone2}</a>` : ""}
               <a href="${mapLink}" target="_blank" class="btn-map">📍 Map</a>
-              <button type="button" class="btn-delete" onclick="deleteProperty(${item.id})">Delete</button>
+              <button type="button" class="btn-delete" onclick="deleteProperty('${item.id}')">Delete</button>
             </div>
           </div>
         `;
@@ -204,51 +257,13 @@ document.addEventListener("DOMContentLoaded", () => {
       .join("");
   }
 
-  // Delete Property Helper
-  window.deleteProperty = function (id) {
-    if (!confirm("Delete this property listing?")) return;
-    const listings = JSON.parse(localStorage.getItem("aceProperties") || "[]");
-    const updated = listings.filter((item) => item.id !== id);
-    localStorage.setItem("aceProperties", JSON.stringify(updated));
-    renderProperties();
+  // Delete Property from Firestore
+  window.deleteProperty = async function (docId) {
+    if (!confirm("Delete this property listing from the database?")) return;
+    try {
+      await db.collection("properties").doc(docId).delete();
+    } catch (err) {
+      alert("Error deleting property: " + err.message);
+    }
   };
 
-  // Attach Filter Listeners
-  if (filterRole) filterRole.addEventListener("change", renderProperties);
-  if (filterCategory) filterCategory.addEventListener("change", renderProperties);
-  if (filterSearch) filterSearch.addEventListener("input", renderProperties);
-
-  // Handle Publish Button Click
-  if (propertyForm) {
-    propertyForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-
-      const formData = new FormData(propertyForm);
-      const qualities = formData.getAll("qualities");
-
-      const photoPromises = picInputs.map((input) =>
-        input && input.files && input.files[0] ? compressImage(input.files[0]) : Promise.resolve(null)
-      );
-      const photos = (await Promise.all(photoPromises)).filter(Boolean);
-
-      const listingData = {
-        id: Date.now(),
-        role: formData.get("partyRole"),
-        category: formData.get("propertyCategory"),
-        road: formData.get("roadLocation"),
-        demand: formData.get("demandAmount"),
-        area: formData.get("totalArea"),
-        coveredArea: formData.get("coveredArea"),
-        floors: formData.get("floors"),
-        shops: formData.get("shops"),
-        rooms: formData.get("rooms"),
-        baths: formData.get("baths"),
-        kitchens: formData.get("kitchens"),
-        stores: formData.get("stores"),
-        condition: formData.get("condition"),
-        tilesPlaster: formData.get("flooringWall"),
-        approach: formData.get("approach"),
-        qualities: qualities,
-        extraQualities: formData.get("extraQualities"),
-        installments: formData.get("installments"),
-        installmentPlan: formData.get("installmentPlan"),
