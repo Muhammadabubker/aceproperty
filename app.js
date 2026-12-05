@@ -13,6 +13,40 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
+const auth = firebase.auth();
+const googleProvider = new firebase.auth.GoogleAuthProvider();
+
+const userStatus = document.getElementById("userStatus");
+const googleLoginBtn = document.getElementById("googleLoginBtn");
+const logoutBtn = document.getElementById("logoutBtn");
+let currentUser = null;
+
+auth.onAuthStateChanged((user) => {
+  currentUser = user;
+  if (user) {
+    if (userStatus) userStatus.textContent = "Signed in: " + (user.email || user.phoneNumber || user.uid);
+    if (googleLoginBtn) googleLoginBtn.style.display = "none";
+    if (logoutBtn) logoutBtn.style.display = "inline-block";
+  } else {
+    if (userStatus) userStatus.textContent = "Not signed in (Guest)";
+    if (googleLoginBtn) googleLoginBtn.style.display = "inline-block";
+    if (logoutBtn) logoutBtn.style.display = "none";
+  }
+});
+
+if (googleLoginBtn) {
+  googleLoginBtn.addEventListener("click", async () => {
+    try {
+      await auth.signInWithPopup(googleProvider);
+    } catch (err) {
+      alert("Sign-in error: " + err.message);
+    }
+  });
+}
+
+if (logoutBtn) {
+  logoutBtn.addEventListener("click", () => auth.signOut());
+}
 
 const MAPS_BASE = "https://" + "maps." + "google." + "com/maps?q=";
 const MAPS_EMBED = "&t=&z=15&ie=UTF8&iwloc=&output=embed";
@@ -207,7 +241,11 @@ if (filterSearch) filterSearch.addEventListener("input", renderProperties);
 if (propertyForm) {
   propertyForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-        if (publishBtn) {
+	  if (!currentUser) {
+		  alert("Please sign in with Google first before publishing a property.");
+  		return;
+}
+      if (publishBtn) {
       publishBtn.disabled = true;
       publishBtn.textContent = "Uploading Photos & Publishing...";
     }
