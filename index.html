@@ -152,103 +152,222 @@
   <div id="listings-grid" class="listings-grid"></div>
 
   <!-- Seller / Buyer / Landlord / Tenant Registration Form -->
-  <div id="register-section" class="card">
-    <div class="section-title">📝 Register Property or Requirement (Global Data Entry)</div>
-    <form id="property-form" onsubmit="handleFormSubmit(event)">
-      Demand Range
+  <section class="property-form-container">
+  <h2>Add Property Listing / Requirement</h2>
+  <form id="propertyEntryForm">
+    
+    <!-- 1. Role & Transaction Type -->
+    <fieldset>
+      <legend>1. Party & Listing Details</legend>
+      <div class="form-grid">
         <div class="form-group">
-          <label>Property Category *</label>
-          <select id="category" required>
-            <option value="Commercial">Commercial</option>
-            <option value="Domestic">Domestic</option>
-            <option value="Industrial">Industrial</option>
-            <option value="Agricultural / Other">Agricultural / Other</option>
+          <label for="partyRole">Role *</label>
+          <select id="partyRole" name="partyRole" required>
+            <option value="">-- Select Role --</option>
+            <option value="Seller">Seller</option>
+            <option value="Buyer">Buyer</option>
+            <option value="Landlord">Landlord</option>
+            <option value="Tenant">Tenant</option>
           </select>
         </div>
+
         <div class="form-group">
-          <label>Road Location *</label>
-          <select id="road" required>
+          <label for="propertyCategory">Property Category *</label>
+          <select id="propertyCategory" name="propertyCategory" required>
+            <option value="">-- Select Category --</option>
+            <option value="Commercial">Commercial</option>
+            <option value="Domestic">Domestic (Residential)</option>
+            <option value="Industrial">Industrial</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="roadLocation">Road Access *</label>
+          <select id="roadLocation" name="roadLocation" required>
             <option value="Main Road">Main Road</option>
             <option value="Link Road">Link Road</option>
-            <option value="Corner / Boulevard">Corner / Boulevard</option>
           </select>
         </div>
-      </div>
 
-      <div class="grid-3">
-        Demand Range
-        <div class="form-group"><label>Installments & Duration</label><input type="text" id="installments" placeholder="e.g. Cash / 24 Months"></div>
-      </div>
-
-      <div class="grid-3">
-        <div class="form-group"><label>Total Area *</label><input type="text" id="area" placeholder="e.g. 10 Marla / 500 Sq Yds" required></div>
-        <div class="form-group"><label>Covered Area</label><input type="text" id="coveredArea" placeholder="e.g. 3,400 Sq Ft"></div>
         <div class="form-group">
-          <label>Condition *</label>
-          <select id="condition">
+          <label for="demandAmount">Demand (Price or Rent in PKR) *</label>
+          <input type="text" id="demandAmount" name="demandAmount" placeholder="e.g., 1.5 Crore or 50,000/month" required>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- 2. Measurements & Structure -->
+    <fieldset>
+      <legend>2. Area & Building Structure</legend>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="totalArea">Total Area (Marla / Kanal / Sq.ft) *</label>
+          <input type="text" id="totalArea" name="totalArea" placeholder="e.g., 5 Marla" required>
+        </div>
+
+        <div class="form-group">
+          <label for="coveredArea">Covered Area (Sq.ft)</label>
+          <input type="text" id="coveredArea" name="coveredArea" placeholder="e.g., 1800 sq.ft">
+        </div>
+
+        <div class="form-group">
+          <label for="floors">Floors</label>
+          <input type="number" id="floors" name="floors" min="0" placeholder="e.g., 2">
+        </div>
+
+        <div class="form-group">
+          <label for="shops">Shops</label>
+          <input type="number" id="shops" name="shops" min="0" placeholder="0">
+        </div>
+
+        <div class="form-group">
+          <label for="rooms">Rooms</label>
+          <input type="number" id="rooms" name="rooms" min="0" placeholder="0">
+        </div>
+
+        <div class="form-group">
+          <label for="baths">Baths</label>
+          <input type="number" id="baths" name="baths" min="0" placeholder="0">
+        </div>
+
+        <div class="form-group">
+          <label for="kitchens">Kitchens</label>
+          <input type="number" id="kitchens" name="kitchens" min="0" placeholder="0">
+        </div>
+
+        <div class="form-group">
+          <label for="stores">Store Rooms</label>
+          <input type="number" id="stores" name="stores" min="0" placeholder="0">
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- 3. Condition & Qualities -->
+    <fieldset>
+      <legend>3. Condition, Utilities & Qualities</legend>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="condition">Building Condition *</label>
+          <select id="condition" name="condition" required>
             <option value="Fresh / Brand New">Fresh / Brand New</option>
-            <option value="Needs Repair">Repair Required</option>
-            <option value="Old Construction">Old Construction</option>
-            <option value="Open Plot">Open Plot</option>
+            <option value="Repaired / Renovated">Repaired / Renovated</option>
+            <option value="Old">Old</option>
           </select>
         </div>
-      </div>
 
-      <div class="grid-3">
-        <div class="form-group"><label>Floors & Shops</label><input type="text" id="floorsShops" placeholder="e.g. 2 Floors, 4 Shops"></div>
-        <div class="form-group"><label>Rooms, Baths & Kitchens</label><input type="text" id="roomsBaths" placeholder="e.g. 5 Rooms, 5 Baths, 2 Kitchens"></div>
         <div class="form-group">
-          <label>Finish</label>
-          <select id="finish">
-            <option value="Tiles & Plaster">Tiles & Plaster</option>
-            <option value="Marble / Stone">Marble / Stone</option>
-            <option value="Plain Plaster">Plain Plaster</option>
+          <label for="flooringWall">Tiles / Plaster Finish</label>
+          <select id="flooringWall" name="flooringWall">
+            <option value="Tiles & Plaster Complete">Tiles & Plaster Complete</option>
+            <option value="Only Plaster">Only Plaster</option>
+            <option value="Marble / Chips">Marble / Chips</option>
+            <option value="Grey Structure">Grey Structure</option>
           </select>
         </div>
-      </div>
 
-      <div class="grid-3">
-        <div class="form-group"><label>Approach & Conveyance</label><input type="text" id="approach" placeholder="e.g. 60ft road, easy transport"></div>
-        <div class="form-group"><label>Qualities & City / Country *</label><input type="text" id="qualities" placeholder="e.g. Faisalabad Pakistan, Corner Plot" required></div>
-        <div class="form-group"><label>Utilities</label>
-          <div class="checkbox-group">
-            <label><input type="checkbox" value="Electricity" class="util-chk"> Electricity</label>
-            <label><input type="checkbox" value="Solar" class="util-chk"> Solar</label>
-            <label><input type="checkbox" value="Gas" class="util-chk"> Gas</label>
-            <label><input type="checkbox" value="Sewerage" class="util-chk"> Sewerage</label>
-          </div>
+        <div class="form-group">
+          <label for="approach">Approach & Conveyance</label>
+          <input type="text" id="approach" name="approach" placeholder="e.g., 30ft wide road, easy public transport">
         </div>
       </div>
 
-      <!-- INTERACTIVE CLICK-TO-PIN MAP PICKER FOR SELLER -->
-     <!-- INTERACTIVE GOOGLE MAP LOCATION PICKER (WORKS 100% IN PAKISTAN) -->
-<div class="map-picker-box">
-  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-    <label style="margin:0;">🗺️ Enter Area / Coordinates or Detect GPS to Pin Location *</label>
-    <button type="button" class="btn-gps" onclick="useMyGPSLocation()">📍 Use My Current GPS</button>
-  </div>
-  <input type="text" id="mapUrl" placeholder="Type e.g. D Ground Faisalabad, or click GPS button" oninput="updateLiveMapFrame()" required style="width:100%; margin-top:8px;">
-            <iframe src="${embedMapSrc}" style="width:100%; height:145px; border:1px solid #cbd5e1; border-radius:6px; margin-top:8px;" loading="lazy"></iframe>
-  </div>
-
-      <div class="grid-3">
-        <div class="form-group"><label>Upload 3+ Actual Pictures *</label><input type="file" id="pictures" accept="image/*" multiple required></div>
-        <div class="form-group"><label>Short Video Clip (Optional)</label><input type="file" id="videoClip" accept="video/*"></div>
-        <div class="form-group"><label>Google Map Screenshot *</label><input type="file" id="mapScreenshot" accept="image/*" required></div>
+      <div class="checkbox-group">
+        <label><input type="checkbox" name="qualities" value="Electricity Meter"> Electricity Meter</label>
+        <label><input type="checkbox" name="qualities" value="Gas"> Sui Gas</label>
+        <label><input type="checkbox" name="qualities" value="Sewerage"> Sewerage</label>
+        <label><input type="checkbox" name="qualities" value="Solar"> Solar System</label>
+        <label><input type="checkbox" name="qualities" value="Conveyance Available"> Easy Conveyance</label>
       </div>
 
-      <div class="grid-3">
-        <div class="form-group"><label>1st Phone: Agent / Ref (Public) *</label><input type="tel" id="agentPhone" placeholder="+92-300-XXXXXXX" required></div>
-        <div class="form-group"><label>2nd Phone: Direct Owner (Hidden) *</label><input type="tel" id="ownerPhone" placeholder="+92-300-6604229" required></div>
-        <div class="form-group"><label>Owner Name & Exact Address (Hidden) *</label><input type="text" id="exactAddress" placeholder="Name, Plot #, Street, City" required></div>
+      <div class="form-group" style="margin-top: 12px;">
+        <label for="extraQualities">Additional Qualities / Notes</label>
+        <textarea id="extraQualities" name="extraQualities" rows="2" placeholder="Corner plot, double height shutter, water bore, etc."></textarea>
+      </div>
+    </fieldset>
+
+    <!-- 4. Seller Only Section (Pictures, Video Clip, Installments) -->
+    <fieldset id="sellerOnlySection" style="display: none;">
+      <legend>4. Seller Media & Payment Options</legend>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="pic1">Actual Picture 1 *</label>
+          <input type="file" id="pic1" name="pic1" accept="image/*">
+        </div>
+
+        <div class="form-group">
+          <label for="pic2">Actual Picture 2 *</label>
+          <input type="file" id="pic2" name="pic2" accept="image/*">
+        </div>
+
+        <div class="form-group">
+          <label for="pic3">Actual Picture 3 *</label>
+          <input type="file" id="pic3" name="pic3" accept="image/*">
+        </div>
+
+        <div class="form-group">
+          <label for="videoClip">Short Video Clip (Optional)</label>
+          <input type="file" id="videoClip" name="videoClip" accept="video/*">
+        </div>
+
+        <div class="form-group">
+          <label for="installments">Installments Option</label>
+          <select id="installments" name="installments">
+            <option value="No (Full Cash)">No (Full Cash)</option>
+            <option value="Yes (Installments Available)">Yes (Installments Available)</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="installmentDetailsBox" style="display: none;">
+          <label for="installmentPlan">Installment Plan Details</label>
+          <input type="text" id="installmentPlan" name="installmentPlan" placeholder="e.g., 50% down payment, 12 monthly installments">
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- 5. Contact & Live Google Map -->
+    <fieldset>
+      <legend>5. Contact Details & Live Location</legend>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="phone1">Phone Number 1 (Primary / WhatsApp) *</label>
+          <input type="tel" id="phone1" name="phone1" placeholder="03XX-XXXXXXX" required>
+        </div>
+
+        <div class="form-group">
+          <label for="phone2">Phone Number 2 (Secondary)</label>
+          <input type="tel" id="phone2" name="phone2" placeholder="03XX-XXXXXXX">
+        </div>
+
+        <div class="form-group full-width">
+          <label for="propertyAddress">Complete Property Address *</label>
+          <input type="text" id="propertyAddress" name="propertyAddress" placeholder="Street, Mohalla / Colony, City (e.g., Samundri Road, Faisalabad)" required>
+        </div>
       </div>
 
-      <button type="submit" class="btn-submit">🚀 Publish Property Globally on ACE PROPERTY</button>
-    </form>
-  </div>
-</div>
+      <!-- Live Google Map Preview & Pin -->
+      <div class="map-box">
+        <div class="map-controls">
+          <button type="button" id="detectLocationBtn" class="btn-secondary">📍 Use My Live GPS Location</button>
+          <input type="text" id="mapCoords" name="mapCoords" placeholder="Latitude, Longitude" readonly>
+        </div>
+        <iframe
+          id="liveGoogleMap"
+          width="100%"
+          height="280"
+          style="border:1px solid #ccc; border-radius: 6px; margin-top: 10px;"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          src="https://google.com">
+        </iframe>
+      </div>
+    </fieldset>
 
-<!-- Free Email Verification & Payment Unlock Modal -->
+    <!-- Publish Button -->
+    <button type="submit" class="btn-publish">Publish Property</button>
+  </form>
+</section>
+
+  <!-- Free Email Verification & Payment Unlock Modal -->
 <!-- Unlimited Free Google Verification & Payment Unlock Modal -->
 <div id="unlock-modal" class="modal">
   <div class="modal-content">
