@@ -25,7 +25,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-const MAPS_BASE = "https://" + "maps." + "google." + "com/maps?q=";
+const MAPS_BASE = "https://google.com";
 const MAPS_PARAMS = "&t=&z=15&ie=UTF8&iwloc=&output=embed";
 
 const partyRole = document.getElementById("partyRole");
@@ -113,7 +113,7 @@ if (detectLocationBtn && liveGoogleMap) {
 
 async function uploadToCloudinary(file, resourceType) {
   if (!file) return null;
-  const uploadUrl = "https://" + "api.cloudinary." + "com/v1_1/" + CLOUDINARY_CLOUD_NAME + "/" + resourceType + "/upload";
+  const uploadUrl = "https://cloudinary.com" + CLOUDINARY_CLOUD_NAME + "/" + resourceType + "/upload";
   const formData = new FormData();
   formData.append("file", file);
   formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
@@ -191,11 +191,10 @@ function renderProperties() {
   filtered.forEach((item) => {
     const card = makeEl("div", "prop-card");
 
-    // Left Media Panel
     const mediaPanel = makeEl("div", "media-panel");
     const mediaTop = makeEl("div");
     const photos = Array.isArray(item.photos) ? item.photos : [];
-    const placeholderImg = "https://" + "placehold." + "co/600x400?text=ACE+PROPERTY";
+    const placeholderImg = "https://placehold.co";
     const mainImg = makeEl("img", "main-photo");
     mainImg.src = photos.length > 0 ? photos[0] : placeholderImg;
     mainImg.alt = "Property Photo";
@@ -227,7 +226,6 @@ function renderProperties() {
     mediaLinks.appendChild(mapLink);
     mediaPanel.appendChild(mediaLinks);
 
-    // Right Data Panel
     const dataPanel = makeEl("div", "data-panel");
     const dataTop = makeEl("div");
 
@@ -268,3 +266,4 @@ function renderProperties() {
     extraBox.style.fontSize = "13px";
     extraBox.style.color = "#334155";
     if (Array.isArray(item.qualities) && item.qualities.length > 0) {
+      extraBox.appendChild(makeEl("div", "", "Utilities: " + item.qualities.join(", ")));
