@@ -99,6 +99,11 @@
     <div class="counter-box">🏪 Commercial: <strong id="comm-count">0</strong></div>
     <div class="counter-box">🏠 Domestic: <strong id="dom-count">0</strong></div>
     <div class="counter-box">🏭 Industrial: <strong id="ind-count">0</strong></div>
+    <div id="authBar" style="margin-top:14px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap; align-items:center;">
+    <span id="userStatus" style="font-size:13px; background:rgba(0,0,0,0.25); padding:6px 14px; border-radius:20px;">Not signed in</span>
+    <button type="button" id="googleLoginBtn" style="background:#fff; color:#0f2942; border:none; padding:7px 14px; border-radius:20px; font-weight:700; cursor:pointer; font-size:13px;">Sign in with Google</button>
+    <button type="button" id="logoutBtn" style="display:none; background:#dc2626; color:#fff; border:none; padding:7px 14px; border-radius:20px; font-weight:700; cursor:pointer; font-size:13px;">Sign Out</button>
+</div>
   </div>
 </header>
 
@@ -317,9 +322,9 @@
 <footer>
   ACE PROPERTY — Direct Owners Contact Global Platform | Helpline: +92-300-6604229
 </footer>
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
-<script src="app.js?v=75"></script>
-
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js"></script>
+<script src="app.js?v=80"></script>
 </body>
 </html>
