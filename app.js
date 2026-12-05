@@ -1,3 +1,8 @@
+const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+const CLOUDINARY_CLOUD_NAME = "tulzvcya";
+const CLOUDINARY_UPLOAD_PRESET = "aceproperty_unsigned";
+
 const firebaseConfig = {
   apiKey: "AIzaSyD-Use-VkEP4eXEEFQKtdZnNRdRRjMcldk",
   authDomain: "aceproperty-8a02d.firebaseapp.com",
