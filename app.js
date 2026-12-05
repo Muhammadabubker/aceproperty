@@ -126,25 +126,119 @@ window.renderListings = (list) => {
     grid.innerHTML += `<div class="prop-card"><div class="media-panel"><div><img id="main-photo-${idx}" src="${imgs[0] || ""}" class="main-photo"><div class="thumb-row">${thumbs}</div></div><div class="media-links"><a class="media-pill" href="${mapLink}" target="_blank">🗺️ Open Map</a>${p.mapShotUrl ? `<a class="media-pill" href="${p.mapShotUrl}" target="_blank">🖼️ Map Screen</a>` : ""}${p.videoUrl ? `<a class="media-pill" href="${p.videoUrl}" target="_blank">🎥 Video</a>` : ""}</div></div><div class="data-panel"><div><div><span class="badge badge-role">${p.role}</span> <span class="badge">${p.category}</span> <span class="badge">${p.road}</span> <span class="badge">${p.id}</span></div><div class="prop-price">${p.demand} <small>(Rent: ${p.rent})</small></div><div class="specs-grid"><div class="spec-item"><strong>Location:</strong> ${p.qualities}</div><div class="spec-item"><strong>Area:</strong> ${p.area} (${p.coveredArea})</div><div class="spec-item"><strong>Floors/Shops:</strong> ${p.floorsShops}</div><div class="spec-item"><strong>Rooms/Baths:</strong> ${p.roomsBaths}</div><div class="spec-item"><strong>Condition:</strong> ${p.condition} (${p.finish})</div><div class="spec-item"><strong>Utilities:</strong> ${p.utilities}</div><div class="spec-item"><strong>Approach:</strong> ${p.approach}</div><div class="spec-item"><strong>Plan:</strong> ${p.installments}</div></div><iframe src="${mapEmbed}" style="width:100%; height:145px; border:1px solid #cbd5e1; border-radius:6px; margin-top:8px;" loading="lazy"></iframe></div><div><div class="agent-box"><strong>📞 Agent/Ref:</strong> ${p.agentPhone}</div>${contact}</div></div></div>`;
   });
 };
+document.addEventListener("DOMContentLoaded", () => {
+  const partyRole = document.getElementById("partyRole");
+  const sellerOnlySection = document.getElementById("sellerOnlySection");
+  const picInputs = [
+    document.getElementById("pic1"),
+    document.getElementById("pic2"),
+    document.getElementById("pic3")
+  ];
 
-window.handleFormSubmit = async (e) => {
-  e.preventDefault();
-  const pics = document.getElementById("pictures")?.files;
-  if (!pics || pics.length < 3) return alert("Select at least 3 pictures.");
-  const btn = e.target.querySelector("button[type='submit']");
-  btn.disabled = true; btn.innerText = "Uploading & Saving...";
-  try {
-    const images = [];
-    for (let i = 0; i < pics.length; i++) images.push(await uploadToCloudinary(pics[i]));
-    const mf = document.getElementById("mapScreenshot")?.files[0], vf = document.getElementById("videoClip")?.files[0];
-    const mapShotUrl = mf ? await uploadToCloudinary(mf) : "", videoUrl = vf ? await uploadToCloudinary(vf) : "";
-    const utilities = Array.from(document.querySelectorAll(".util-chk:checked")).map(c => c.value).join(", ") || "Standard";
-    const g = id => document.getElementById(id)?.value || "N/A";
-    await addDoc(collection(db, "properties"), { id: "ACE-" + Math.floor(1000 + Math.random() * 9000), role: g("role"), category: g("category"), road: g("road"), demand: g("demand"), rent: g("rent"), installments: g("installments"), area: g("area"), coveredArea: g("coveredArea"), condition: g("condition"), floorsShops: g("floorsShops"), roomsBaths: g("roomsBaths"), finish: g("finish"), approach: g("approach"), qualities: g("qualities"), utilities, mapUrl: g("mapUrl"), images, mapShotUrl, videoUrl, agentPhone: g("agentPhone"), ownerPhone: g("ownerPhone"), exactAddress: g("exactAddress"), createdAt: Date.now() });
-    alert("Property published globally!"); e.target.reset(); await loadCloudProperties();
-  } catch (err) { alert("Error: " + err.message); }
-  finally { btn.disabled = false; btn.innerText = "🚀 Publish Property Globally on ACE PROPERTY"; }
-};
+  const installmentsSelect = document.getElementById("installments");
+  const installmentDetailsBox = document.getElementById("installmentDetailsBox");
+
+  const addressInput = document.getElementById("propertyAddress");
+  const detectLocationBtn = document.getElementById("detectLocationBtn");
+  const mapCoordsInput = document.getElementById("mapCoords");
+  const liveGoogleMap = document.getElementById("liveGoogleMap");
+  const propertyForm = document.getElementById("propertyEntryForm");
+
+  // 1. Toggle Seller-only fields (3 pictures, video clip, installments)
+  partyRole.addEventListener("change", () => {
+    const isSeller = partyRole.value === "Seller";
+    sellerOnlySection.style.display = isSeller ? "block" : "none";
+    picInputs.forEach(input => {
+      input.required = isSeller;
+    });
+  });
+
+  // 2. Toggle Installment Plan details
+  installmentsSelect.addEventListener("change", () => {
+    const hasInstallments = installmentsSelect.value.startsWith("Yes");
+    installmentDetailsBox.style.display = hasInstallments ? "block" : "none";
+  });
+
+  // 3. Update Live Google Map when address is typed
+  let addressTimer;
+  addressInput.addEventListener("input", () => {
+    clearTimeout(addressTimer);
+    addressTimer = setTimeout(() => {
+      const query = encodeURIComponent(addressInput.value.trim());
+      if (query) {
+        liveGoogleMap.src = `https://google.com{query}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+      }
+    }, 800);
+  });
+
+  // 4. Use Device Live GPS Location
+  detectLocationBtn.addEventListener("click", () => {
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by your browser.");
+      return;
+    }
+    detectLocationBtn.textContent = "Locating...";
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const lat = position.coords.latitude.toFixed(6);
+        const lng = position.coords.longitude.toFixed(6);
+        mapCoordsInput.value = `${lat}, ${lng}`;
+        liveGoogleMap.src = `https://google.com{lat},${lng}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+        detectLocationBtn.textContent = "📍 Location Updated";
+      },
+      () => {
+        alert("Unable to retrieve your location. Please allow location access or enter the address manually.");
+        detectLocationBtn.textContent = "📍 Use My Live GPS Location";
+      }
+    );
+  });
+
+  // 5. Handle Publish Button Click
+  propertyForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(propertyForm);
+    const qualities = formData.getAll("qualities");
+
+    const listingData = {
+      role: formData.get("partyRole"),
+      category: formData.get("propertyCategory"),
+      road: formData.get("roadLocation"),
+      demand: formData.get("demandAmount"),
+      area: formData.get("totalArea"),
+      coveredArea: formData.get("coveredArea"),
+      floors: formData.get("floors"),
+      shops: formData.get("shops"),
+      rooms: formData.get("rooms"),
+      baths: formData.get("baths"),
+      kitchens: formData.get("kitchens"),
+      stores: formData.get("stores"),
+      condition: formData.get("condition"),
+      tilesPlaster: formData.get("flooringWall"),
+      approach: formData.get("approach"),
+      qualities: qualities,
+      extraQualities: formData.get("extraQualities"),
+      installments: formData.get("installments"),
+      installmentPlan: formData.get("installmentPlan"),
+      phone1: formData.get("phone1"),
+      phone2: formData.get("phone2"),
+      address: formData.get("propertyAddress"),
+      coordinates: formData.get("mapCoords"),
+      publishedAt: new Date().toLocaleString()
+    };
+
+    console.log("Published Property:", listingData);
+
+    // Save to localStorage (or connect to your Firebase / backend database here)
+    const existingListings = JSON.parse(localStorage.getItem("aceProperties") || "[]");
+    existingListings.unshift(listingData);
+    localStorage.setItem("aceProperties", JSON.stringify(existingListings));
+
+    alert("Property Published Successfully!");
+    propertyForm.reset();
+    sellerOnlySection.style.display = "none";
+  });
+});
 
 window.filterProps = (c, b) => { document.querySelectorAll(".filter-btn").forEach(x => x.classList.remove("active")); b?.classList.add("active"); renderListings(c === "All" ? allProperties : allProperties.filter(p => p.category === c)); };
 window.searchProps = () => { const q = document.getElementById("search-box").value.toLowerCase(); renderListings(allProperties.filter(p => JSON.stringify(p).toLowerCase().includes(q))); };
