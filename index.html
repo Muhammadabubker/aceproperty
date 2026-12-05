@@ -6,34 +6,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ACE PROPERTY | Direct Owners Contact — No Commission | Global Real Estate</title>
   <meta name="description" content="Buy, sell, and rent Commercial, Domestic, and Industrial properties globally on ACE PROPERTY. Direct Owners contact with no commission, interactive Google Maps pins, and 3+ photos.">
-  <link rel="canonical" href="https://github.io">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏢</text></svg>">
 
-  <!-- Interactive Map Library (Free, Zero API Billing Required) -->
-<div class="category-filters">
-  <select id="userRole">
-    <option value="all">All Roles</option>
-    <option value="landlord">Landlord</option>
-    <option value="tenant">Tenant</option>
-  </select>
-
-  <select id="listingType">
-    <option value="all">All Categories</option>
-    <option value="sale">Sale</option>
-    <option value="purchase">Purchase</option>
-    <option value="rent">Rent</option>
-  </select>
-</div>
-
   <!-- Google Analytics -->
-<script type="text/ts">
-  import confetti from "canvas-confetti";
-  confetti({ particleCount: 80, spread: 70 });
-</script>
+  <script async src="https://googletagmanager.com"></script>
+  <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', 'G-RDT5E0XYQC');
+  </script>
 
   <style>
     :root {
@@ -62,10 +44,9 @@
     .section-title { color: var(--primary); font-size: 22px; margin-bottom: 14px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
 
     /* Filter Bar */
-    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; align-items: center; }
-    .filter-btn { padding: 8px 16px; border: 1px solid var(--primary); background: #fff; color: var(--primary); border-radius: 20px; cursor: pointer; font-weight: 600; font-size: 13px; }
-    .filter-btn.active, .filter-btn:hover { background: var(--primary); color: #fff; }
-    .search-input { padding: 8px 15px; border: 1px solid var(--border); border-radius: 20px; font-size: 13px; min-width: 250px; }
+    .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; align-items: center; }
+    .filter-bar select, .search-input { padding: 9px 14px; border: 1px solid var(--border); border-radius: 20px; font-size: 13px; background: #fff; }
+    .search-input { min-width: 250px; flex: 1; }
 
     /* SEPARATED MEDIA & DATA PROPERTY CARDS */
     .listings-grid { display: flex; flex-direction: column; gap: 26px; margin-bottom: 45px; }
@@ -73,20 +54,21 @@
     @media (max-width: 850px) { .prop-card { grid-template-columns: 1fr; } }
 
     /* Left Panel: Dedicated Picture Gallery */
-    .media-panel { background: #0f172a; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; }
+    .media-panel { background: #0f172a; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; }
     .main-photo { width: 100%; height: 260px; object-fit: cover; border-radius: 8px; border: 1px solid #334155; }
     .thumb-row { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; padding-bottom: 4px; }
-    .thumb-img { width: 68px; height: 52px; object-fit: cover; border-radius: 5px; cursor: pointer; border: 2px solid transparent; opacity: 0.8; }
-    .thumb-img:hover, .thumb-img.active { border-color: #fbbf24; opacity: 1; }
+    .thumb-img { width: 68px; height: 52px; object-fit: cover; border-radius: 5px; cursor: pointer; border: 2px solid transparent; opacity: 0.85; }
+    .thumb-img:hover { border-color: #fbbf24; opacity: 1; }
     .media-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .media-pill { background: rgba(255,255,255,0.12); color: #f8fafc; padding: 5px 10px; border-radius: 5px; font-size: 12px; text-decoration: none; font-weight: 600; }
+    .media-pill { background: rgba(255,255,255,0.14); color: #f8fafc; padding: 6px 12px; border-radius: 5px; font-size: 12px; text-decoration: none; font-weight: 600; }
     .media-pill:hover { background: var(--accent); }
 
     /* Right Panel: Dedicated Structured Data Information */
     .data-panel { padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
-    .badge { display: inline-block; background: var(--primary); color: #fff; padding: 3px 9px; border-radius: 4px; font-size: 11px; font-weight: 700; margin-right: 4px; }
+    .badge { display: inline-block; background: var(--primary); color: #fff; padding: 3px 9px; border-radius: 4px; font-size: 11px; font-weight: 700; margin-right: 4px; margin-bottom: 4px; }
     .badge-role { background: var(--accent); }
-    .prop-price { font-size: 22px; font-weight: 800; color: var(--success); margin: 8px 0; }
+    .badge-inst { background: var(--success); }
+    .prop-price { font-size: 22px; font-weight: 800; color: var(--success); margin: 6px 0; }
     .specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; margin: 8px 0; font-size: 13px; }
     .spec-item strong { color: #0f2942; }
 
@@ -96,23 +78,21 @@
     .unlocked-box { background: #f0fdf4; border: 1px solid var(--success); padding: 11px; border-radius: 6px; margin-top: 8px; font-size: 13px; }
     .btn-unlock { background: var(--accent); color: #fff; border: none; padding: 9px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; margin-top: 8px; width: 100%; font-size: 13px; }
 
-    /* Registration Form & Interactive Map Picker */
+    /* Registration Form */
     .card { background: var(--card); padding: 26px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); margin-bottom: 40px; border-top: 4px solid var(--primary); }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; margin-bottom: 15px; }
+    fieldset { border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 18px; }
+    legend { font-weight: 700; color: var(--primary); padding: 0 8px; font-size: 15px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; }
     .form-group { display: flex; flex-direction: column; }
+    .full-width { grid-column: 1 / -1; }
     label { font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #1e293b; }
-    input, select { padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; background: #fff; }
-    .map-picker-box { border: 1px solid var(--border); border-radius: 8px; padding: 14px; background: #f8fafc; margin-bottom: 16px; }
-    #seller-map-picker { height: 270px; width: 100%; border-radius: 6px; border: 1px solid #94a3b8; margin-top: 8px; z-index: 1; }
-    .btn-gps { background: #1d4ed8; color: #fff; border: none; padding: 7px 12px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .checkbox-group { display: flex; flex-wrap: wrap; gap: 14px; padding: 6px 0; }
+    input, select, textarea { padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; background: #fff; }
+    .checkbox-group { display: flex; flex-wrap: wrap; gap: 14px; padding: 10px 0; }
     .checkbox-group label { font-weight: 500; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .btn-gps { background: #1d4ed8; color: #fff; border: none; padding: 8px 14px; border-radius: 5px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .btn-submit { background: var(--success); color: #fff; border: none; padding: 15px; font-size: 16px; font-weight: 700; border-radius: 6px; cursor: pointer; width: 100%; margin-top: 12px; }
+    .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; }
 
-    /* Modal */
-    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); justify-content: center; align-items: center; z-index: 1000; }
-    .modal-content { background: #fff; padding: 24px; border-radius: 10px; max-width: 440px; width: 92%; }
-    .close-btn { float: right; font-size: 24px; cursor: pointer; font-weight: bold; }
     footer { background: var(--primary); color: #cbd5e1; text-align: center; padding: 20px; font-size: 13px; }
   </style>
 </head>
@@ -131,7 +111,7 @@
 </header>
 
 <div class="caution-banner">
-  <strong>⚠️ CAUTION & FEE POLICY:</strong> 1st Phone (Agent/Reference) is public. 2nd Phone (Direct Owner) & Exact Address unlock after paying <strong>$10 (or eq. PKR)</strong> via JazzCash / EasyPaisa / SadaPay to <strong>03006604229</strong> (or <strong>$25 Foreign</strong>) + Firebase Mobile OTP. Verify original registry before payment.
+  <strong>⚠️ CAUTION & FEE POLICY:</strong> 1st Phone (Agent/Reference) is public. 2nd Phone (Direct Owner) & Exact Address unlock after paying <strong>$10 (or eq. PKR)</strong> via JazzCash / EasyPaisa / SadaPay to <strong>03006604229</strong> (or <strong>$25 Foreign</strong>). Verify original registry before payment.
 </div>
 
 <div class="container">
@@ -140,288 +120,41 @@
     <a href="#register-section" style="background:#15803d; color:#fff; padding:8px 16px; border-radius:20px; text-decoration:none; font-size:13px;">+ Post Property</a>
   </div>
 
+  <!-- Filter Bar for Role, Category & Search -->
   <div class="filter-bar">
-    <button class="filter-btn active" onclick="filterProps('All', this)">All</button>
-    <button class="filter-btn" onclick="filterProps('Commercial', this)">Commercial</button>
-    <button class="filter-btn" onclick="filterProps('Domestic', this)">Domestic</button>
-    <button class="filter-btn" onclick="filterProps('Industrial', this)">Industrial</button>
-    <input type="text" id="search-box" class="search-input" placeholder="Search city, Marla, price, ID..." onkeyup="searchProps()">
+    <select id="filterRole">
+      <option value="all">All Roles (Seller / Buyer / Landlord / Tenant)</option>
+      <option value="Seller">Seller</option>
+      <option value="Buyer">Buyer</option>
+      <option value="Landlord">Landlord</option>
+      <option value="Tenant">Tenant</option>
+    </select>
+
+    <select id="filterCategory">
+      <option value="all">All Categories</option>
+      <option value="Commercial">Commercial</option>
+      <option value="Domestic">Domestic</option>
+      <option value="Industrial">Industrial</option>
+    </select>
+
+    <input type="text" id="filterSearch" class="search-input" placeholder="Search city, area, road, price...">
   </div>
 
   <!-- Separated Pictures & Data Listings Container -->
-  <div id="listings-grid" class="listings-grid"></div>
+  <div id="listings-grid" class="listings-grid">
+    <p>Loading live properties from database...</p>
+  </div>
 
   <!-- Seller / Buyer / Landlord / Tenant Registration Form -->
-  <section class="property-form-container">
-    <!-- Published Properties Section -->
-<section class="listings-section">
-  <div class="listings-header">
-    <h2>Published Properties</h2>
-    <div class="filter-bar">
-      <select id="filterRole">
-        <option value="all">All Roles (Seller / Buyer / Landlord / Tenant)</option>
-        <option value="Seller">Seller</option>
-        <option value="Buyer">Buyer</option>
-        <option value="Landlord">Landlord</option>
-        <option value="Tenant">Tenant</option>
-      </select>
+  <section id="register-section" class="card">
+    <h2 style="color:var(--primary); margin-bottom:16px;">📝 Add Property Listing / Requirement</h2>
+    <form id="propertyEntryForm">
 
-      <select id="filterCategory">
-        <option value="all">All Categories</option>
-        <option value="Commercial">Commercial</option>
-        <option value="Domestic">Domestic</option>
-        <option value="Industrial">Industrial</option>
-      </select>
-
-      <input type="text" id="filterSearch" placeholder="Search area, road, address...">
-    </div>
-  </div>
-
-  <div id="propertiesGrid" class="properties-grid"></div>
-</section>
-
-  <h2>Add Property Listing / Requirement</h2>
-  <form id="propertyEntryForm">
-    
-    <!-- 1. Role & Transaction Type -->
-    <fieldset>
-      <legend>1. Party & Listing Details</legend>
-      <div class="form-grid">
-        <div class="form-group">
-          <label for="partyRole">Role *</label>
-          <select id="partyRole" name="partyRole" required>
-            <option value="">-- Select Role --</option>
-            <option value="Seller">Seller</option>
-            <option value="Buyer">Buyer</option>
-            <option value="Landlord">Landlord</option>
-            <option value="Tenant">Tenant</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="propertyCategory">Property Category *</label>
-          <select id="propertyCategory" name="propertyCategory" required>
-            <option value="">-- Select Category --</option>
-            <option value="Commercial">Commercial</option>
-            <option value="Domestic">Domestic (Residential)</option>
-            <option value="Industrial">Industrial</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="roadLocation">Road Access *</label>
-          <select id="roadLocation" name="roadLocation" required>
-            <option value="Main Road">Main Road</option>
-            <option value="Link Road">Link Road</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="demandAmount">Demand (Price or Rent in PKR) *</label>
-          <input type="text" id="demandAmount" name="demandAmount" placeholder="e.g., 1.5 Crore or 50,000/month" required>
-        </div>
-      </div>
-    </fieldset>
-
-    <!-- 2. Measurements & Structure -->
-    <fieldset>
-      <legend>2. Area & Building Structure</legend>
-      <div class="form-grid">
-        <div class="form-group">
-          <label for="totalArea">Total Area (Marla / Kanal / Sq.ft) *</label>
-          <input type="text" id="totalArea" name="totalArea" placeholder="e.g., 5 Marla" required>
-        </div>
-
-        <div class="form-group">
-          <label for="coveredArea">Covered Area (Sq.ft)</label>
-          <input type="text" id="coveredArea" name="coveredArea" placeholder="e.g., 1800 sq.ft">
-        </div>
-
-        <div class="form-group">
-          <label for="floors">Floors</label>
-          <input type="number" id="floors" name="floors" min="0" placeholder="e.g., 2">
-        </div>
-
-        <div class="form-group">
-          <label for="shops">Shops</label>
-          <input type="number" id="shops" name="shops" min="0" placeholder="0">
-        </div>
-
-        <div class="form-group">
-          <label for="rooms">Rooms</label>
-          <input type="number" id="rooms" name="rooms" min="0" placeholder="0">
-        </div>
-
-        <div class="form-group">
-          <label for="baths">Baths</label>
-          <input type="number" id="baths" name="baths" min="0" placeholder="0">
-        </div>
-
-        <div class="form-group">
-          <label for="kitchens">Kitchens</label>
-          <input type="number" id="kitchens" name="kitchens" min="0" placeholder="0">
-        </div>
-
-        <div class="form-group">
-          <label for="stores">Store Rooms</label>
-          <input type="number" id="stores" name="stores" min="0" placeholder="0">
-        </div>
-      </div>
-    </fieldset>
-
-    <!-- 3. Condition & Qualities -->
-    <fieldset>
-      <legend>3. Condition, Utilities & Qualities</legend>
-      <div class="form-grid">
-        <div class="form-group">
-          <label for="condition">Building Condition *</label>
-          <select id="condition" name="condition" required>
-            <option value="Fresh / Brand New">Fresh / Brand New</option>
-            <option value="Repaired / Renovated">Repaired / Renovated</option>
-            <option value="Old">Old</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="flooringWall">Tiles / Plaster Finish</label>
-          <select id="flooringWall" name="flooringWall">
-            <option value="Tiles & Plaster Complete">Tiles & Plaster Complete</option>
-            <option value="Only Plaster">Only Plaster</option>
-            <option value="Marble / Chips">Marble / Chips</option>
-            <option value="Grey Structure">Grey Structure</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="approach">Approach & Conveyance</label>
-          <input type="text" id="approach" name="approach" placeholder="e.g., 30ft wide road, easy public transport">
-        </div>
-      </div>
-
-      <div class="checkbox-group">
-        <label><input type="checkbox" name="qualities" value="Electricity Meter"> Electricity Meter</label>
-        <label><input type="checkbox" name="qualities" value="Gas"> Sui Gas</label>
-        <label><input type="checkbox" name="qualities" value="Sewerage"> Sewerage</label>
-        <label><input type="checkbox" name="qualities" value="Solar"> Solar System</label>
-        <label><input type="checkbox" name="qualities" value="Conveyance Available"> Easy Conveyance</label>
-      </div>
-
-      <div class="form-group" style="margin-top: 12px;">
-        <label for="extraQualities">Additional Qualities / Notes</label>
-        <textarea id="extraQualities" name="extraQualities" rows="2" placeholder="Corner plot, double height shutter, water bore, etc."></textarea>
-      </div>
-    </fieldset>
-
-    <!-- 4. Seller Only Section (Pictures, Video Clip, Installments) -->
-    <fieldset id="sellerOnlySection" style="display: none;">
-      <legend>4. Seller Media & Payment Options</legend>
-      <div class="form-grid">
-        <div class="form-group">
-          <label for="pic1">Actual Picture 1 *</label>
-          <input type="file" id="pic1" name="pic1" accept="image/*">
-        </div>
-
-        <div class="form-group">
-          <label for="pic2">Actual Picture 2 *</label>
-          <input type="file" id="pic2" name="pic2" accept="image/*">
-        </div>
-
-        <div class="form-group">
-          <label for="pic3">Actual Picture 3 *</label>
-          <input type="file" id="pic3" name="pic3" accept="image/*">
-        </div>
-
-        <div class="form-group">
-          <label for="videoClip">Short Video Clip (Optional)</label>
-          <input type="file" id="videoClip" name="videoClip" accept="video/*">
-        </div>
-
-        <div class="form-group">
-          <label for="installments">Installments Option</label>
-          <select id="installments" name="installments">
-            <option value="No (Full Cash)">No (Full Cash)</option>
-            <option value="Yes (Installments Available)">Yes (Installments Available)</option>
-          </select>
-        </div>
-
-        <div class="form-group" id="installmentDetailsBox" style="display: none;">
-          <label for="installmentPlan">Installment Plan Details</label>
-          <input type="text" id="installmentPlan" name="installmentPlan" placeholder="e.g., 50% down payment, 12 monthly installments">
-        </div>
-      </div>
-    </fieldset>
-
-    <!-- 5. Contact & Live Google Map -->
-<fieldset>
-      <legend>5. Contact Details & Live Location</legend>
-      <div class="form-grid">
-        <div class="form-group">
-          <label for="phone1">Phone Number 1 (Primary / WhatsApp) *</label>
-          <input type="tel" id="phone1" name="phone1" placeholder="03XX-XXXXXXX" required>
-        </div>
-
-        <div class="form-group">
-          <label for="phone2">Phone Number 2 (Secondary)</label>
-          <input type="tel" id="phone2" name="phone2" placeholder="03XX-XXXXXXX">
-        </div>
-
-        <div class="form-group full-width">
-  <label for="propertyAddress">Complete Property Address *</label>
-  <input type="text" id="propertyAddress" name="propertyAddress" placeholder="Street, Mohalla / Colony, City (e.g., Samundri Road, Faisalabad)" required>
-</div>
-
-<div class="map-box">
-  <div class="map-controls">
-    <button type="button" id="detectLocationBtn" class="btn-secondary">📍 Use My Live GPS Location</button>
-    <input type="text" id="mapCoords" name="mapCoords" placeholder="Latitude, Longitude" readonly>
-  </div>
-<iframe
-  id="liveGoogleMap"
-  width="100%"
-  height="280"
-  style="border:1px solid #ccc; border-radius: 6px; margin-top: 10px;"
-  loading="lazy"
-  referrerpolicy="no-referrer-when-downgrade"
-  src="">
-</iframe>
-</div>
-
-    </fieldset>
-
-    <!-- Publish Button -->
-    <button type="submit" class="btn-publish">Publish Property</button>
-  </form>
-</section>
-
-  <!-- Free Email Verification & Payment Unlock Modal -->
-<!-- Unlimited Free Google Verification & Payment Unlock Modal -->
-<div id="unlock-modal" class="modal">
-  <div class="modal-content">
-    <span class="close-btn" onclick="closeModal()">&times;</span>
-    <h3 style="color:#0f2942; margin-bottom:8px;">🔒 Unlock Direct Owner Contact</h3>
-    <p style="font-size:13px; margin-bottom:10px;">
-      Send <strong>$10 (or eq. PKR)</strong> via JazzCash / EasyPaisa / SadaPay to <strong>03006604229</strong> (or <strong>$25 Foreign</strong>), then enter your Transaction ID & verify with Google:
-    </p>
-    <input type="hidden" id="selected-prop-id">
-    <div class="form-group" style="margin-bottom:12px;">
-      <label>Payment Transaction ID (TID) *</label>
-      <input type="text" id="trx-id" placeholder="e.g. 09876543210" required>
-    </div>
-    <button class="btn-unlock" id="google-verify-btn" onclick="verifyWithGoogleAndUnlock()">
-      ✅ Verify with Google & Unlock Owner No.
-    </button>
-  </div>
-</div>
-
-  <footer>
-  <p><strong>ACE PROPERTY</strong> — Direct Owners Contact (No Commission) | Helpline: +92-300-6604229</p>
-</footer>
-<!-- Firebase App & Firestore SDKs -->
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
-
-<!-- Your App Script -->
-<script type="module" src="app.js?v=31"></script>
-
-</body>
-</html>
+      <!-- 1. Party & Listing Details -->
+      <fieldset>
+        <legend>1. Party & Listing Details</legend>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="partyRole">Role *</label>
+            <select id="partyRole" name="partyRole" required>
+              <option value="">-- Select Role --</option>
