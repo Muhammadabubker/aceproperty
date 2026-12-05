@@ -36,6 +36,19 @@ window.updateLiveMapFrame = function () {
     frame.src = "https://" + domain + "/maps?q=" + encodeURIComponent(val) + "&t=&z=15&ie=UTF8&iwloc=&output=embed";
   }
 };
+const roleFilter = document.getElementById('userRole');
+const typeFilter = document.getElementById('listingType');
+
+function filterProperties(properties) {
+  const selectedRole = roleFilter.value;
+  const selectedType = typeFilter.value;
+
+  return properties.filter(item => {
+    const matchesRole = selectedRole === 'all' || item.role.toLowerCase() === selectedRole;
+    const matchesType = selectedType === 'all' || item.category.toLowerCase() === selectedType;
+    return matchesRole && matchesType;
+  });
+}
 
 window.useMyGPSLocation = function () {
   if (!navigator.geolocation) return alert("GPS not supported on this browser.");
