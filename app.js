@@ -1,12 +1,12 @@
-import { initializeApp } from "https://gstatic.com//firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://gstatic.com//firebasejs/10.12.0/firebase-firestore.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const CLOUDINARY_CLOUD_NAME = "tulzvcya";
 const CLOUDINARY_UPLOAD_PRESET = "aceproperty_unsigned";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD-Use-VkEP4eXEEFQKtdZnNRdRRjMcldk",
-  authDomain: "https://firebaseapp.com",
+  authDomain: "aceproperty-8a02d.firebaseapp.com",
   projectId: "aceproperty-8a02d",
   storageBucket: "aceproperty-8a02d.firebasestorage.app",
   messagingSenderId: "195642216443",
