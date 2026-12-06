@@ -77,17 +77,42 @@
     /* Policy Banner */
     .policy-banner { background: #fefce8; border: 1px solid #fde047; border-left: 5px solid #eab308; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.92rem; }
 
-    /* Filter Tabs */
-    .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
-    .tab-btn { padding: 0.5rem 1rem; border: 1px solid var(--border); background: #fff; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+    /* Filter Tabs & Search */
+    .filter-label { font-size: 0.82rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 0.35rem; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.9rem; }
+    .tab-btn { padding: 0.48rem 0.95rem; border: 1px solid var(--border); background: #fff; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 0.86rem; }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .role-btn.active { background: var(--secondary); color: #fff; border-color: var(--secondary); }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      border-radius: 10px;
+    }
+    .search-row input { flex: 1; min-width: 220px; }
+    .clear-btn {
+      padding: 0.55rem 0.9rem;
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .clear-btn:hover { background: #e2e8f0; }
 
     /* Listings Grid */
     .listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1.25rem; margin-bottom: 2.5rem; }
     .prop-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
     .prop-img { width: 100%; height: 190px; object-fit: cover; background: #e2e8f0; }
     .prop-body { padding: 1rem; flex: 1; display: flex; flex-direction: column; gap: 0.45rem; }
-    .badge-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; }
+    .badge-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; gap: 0.4rem; }
     .badge { background: #e0f2fe; color: #0369a1; padding: 0.2rem 0.55rem; border-radius: 6px; font-weight: 700; }
     .prop-price { font-size: 1.15rem; font-weight: 700; color: var(--accent); }
     .prop-meta { font-size: 0.86rem; color: var(--muted); }
@@ -202,12 +227,33 @@
 
   <!-- Live Global Listings -->
   <h2 style="margin-bottom: 0.75rem;">🌍 Live Global Property Listings</h2>
+
+  <div class="filter-label">Category Filter</div>
   <div class="tabs" id="categoryTabs">
-    <button class="tab-btn active" data-cat="All">All Properties</button>
-    <button class="tab-btn" data-cat="Commercial">Commercial</button>
-    <button class="tab-btn" data-cat="Domestic">Domestic</button>
-    <button class="tab-btn" data-cat="Industrial">Industrial</button>
-    <button class="tab-btn" data-cat="Agricultural / Other">Agricultural / Other</button>
+    <button type="button" class="tab-btn active" data-cat="All">All Properties</button>
+    <button type="button" class="tab-btn" data-cat="Commercial">Commercial</button>
+    <button type="button" class="tab-btn" data-cat="Domestic">Domestic</button>
+    <button type="button" class="tab-btn" data-cat="Industrial">Industrial</button>
+    <button type="button" class="tab-btn" data-cat="Agricultural / Other">Agricultural / Other</button>
+  </div>
+
+  <div class="filter-label">Role Filter</div>
+  <div class="tabs" id="roleTabs">
+    <button type="button" class="tab-btn role-btn active" data-role="All">All Roles</button>
+    <button type="button" class="tab-btn role-btn" data-role="Seller (Direct Owner)">Seller (Direct Owner)</button>
+    <button type="button" class="tab-btn role-btn" data-role="Buyer (Want to Purchase)">Buyer (Want to Purchase)</button>
+    <button type="button" class="tab-btn role-btn" data-role="Landlord (Property for Rent)">Landlord (Property for Rent)</button>
+    <button type="button" class="tab-btn role-btn" data-role="Tenant (Need Property on Rent)">Tenant (Need Property on Rent)</button>
+  </div>
+
+  <div class="search-row">
+    <input
+      type="text"
+      id="citySearchInput"
+      placeholder="🔍 Search by City, Area, or Country (e.g. Faisalabad, Lahore, Riyadh)..."
+      oninput="handleCitySearch(this.value)"
+    />
+    <button type="button" class="clear-btn" onclick="resetListingFilters()">Reset Filters</button>
   </div>
 
   <div class="listings-grid" id="listingsGrid">
@@ -313,15 +359,35 @@
           <input type="text" id="qualities" placeholder="e.g. Corner Park Facing, Faisalabad, Pakistan" required />
         </div>
 
+        <div class="field">
+          <label>Latitude (GPS / Auto-Extracted)</label>
+          <input type="text" id="latInput" placeholder="e.g. 31.1035046" oninput="syncCoordsToMap()" />
+        </div>
+
+        <div class="field">
+          <label>Longitude (GPS / Auto-Extracted)</label>
+          <input type="text" id="lngInput" placeholder="e.g. 41.5242307" oninput="syncCoordsToMap()" />
+        </div>
+
         <div class="field full">
           <label>Google Map Link or Coordinates *</label>
-          <input
-            type="text"
-            id="mapUrl"
-            placeholder="https://maps.google.com/... or 31.4504, 73.1350"
-            oninput="previewMapPin(this.value)"
-            required
-          />
+          <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+            <input
+              type="text"
+              id="mapUrl"
+              style="flex:1;min-width:240px;"
+              placeholder="Paste Google Maps link (https://www.google.com/maps/place/...@lat,lng...) or lat, lng"
+              oninput="previewMapPin(this.value)"
+              required
+            />
+            <button
+              type="button"
+              onclick="detectCurrentCoordinates()"
+              style="padding:0.58rem 0.9rem;background:var(--secondary);color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;">
+              📍 Use Current GPS
+            </button>
+          </div>
+          <div id="coordDisplay" style="font-size:0.85rem;color:var(--muted);margin-top:0.25rem;"></div>
           <iframe
             id="liveMapPreview"
             class="map-preview-frame"
@@ -456,17 +522,15 @@
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
   const firebaseConfig = {
-  apiKey: "AIzaSyD-Use-VkEP4eXEEFQKtdZnNRdRRjMcldk",
-  authDomain: "aceproperty-8a02d.firebaseapp.com",
-  databaseURL: "https://aceproperty-8a02d-default-rtdb.firebaseio.com",
-  projectId: "aceproperty-8a02d",
-  storageBucket: "aceproperty-8a02d.firebasestorage.app",
-  messagingSenderId: "195642216443",
-  appId: "1:195642216443:web:ce5cfca78fd1c46d01855e",
-  measurementId: "G-RDT5E0XYQC"
-};
+    apiKey: "AIzaSyD-Use-VkEP4eXEEFQKtdZnNRdRRjMcldk",
+    authDomain: "aceproperty-8a02d.firebaseapp.com",
+    projectId: "aceproperty-8a02d",
+    storageBucket: "aceproperty-8a02d.firebasestorage.app",
+    messagingSenderId: "195642216443",
+    appId: "1:195642216443:web:ce5cfca78fd1c46d01855e",
+    measurementId: "G-RDT5E0XYQC"
+  };
 
-// Initialize Firebase
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
   const auth = getAuth(app);
@@ -476,32 +540,145 @@
 
   let allProperties = [];
   let activeCategory = "All";
+  let activeRole = "All";
+  let citySearchQuery = "";
   let selectedPropId = null;
   let smsConfirmationResult = null;
   let currentUser = null;
   let userUnlockedIds = new Set();
 
-  // --- GOOGLE MAPS HELPERS ---
-function buildGoogleMapsHref(mapValue) {
-  if (mapValue === null || mapValue === undefined) return "";
-  const trimmed = String(mapValue).trim();
-  if (!trimmed) return "";
-  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-    return trimmed;
+  // --- COORDINATE & GOOGLE MAPS HELPERS ---
+  function extractCoordsFromInput(rawValue) {
+    if (rawValue === null || rawValue === undefined) return null;
+    const decoded = decodeURIComponent(String(rawValue).trim());
+    if (!decoded) return null;
+
+    // 1. Direct "lat, lng" pair
+    const directMatch = decoded.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
+    if (directMatch) {
+      const lat = Number(directMatch[1]);
+      const lng = Number(directMatch[2]);
+      return { lat, lng, label: `${lat}, ${lng}` };
+    }
+
+    // 2. Google Maps "/@lat,lng,zoom"
+    const atMatch = decoded.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
+    if (atMatch) {
+      const lat = Number(atMatch[1]);
+      const lng = Number(atMatch[2]);
+      return { lat, lng, label: `${lat}, ${lng}` };
+    }
+
+    // 3. Google Maps "!3dLAT!4dLNG"
+    const dataMatch = decoded.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+    if (dataMatch) {
+      const lat = Number(dataMatch[1]);
+      const lng = Number(dataMatch[2]);
+      return { lat, lng, label: `${lat}, ${lng}` };
+    }
+
+    return null;
   }
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(trimmed)}`;
-}
+
+  function resolvePropertyCoordinates(prop) {
+    if (prop && prop.coordinates) {
+      const parsed = extractCoordsFromInput(prop.coordinates);
+      if (parsed) return parsed;
+    }
+    const latNum = Number(prop?.latitude);
+    const lngNum = Number(prop?.longitude);
+    if (prop?.latitude !== null && prop?.latitude !== undefined && prop?.latitude !== "" &&
+        prop?.longitude !== null && prop?.longitude !== undefined && prop?.longitude !== "" &&
+        Number.isFinite(latNum) && Number.isFinite(lngNum)) {
+      return { lat: latNum, lng: lngNum, label: `${latNum}, ${lngNum}` };
+    }
+    return extractCoordsFromInput(prop?.mapUrl);
+  }
+
+  function buildGoogleMapsHref(mapValue) {
+    if (mapValue === null || mapValue === undefined) return "";
+    const trimmed = String(mapValue).trim();
+    if (!trimmed) return "";
+    if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+      return trimmed;
+    }
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(trimmed)}`;
+  }
+
   window.previewMapPin = function (val) {
     const frame = document.getElementById("liveMapPreview");
+    const displayEl = document.getElementById("coordDisplay");
+    const latEl = document.getElementById("latInput");
+    const lngEl = document.getElementById("lngInput");
     if (!frame) return;
-    const q = val.trim();
-    if (!q) {
+
+    const raw = String(val || "").trim();
+    if (!raw) {
       frame.style.display = "none";
       frame.removeAttribute("src");
+      if (displayEl) displayEl.innerText = "";
       return;
     }
-    frame.src = `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=15&output=embed`;
+
+    const extracted = extractCoordsFromInput(raw);
+    if (extracted) {
+      if (latEl) latEl.value = extracted.lat;
+      if (lngEl) lngEl.value = extracted.lng;
+      if (displayEl) displayEl.innerText = `Extracted Coordinates: ${extracted.label}`;
+      frame.src = `https://www.google.com/maps?q=${encodeURIComponent(extracted.label)}&z=15&output=embed`;
+    } else {
+      frame.src = `https://www.google.com/maps?q=${encodeURIComponent(raw)}&z=15&output=embed`;
+    }
     frame.style.display = "block";
+  };
+
+  window.syncCoordsToMap = function () {
+    const latRaw = document.getElementById("latInput").value.trim();
+    const lngRaw = document.getElementById("lngInput").value.trim();
+    const displayEl = document.getElementById("coordDisplay");
+    const mapInput = document.getElementById("mapUrl");
+    const frame = document.getElementById("liveMapPreview");
+
+    const lat = parseFloat(latRaw);
+    const lng = parseFloat(lngRaw);
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      if (displayEl) displayEl.innerText = "";
+      return;
+    }
+
+    const coordPair = `${lat}, ${lng}`;
+    if (displayEl) displayEl.innerText = `Selected Coordinates: ${coordPair}`;
+    if (mapInput && (!mapInput.value.trim() || extractCoordsFromInput(mapInput.value))) {
+      mapInput.value = `https://www.google.com/maps?q=${encodeURIComponent(coordPair)}`;
+    }
+    if (frame) {
+      frame.src = `https://www.google.com/maps?q=${encodeURIComponent(coordPair)}&z=15&output=embed`;
+      frame.style.display = "block";
+    }
+  };
+
+  window.detectCurrentCoordinates = function () {
+    const displayEl = document.getElementById("coordDisplay");
+    if (!navigator.geolocation) {
+      if (displayEl) displayEl.innerText = "Geolocation is not supported by this browser.";
+      return;
+    }
+    if (displayEl) displayEl.innerText = "Fetching current GPS coordinates...";
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        document.getElementById("latInput").value = lat;
+        document.getElementById("lngInput").value = lng;
+        window.syncCoordsToMap();
+      },
+      (err) => {
+        if (displayEl) displayEl.innerText = "Could not get GPS location: " + err.message;
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
   };
 
   // --- SIGN UP / SIGN IN / SIGN OUT ---
@@ -651,19 +828,32 @@ function buildGoogleMapsHref(mapValue) {
 
   function renderProperties() {
     const grid = document.getElementById("listingsGrid");
-    const filtered = activeCategory === "All"
-      ? allProperties
-      : allProperties.filter(p => p.category === activeCategory);
+    const term = citySearchQuery.trim().toLowerCase();
+
+    const filtered = allProperties.filter(p => {
+      const matchesCategory = activeCategory === "All" || p.category === activeCategory;
+      const matchesRole = activeRole === "All" || p.role === activeRole;
+      const searchableCity = [
+        p.qualities,
+        p.approach,
+        p.road,
+        p.id
+      ].map(v => String(v || "").toLowerCase()).join(" ");
+      const matchesCity = !term || searchableCity.includes(term);
+      return matchesCategory && matchesRole && matchesCity;
+    });
 
     if (!filtered.length) {
-      grid.innerHTML = `<p style="color: var(--muted);">No properties listed in this category yet. Click "🚀 Publish Property" above to post the first one!</p>`;
+      grid.innerHTML = `<p style="color: var(--muted);">No matching properties found for your current filters. Click "Reset Filters" or post a new property below.</p>`;
       return;
     }
 
     grid.innerHTML = filtered.map(p => {
       const isUnlockedForThisUser = Boolean(currentUser) && userUnlockedIds.has(p.id);
       const coverImg = (p.images && p.images[0]) ? p.images[0] : "";
-      const mapHref = buildGoogleMapsHref(p.mapUrl || p.qualities);
+      const coords = resolvePropertyCoordinates(p);
+      const mapHref = buildGoogleMapsHref(coords ? coords.label : (p.mapUrl || p.qualities));
+
       return `
         <div class="prop-card">
           <img class="prop-img" src="${coverImg}" alt="${p.id}" />
@@ -676,6 +866,10 @@ function buildGoogleMapsHref(mapValue) {
             <div class="prop-meta"><strong>Role:</strong> ${p.role} | <strong>Area:</strong> ${p.area}</div>
             <div class="prop-meta"><strong>Condition:</strong> ${p.condition} | <strong>Utilities:</strong> ${p.utilities}</div>
             <div class="prop-meta"><strong>Location:</strong> ${p.qualities}</div>
+            ${coords
+              ? `<div class="prop-meta"><strong>Coordinates:</strong> <code>${coords.label}</code></div>`
+              : ""
+            }
             ${mapHref
               ? `<a class="map-link-btn" href="${mapHref}" target="_blank" rel="noopener noreferrer">🗺️ View on Google Maps</a>`
               : ""
@@ -703,14 +897,43 @@ function buildGoogleMapsHref(mapValue) {
     }).join("");
   }
 
-  document.querySelectorAll(".tab-btn").forEach(btn => {
+  document.querySelectorAll("#categoryTabs .tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("#categoryTabs .tab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       activeCategory = btn.dataset.cat;
       renderProperties();
     });
   });
+
+  document.querySelectorAll("#roleTabs .role-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#roleTabs .role-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeRole = btn.dataset.role;
+      renderProperties();
+    });
+  });
+
+  window.handleCitySearch = function (val) {
+    citySearchQuery = String(val || "");
+    renderProperties();
+  };
+
+  window.resetListingFilters = function () {
+    activeCategory = "All";
+    activeRole = "All";
+    citySearchQuery = "";
+    const searchInput = document.getElementById("citySearchInput");
+    if (searchInput) searchInput.value = "";
+    document.querySelectorAll("#categoryTabs .tab-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.cat === "All");
+    });
+    document.querySelectorAll("#roleTabs .role-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.role === "All");
+    });
+    renderProperties();
+  };
 
   // --- SUBMIT PROPERTY ---
   window.handleFormSubmit = async function (e) {
@@ -744,6 +967,21 @@ function buildGoogleMapsHref(mapValue) {
         .map(c => c.value)
         .join(", ");
 
+      const mapUrlVal = document.getElementById("mapUrl").value.trim();
+      const latInputVal = parseFloat(document.getElementById("latInput").value.trim());
+      const lngInputVal = parseFloat(document.getElementById("lngInput").value.trim());
+      const extractedMapCoords = extractCoordsFromInput(mapUrlVal);
+
+      const finalLat = Number.isFinite(latInputVal)
+        ? latInputVal
+        : (extractedMapCoords ? extractedMapCoords.lat : null);
+      const finalLng = Number.isFinite(lngInputVal)
+        ? lngInputVal
+        : (extractedMapCoords ? extractedMapCoords.lng : null);
+      const finalCoordsText = (finalLat !== null && finalLng !== null)
+        ? `${finalLat}, ${finalLng}`
+        : "";
+
       await addDoc(collection(db, "properties"), {
         id: propCode,
         role: document.getElementById("role").value,
@@ -761,7 +999,10 @@ function buildGoogleMapsHref(mapValue) {
         approach: document.getElementById("approach").value || "N/A",
         qualities: document.getElementById("qualities").value,
         utilities: utilities || "Standard",
-        mapUrl: document.getElementById("mapUrl").value,
+        mapUrl: mapUrlVal,
+        latitude: finalLat,
+        longitude: finalLng,
+        coordinates: finalCoordsText,
         images: imageUrls,
         mapShotUrl,
         videoUrl,
@@ -838,75 +1079,4 @@ function buildGoogleMapsHref(mapValue) {
   async function completeEmailVerificationIfPresent() {
     if (isSignInWithEmailLink(auth, window.location.href)) {
       let email = localStorage.getItem("ace_email_for_signin");
-      if (!email) email = window.prompt("Confirm your email address to complete unlock:");
-      try {
-        const cred = await signInWithEmailLink(auth, email, window.location.href);
-        const params = new URLSearchParams(window.location.search);
-        const propToUnlock = params.get("unlockProp") || localStorage.getItem("ace_pending_prop");
-        const tid = params.get("tid") || localStorage.getItem("ace_pending_tid") || "N/A";
-
-        if (cred.user && propToUnlock) {
-          await setDoc(doc(db, "userUnlocks", cred.user.uid), {
-            email: cred.user.email,
-            unlockedPropertyIds: arrayUnion(propToUnlock),
-            [`unlockMeta.${propToUnlock}`]: { tid, method: "email", unlockedAt: Date.now() },
-            updatedAt: Date.now()
-          }, { merge: true });
-        }
-
-        localStorage.removeItem("ace_email_for_signin");
-        localStorage.removeItem("ace_pending_prop");
-        localStorage.removeItem("ace_pending_tid");
-        window.history.replaceState({}, document.title, window.location.pathname);
-      } catch (err) {
-        console.error("Email link verification failed:", err);
-      }
-    }
-  }
-
-  // 2nd Priority: SMS OTP Verification
-  window.sendSmsOtp = async function () {
-    const phone = document.getElementById("verifyPhoneInput").value.trim();
-    const tid = document.getElementById("paymentTid").value.trim();
-    const statusEl = document.getElementById("verifyStatus");
-
-    if (!tid) { statusEl.innerText = "Please enter your payment Transaction ID (TID) first."; return; }
-    if (!phone) { statusEl.innerText = "Enter phone number with country code (e.g. +923001234567)."; return; }
-
-    try {
-      if (!window.recaptchaVerifier) {
-        window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
-      }
-      smsConfirmationResult = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
-      document.getElementById("otpConfirmBox").style.display = "block";
-      statusEl.innerText = "📲 SMS OTP sent to " + phone + ". Enter the 6-digit code below.";
-    } catch (err) {
-      statusEl.innerText = "❌ SMS error: " + err.message;
-    }
-  };
-
-  window.confirmSmsOtp = async function () {
-    const code = document.getElementById("smsOtpCode").value.trim();
-    const tid = document.getElementById("paymentTid").value.trim();
-    const statusEl = document.getElementById("verifyStatus");
-    if (!code || !smsConfirmationResult) return;
-
-    try {
-      await smsConfirmationResult.confirm(code);
-      const saved = await savePropertyUnlockForUser(selectedPropId, tid, "sms");
-      if (saved) {
-        renderProperties();
-        closeUnlockModal();
-        alert("✅ Verified! Direct Owner Contact for " + selectedPropId + " is now unlocked in your account.");
-      }
-    } catch (err) {
-      statusEl.innerText = "❌ Invalid OTP: " + err.message;
-    }
-  };
-
-  await completeEmailVerificationIfPresent();
-  await loadCloudProperties();
-</script>
-
-</body>
-</html>
+      if (!email) email
