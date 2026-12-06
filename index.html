@@ -91,6 +91,31 @@
     .badge { background: #e0f2fe; color: #0369a1; padding: 0.2rem 0.55rem; border-radius: 6px; font-weight: 700; }
     .prop-price { font-size: 1.15rem; font-weight: 700; color: var(--accent); }
     .prop-meta { font-size: 0.86rem; color: var(--muted); }
+    .map-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.2rem;
+      padding: 0.38rem 0.7rem;
+      background: #eff6ff;
+      color: var(--secondary);
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      width: fit-content;
+    }
+    .map-link-btn:hover { background: #dbeafe; }
+    .map-shot-thumb {
+      width: 100%;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-top: 0.35rem;
+      border: 1px solid var(--border);
+      display: block;
+    }
     .contact-box { margin-top: auto; padding-top: 0.75rem; border-top: 1px dashed var(--border); font-size: 0.88rem; }
     .unlock-btn { margin-top: 0.6rem; width: 100%; padding: 0.6rem; background: var(--secondary); color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
     .unlock-btn:hover { background: #1d4ed8; }
@@ -108,6 +133,14 @@
     .submit-btn { margin-top: 1.25rem; width: 100%; padding: 0.85rem; background: var(--accent); color: #fff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; }
     .submit-btn:hover { background: var(--accent-hover); }
     .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .map-preview-frame {
+      width: 100%;
+      height: 230px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      margin-top: 0.5rem;
+      display: none;
+    }
 
     /* Verification Modal */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.65); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 50; }
@@ -280,9 +313,22 @@
           <input type="text" id="qualities" placeholder="e.g. Corner Park Facing, Faisalabad, Pakistan" required />
         </div>
 
-        <div class="field">
+        <div class="field full">
           <label>Google Map Link or Coordinates *</label>
-          <input type="text" id="mapUrl" placeholder="https://maps.google.com/..." required />
+          <input
+            type="text"
+            id="mapUrl"
+            placeholder="https://maps.google.com/... or 31.4504, 73.1350"
+            oninput="previewMapPin(this.value)"
+            required
+          />
+          <iframe
+            id="liveMapPreview"
+            class="map-preview-frame"
+            title="Live Google Map Location Preview"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
         </div>
 
         <div class="field full">
@@ -410,14 +456,15 @@
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
   const firebaseConfig = {
-  apiKey: "AIzaSyD-Use-VkEP4eXEEFQKtdZnNRdRRjMcldk",
-  authDomain: "https://firebaseapp.com",
-  projectId: "aceproperty-8a02d",
-  storageBucket: "aceproperty-8a02d.firebasestorage.app",
-  messagingSenderId: "195642216443",
-  appId: "1:195642216443:web:ce5cfca78fd1c46d01855e",
-  measurementId: "G-RDT5E0XYQC"
-};
+    apiKey: "AIzaSyD-Use-VkEP4eXEEFQKtdZnNRdRRjMcldk",
+    authDomain: "aceproperty-8a02d.firebaseapp.com",
+    projectId: "aceproperty-8a02d",
+    storageBucket: "aceproperty-8a02d.firebasestorage.app",
+    messagingSenderId: "195642216443",
+    appId: "1:195642216443:web:ce5cfca78fd1c46d01855e",
+    measurementId: "G-RDT5E0XYQC"
+  };
+
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
   const auth = getAuth(app);
@@ -425,13 +472,35 @@
   const CLOUDINARY_CLOUD_NAME = "tulzvcya";
   const CLOUDINARY_UPLOAD_PRESET = "aceproperty_unsigned";
 
-
   let allProperties = [];
   let activeCategory = "All";
   let selectedPropId = null;
   let smsConfirmationResult = null;
   let currentUser = null;
   let userUnlockedIds = new Set();
+
+  // --- GOOGLE MAPS HELPERS ---
+  function buildGoogleMapsHref(mapValue) {
+    if (!mapValue) return "";
+    const trimmed = mapValue.trim();
+    if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+      return trimmed;
+    }
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(trimmed)}`;
+  }
+
+  window.previewMapPin = function (val) {
+    const frame = document.getElementById("liveMapPreview");
+    if (!frame) return;
+    const q = val.trim();
+    if (!q) {
+      frame.style.display = "none";
+      frame.removeAttribute("src");
+      return;
+    }
+    frame.src = `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=15&output=embed`;
+    frame.style.display = "block";
+  };
 
   // --- SIGN UP / SIGN IN / SIGN OUT ---
   window.handleSignUp = async function () {
@@ -592,6 +661,7 @@
     grid.innerHTML = filtered.map(p => {
       const isUnlockedForThisUser = Boolean(currentUser) && userUnlockedIds.has(p.id);
       const coverImg = (p.images && p.images[0]) ? p.images[0] : "";
+      const mapHref = buildGoogleMapsHref(p.mapUrl || p.qualities);
       return `
         <div class="prop-card">
           <img class="prop-img" src="${coverImg}" alt="${p.id}" />
@@ -604,6 +674,16 @@
             <div class="prop-meta"><strong>Role:</strong> ${p.role} | <strong>Area:</strong> ${p.area}</div>
             <div class="prop-meta"><strong>Condition:</strong> ${p.condition} | <strong>Utilities:</strong> ${p.utilities}</div>
             <div class="prop-meta"><strong>Location:</strong> ${p.qualities}</div>
+            ${mapHref
+              ? `<a class="map-link-btn" href="${mapHref}" target="_blank" rel="noopener noreferrer">🗺️ View on Google Maps</a>`
+              : ""
+            }
+            ${p.mapShotUrl
+              ? `<a href="${mapHref}" target="_blank" rel="noopener noreferrer">
+                   <img class="map-shot-thumb" src="${p.mapShotUrl}" alt="Map location for ${p.id}" />
+                 </a>`
+              : ""
+            }
             <div class="contact-box">
               <div>📞 <strong>Agent/Ref (Public):</strong> ${p.agentPhone}</div>
               ${isUnlockedForThisUser
@@ -691,6 +771,7 @@
 
       alert("Success! Property " + propCode + " is saved in free cloud storage and live globally.");
       document.getElementById("property-form").reset();
+      previewMapPin("");
       await loadCloudProperties();
     } catch (err) {
       console.error("Cloud Save Error:", err);
