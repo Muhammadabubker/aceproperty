@@ -1,330 +1,748 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="google-site-verification" content="google0181069514a3e6f4" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ACE PROPERTY | Direct Owners Contact — No Commission | Global Real Estate</title>
-  <meta name="description" content="Buy, sell, and rent Commercial, Domestic, and Industrial properties globally on ACE PROPERTY. Direct Owners contact with no commission, interactive Google Maps pins, and 3+ photos.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏢</text></svg>">
-
-  <!-- Google Analytics -->
-  <script async src="https://googletagmanager.com"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-RDT5E0XYQC');
-  </script>
-
   <style>
     :root {
-      --primary: #0f2942;
-      --accent: #d97706;
+      --primary: #0f172a;
+      --accent: #16a34a;
+      --accent-hover: #15803d;
+      --secondary: #2563eb;
       --bg: #f8fafc;
       --card: #ffffff;
+      --border: #e2e8f0;
       --text: #1e293b;
-      --border: #cbd5e1;
-      --success: #15803d;
-      --danger: #b91c1c;
+      --muted: #64748b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.5; }
+    header { background: var(--primary); color: #fff; padding: 1.5rem 1rem; text-align: center; }
+    header h1 { font-size: 1.8rem; letter-spacing: 0.5px; }
+    header p { color: #cbd5e1; font-size: 0.95rem; margin-top: 0.25rem; }
+    .container { max-width: 1100px; margin: 1.5rem auto; padding: 0 1rem; }
 
-    header { background: linear-gradient(135deg, #0f2942, #1d4ed8); color: #fff; padding: 26px 15px; text-align: center; }
-    header h1 { font-size: 32px; letter-spacing: 1px; font-weight: 800; }
-    header p { color: #e2e8f0; font-size: 15px; margin-top: 4px; }
-    .counters { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-    .counter-box { background: rgba(255,255,255,0.15); padding: 7px 14px; border-radius: 20px; font-size: 13px; }
-    .counter-box strong { color: #fbbf24; font-size: 15px; }
+    /* Stats Bar */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem; text-align: center; }
+    .stat-card .num { font-size: 1.4rem; font-weight: 700; color: var(--primary); }
+    .stat-card .lbl { font-size: 0.85rem; color: var(--muted); }
 
-    .caution-banner { max-width: 1200px; margin: 16px auto; background: #fffbeb; color: #92400e; border-left: 5px solid var(--accent); padding: 12px 18px; border-radius: 6px; font-size: 13.5px; }
-    .container { max-width: 1200px; margin: 20px auto; padding: 0 15px; }
-    .section-title { color: var(--primary); font-size: 22px; margin-bottom: 14px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    /* Policy Banner */
+    .policy-banner { background: #fefce8; border: 1px solid #fde047; border-left: 5px solid #eab308; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.92rem; }
 
-    .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; align-items: center; }
-    .filter-bar select, .search-input { padding: 9px 14px; border: 1px solid var(--border); border-radius: 20px; font-size: 13px; background: #fff; }
-    .search-input { min-width: 250px; flex: 1; }
+    /* Filter Tabs */
+    .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+    .tab-btn { padding: 0.5rem 1rem; border: 1px solid var(--border); background: #fff; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .listings-grid { display: flex; flex-direction: column; gap: 26px; margin-bottom: 45px; }
-    .prop-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,0.06); display: grid; grid-template-columns: 1fr 1.25fr; }
-    @media (max-width: 850px) { .prop-card { grid-template-columns: 1fr; } }
+    /* Listings Grid */
+    .listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1.25rem; margin-bottom: 2.5rem; }
+    .prop-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+    .prop-img { width: 100%; height: 190px; object-fit: cover; background: #e2e8f0; }
+    .prop-body { padding: 1rem; flex: 1; display: flex; flex-direction: column; gap: 0.45rem; }
+    .badge-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; }
+    .badge { background: #e0f2fe; color: #0369a1; padding: 0.2rem 0.55rem; border-radius: 6px; font-weight: 700; }
+    .prop-price { font-size: 1.15rem; font-weight: 700; color: var(--accent); }
+    .prop-meta { font-size: 0.86rem; color: var(--muted); }
+    .contact-box { margin-top: auto; padding-top: 0.75rem; border-top: 1px dashed var(--border); font-size: 0.88rem; }
+    .unlock-btn { margin-top: 0.6rem; width: 100%; padding: 0.6rem; background: var(--secondary); color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .unlock-btn:hover { background: #1d4ed8; }
 
-    .media-panel { background: #0f172a; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; }
-    .main-photo { width: 100%; height: 260px; object-fit: cover; border-radius: 8px; border: 1px solid #334155; background: #1e293b; }
-    .thumb-row { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; padding-bottom: 4px; }
-    .thumb-img { width: 68px; height: 52px; object-fit: cover; border-radius: 5px; cursor: pointer; border: 2px solid transparent; opacity: 0.85; }
-    .thumb-img:hover { border-color: #fbbf24; opacity: 1; }
-    .media-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .media-pill { background: rgba(255,255,255,0.14); color: #f8fafc; padding: 6px 12px; border-radius: 5px; font-size: 12px; text-decoration: none; font-weight: 600; cursor: pointer; border: none; }
-    .media-pill:hover { background: var(--accent); }
+    /* Form Section */
+    .form-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 3rem; }
+    .form-card h2 { margin-bottom: 1rem; font-size: 1.3rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+    .field { display: flex; flex-direction: column; gap: 0.35rem; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: 0.86rem; font-weight: 600; }
+    input, select, textarea { padding: 0.6rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; }
+    .chk-group { display: flex; flex-wrap: wrap; gap: 1rem; padding-top: 0.25rem; }
+    .chk-group label { font-weight: 500; display: flex; align-items: center; gap: 0.35rem; }
+    .submit-btn { margin-top: 1.25rem; width: 100%; padding: 0.85rem; background: var(--accent); color: #fff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .submit-btn:hover { background: var(--accent-hover); }
+    .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 
-    .data-panel { padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
-    .badge { display: inline-block; background: var(--primary); color: #fff; padding: 3px 9px; border-radius: 4px; font-size: 11px; font-weight: 700; margin-right: 4px; margin-bottom: 4px; }
-    .badge-role { background: var(--accent); }
-    .badge-inst { background: var(--success); }
-    .prop-price { font-size: 22px; font-weight: 800; color: var(--success); margin: 6px 0; }
-    .specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; margin: 8px 0; font-size: 13px; }
-    .spec-item strong { color: #0f2942; }
-
-    .agent-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px 12px; border-radius: 6px; font-size: 13.5px; margin-top: 10px; color: #1e3a8a; }
-    .locked-box { background: #fef2f2; border: 1px dashed var(--danger); padding: 11px; border-radius: 6px; margin-top: 8px; font-size: 13px; }
-    .btn-unlock { background: var(--accent); color: #fff; border: none; padding: 9px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; margin-top: 8px; width: 100%; font-size: 13px; }
-
-    .card { background: var(--card); padding: 26px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); margin-bottom: 40px; border-top: 4px solid var(--primary); }
-    fieldset { border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; margin-bottom: 18px; }
-    legend { font-weight: 700; color: var(--primary); padding: 0 8px; font-size: 15px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    .form-group { display: flex; flex-direction: column; }
-    .full-width { grid-column: 1 / -1; }
-    label { font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #1e293b; }
-    input, select, textarea { padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; background: #fff; }
-    .checkbox-group { display: flex; flex-wrap: wrap; gap: 14px; padding: 12px 0 4px; }
-    .checkbox-group label { font-weight: 500; display: flex; align-items: center; gap: 6px; cursor: pointer; }
-    .btn-gps { background: #1d4ed8; color: #fff; border: none; padding: 9px 14px; border-radius: 5px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .btn-submit { background: var(--success); color: #fff; border: none; padding: 15px; font-size: 16px; font-weight: 700; border-radius: 6px; cursor: pointer; width: 100%; margin-top: 12px; }
-    .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; }
-
-    footer { background: var(--primary); color: #cbd5e1; text-align: center; padding: 20px; font-size: 13px; }
+    /* Verification Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.65); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 50; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 12px; max-width: 440px; width: 100%; padding: 1.5rem; position: relative; }
+    .modal h3 { margin-bottom: 0.5rem; }
+    .modal-close { position: absolute; top: 0.9rem; right: 1rem; background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--muted); }
+    .method-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0.9rem 0; }
+    .method-btn { padding: 0.55rem; border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; font-weight: 600; cursor: pointer; font-size: 0.84rem; }
+    .method-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .status-msg { font-size: 0.85rem; margin-top: 0.65rem; color: #0369a1; }
   </style>
 </head>
 <body>
 
 <header>
   <h1>ACE PROPERTY</h1>
-  <p>Direct Owners Contact — No Commission | Global Real Estate Portal & App</p>
-  <div class="counters">
-    <div class="counter-box">👁️ Visitors: <strong id="visitor-count">1,050</strong></div>
-    <div class="counter-box">🏢 Total Listed: <strong id="total-count">0</strong></div>
-    <div class="counter-box">🏪 Commercial: <strong id="comm-count">0</strong></div>
-    <div class="counter-box">🏠 Domestic: <strong id="dom-count">0</strong></div>
-    <div class="counter-box">🏭 Industrial: <strong id="ind-count">0</strong></div>
-    <div id="authBar" style="margin-top:14px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap; align-items:center;">
-    <span id="userStatus" style="font-size:13px; background:rgba(0,0,0,0.25); padding:6px 14px; border-radius:20px;">Not signed in</span>
-    <button type="button" id="googleLoginBtn" style="background:#fff; color:#0f2942; border:none; padding:7px 14px; border-radius:20px; font-weight:700; cursor:pointer; font-size:13px;">Sign in with Google</button>
-    <button type="button" id="logoutBtn" style="display:none; background:#dc2626; color:#fff; border:none; padding:7px 14px; border-radius:20px; font-weight:700; cursor:pointer; font-size:13px;">Sign Out</button>
-</div>
-  </div>
+  <p>Direct Owners Contact — No Commission | Global Property Portal & App</p>
 </header>
 
-<div class="caution-banner">
-  <strong>⚠️ CAUTION & FEE POLICY:</strong> 1st Phone (Agent/Reference) is public. 2nd Phone (Direct Owner) & Exact Address unlock after paying <strong>$10 (or eq. PKR)</strong> via JazzCash / EasyPaisa / SadaPay to <strong>03006604229</strong> (or <strong>$25 Foreign</strong>). Verify original registry before payment.
-</div>
-
 <div class="container">
-  <div class="section-title">
-    <span>🌍 Live Global Properties (Pictures Left • Data Right)</span>
-    <a href="#register-section" style="background:#15803d; color:#fff; padding:8px 16px; border-radius:20px; text-decoration:none; font-size:13px;">+ Post Property</a>
+  <!-- Counters -->
+  <div class="stats-grid">
+    <div class="stat-card"><div class="num" id="visitorCount">1,050</div><div class="lbl">👁️ Global Visitors</div></div>
+    <div class="stat-card"><div class="num" id="totalCount">0</div><div class="lbl">🏢 Total Listed</div></div>
+    <div class="stat-card"><div class="num" id="commCount">0</div><div class="lbl">🏪 Commercial</div></div>
+    <div class="stat-card"><div class="num" id="domCount">0</div><div class="lbl">🏠 Domestic</div></div>
+    <div class="stat-card"><div class="num" id="indCount">0</div><div class="lbl">🏭 Industrial</div></div>
   </div>
 
-  <div class="filter-bar">
-    <select id="filterRole">
-      <option value="all">All Roles (Seller / Buyer / Landlord / Tenant)</option>
-      <option value="Seller">Seller</option>
-      <option value="Buyer">Buyer</option>
-      <option value="Landlord">Landlord</option>
-      <option value="Tenant">Tenant</option>
-    </select>
-
-    <select id="filterCategory">
-      <option value="all">All Categories</option>
-      <option value="Commercial">Commercial</option>
-      <option value="Domestic">Domestic</option>
-      <option value="Industrial">Industrial</option>
-    </select>
-
-    <input type="text" id="filterSearch" class="search-input" placeholder="Search city, area, road, price...">
+  <!-- Caution Banner -->
+  <div class="policy-banner">
+    <strong>⚠️ CAUTION & DIRECT OWNER VERIFICATION POLICY:</strong> Every listing displays the <strong>Agent/Reference Number</strong> publicly, while the <strong>Direct Owner's Phone Number & Exact Address</strong> remain hidden to prevent unauthorized broker interference. Pay a short fee of <strong>$10</strong> (or equivalent PKR) locally via <strong>JazzCash, EasyPaisa, or SadaPay to <code>03006604229</code></strong> (or <strong>$25 Foreign</strong>) and verify via <strong>Email (1st Priority)</strong> or <strong>Mobile SMS OTP (2nd Priority)</strong> to unlock Direct Owner Contact globally.
   </div>
 
-  <div id="listings-grid" class="listings-grid">
-    <p>Loading live properties from database...</p>
+  <!-- Live Global Listings -->
+  <h2 style="margin-bottom: 0.75rem;">🌍 Live Global Property Listings</h2>
+  <div class="tabs" id="categoryTabs">
+    <button class="tab-btn active" data-cat="All">All Properties</button>
+    <button class="tab-btn" data-cat="Commercial">Commercial</button>
+    <button class="tab-btn" data-cat="Domestic">Domestic</button>
+    <button class="tab-btn" data-cat="Industrial">Industrial</button>
+    <button class="tab-btn" data-cat="Agricultural / Other">Agricultural / Other</button>
   </div>
 
-  <section id="register-section" class="card">
-    <h2 style="color:var(--primary); margin-bottom:16px;">📝 Add Property Listing / Requirement</h2>
-    <form id="propertyEntryForm">
+  <div class="listings-grid" id="listingsGrid">
+    <p style="color: var(--muted);">Loading live properties from cloud...</p>
+  </div>
 
-      <fieldset>
-        <legend>1. Party & Listing Details</legend>
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="partyRole">Role *</label>
-            <select id="partyRole" name="partyRole" required>
-              <option value="">-- Select Role --</option>
-              <option value="Seller">Seller</option>
-              <option value="Buyer">Buyer</option>
-              <option value="Landlord">Landlord</option>
-              <option value="Tenant">Tenant</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="propertyCategory">Property Category *</label>
-            <select id="propertyCategory" name="propertyCategory" required>
-              <option value="">-- Select Category --</option>
-              <option value="Commercial">Commercial</option>
-              <option value="Domestic">Domestic (Residential)</option>
-              <option value="Industrial">Industrial</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="roadLocation">Road Access *</label>
-            <select id="roadLocation" name="roadLocation" required>
-              <option value="Main Road">Main Road</option>
-              <option value="Link Road">Link Road</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="demandAmount">Demand (Price or Rent) *</label>
-            <input type="text" id="demandAmount" name="demandAmount" placeholder="e.g., 1.5 Crore or 50,000/month" required>
-          </div>
+  <!-- Data Entry Form -->
+  <div class="form-card" id="post-section">
+    <h2>📝 ACE PROPERTY — Data Entry Form (Seller, Buyer, Landlord, Tenant)</h2>
+    <form id="property-form" onsubmit="handleFormSubmit(event)">
+      <div class="form-grid">
+        <div class="field">
+          <label>I am a (Role) *</label>
+          <select id="role" required>
+            <option value="Seller (Direct Owner)">Seller (Direct Owner)</option>
+            <option value="Buyer (Want to Purchase)">Buyer (Want to Purchase)</option>
+            <option value="Landlord (Property for Rent)">Landlord (Property for Rent)</option>
+            <option value="Tenant (Need Property on Rent)">Tenant (Need Property on Rent)</option>
+          </select>
         </div>
-      </fieldset>
 
-      <fieldset>
-        <legend>2. Area & Building Structure</legend>
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="totalArea">Total Area (Marla / Kanal / Sq.ft) *</label>
-            <input type="text" id="totalArea" name="totalArea" placeholder="e.g., 5 Marla" required>
-          </div>
-          <div class="form-group">
-            <label for="coveredArea">Covered Area (Sq.ft)</label>
-            <input type="text" id="coveredArea" name="coveredArea" placeholder="e.g., 1800 sq.ft">
-          </div>
-          <div class="form-group">
-            <label for="floors">Floors</label>
-            <input type="number" id="floors" name="floors" min="0" placeholder="e.g., 2">
-          </div>
-          <div class="form-group">
-            <label for="shops">Shops</label>
-            <input type="number" id="shops" name="shops" min="0" placeholder="0">
-          </div>
-          <div class="form-group">
-            <label for="rooms">Rooms</label>
-            <input type="number" id="rooms" name="rooms" min="0" placeholder="0">
-          </div>
-          <div class="form-group">
-            <label for="baths">Baths</label>
-            <input type="number" id="baths" name="baths" min="0" placeholder="0">
-          </div>
-          <div class="form-group">
-            <label for="kitchens">Kitchens</label>
-            <input type="number" id="kitchens" name="kitchens" min="0" placeholder="0">
-          </div>
-          <div class="form-group">
-            <label for="stores">Store Rooms</label>
-            <input type="number" id="stores" name="stores" min="0" placeholder="0">
-          </div>
+        <div class="field">
+          <label>Property Category *</label>
+          <select id="category" required>
+            <option value="Commercial">Commercial</option>
+            <option value="Domestic">Domestic</option>
+            <option value="Industrial">Industrial</option>
+            <option value="Agricultural / Other">Agricultural / Other (ETC)</option>
+          </select>
         </div>
-      </fieldset>
 
-      <fieldset>
-        <legend>3. Condition, Utilities & Qualities</legend>
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="condition">Building Condition *</label>
-            <select id="condition" name="condition" required>
-              <option value="Fresh / Brand New">Fresh / Brand New</option>
-              <option value="Repaired / Renovated">Repaired / Renovated</option>
-              <option value="Old">Old</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="flooringWall">Tiles / Plaster Finish</label>
-            <select id="flooringWall" name="flooringWall">
-              <option value="Tiles & Plaster Complete">Tiles & Plaster Complete</option>
-              <option value="Only Plaster">Only Plaster</option>
-              <option value="Marble / Chips">Marble / Chips</option>
-              <option value="Grey Structure">Grey Structure</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="approach">Approach & Conveyance</label>
-            <input type="text" id="approach" name="approach" placeholder="e.g., 30ft wide road, easy transport">
-          </div>
+        <div class="field">
+          <label>Road Location *</label>
+          <select id="road" required>
+            <option value="Main Road">Main Road</option>
+            <option value="Link Road">Link Road</option>
+            <option value="Corner / Boulevard">Corner / Boulevard</option>
+          </select>
         </div>
-        <div class="checkbox-group">
-          <label><input type="checkbox" name="qualities" value="Electricity Meter"> Electricity Meter</label>
-          <label><input type="checkbox" name="qualities" value="Gas"> Sui Gas</label>
-          <label><input type="checkbox" name="qualities" value="Sewerage"> Sewerage</label>
-          <label><input type="checkbox" name="qualities" value="Solar"> Solar System</label>
-          <label><input type="checkbox" name="qualities" value="Conveyance Available"> Easy Conveyance</label>
-        </div>
-        <div class="form-group" style="margin-top: 10px;">
-          <label for="extraQualities">Additional Qualities / Notes</label>
-          <textarea id="extraQualities" name="extraQualities" rows="2" placeholder="Corner plot, double height shutter, water bore, etc."></textarea>
-        </div>
-      </fieldset>
 
-      <fieldset id="sellerOnlySection" style="display: none;">
-        <legend>4. Seller Media & Payment Options</legend>
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="pic1">Actual Picture 1 *</label>
-            <input type="file" id="pic1" name="pic1" accept="image/*">
-          </div>
-          <div class="form-group">
-            <label for="pic2">Actual Picture 2 *</label>
-            <input type="file" id="pic2" name="pic2" accept="image/*">
-          </div>
-          <div class="form-group">
-            <label for="pic3">Actual Picture 3 *</label>
-            <input type="file" id="pic3" name="pic3" accept="image/*">
-          </div>
-          <div class="form-group">
-            <label for="videoClip">Short Video Clip (Optional)</label>
-            <input type="file" id="videoClip" name="videoClip" accept="video/*">
-          </div>
-          <div class="form-group">
-            <label for="installments">Installments Option</label>
-            <select id="installments" name="installments">
-              <option value="No (Full Cash)">No (Full Cash)</option>
-              <option value="Yes (Installments Available)">Yes (Installments Available)</option>
-            </select>
-          </div>
-          <div class="form-group" id="installmentDetailsBox" style="display: none;">
-            <label for="installmentPlan">Installment Plan Details</label>
-            <input type="text" id="installmentPlan" name="installmentPlan" placeholder="e.g., 50% down payment, 12 monthly installments">
-          </div>
+        <div class="field">
+          <label>Demand Range (Sale Price) *</label>
+          <input type="text" id="demand" placeholder="e.g. PKR 2.5 Crore / $90,000" required />
         </div>
-      </fieldset>
 
-      <fieldset>
-        <legend>5. Contact Details & Live Google Map</legend>
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="phone1">1st Phone (Public / Agent / Reference) *</label>
-            <input type="tel" id="phone1" name="phone1" placeholder="03XX-XXXXXXX" required>
-          </div>
-          <div class="form-group">
-            <label for="phone2">2nd Phone (Direct Owner — Locked) *</label>
-            <input type="tel" id="phone2" name="phone2" placeholder="03XX-XXXXXXX" required>
-          </div>
-          <div class="form-group full-width">
-            <label for="propertyAddress">Complete Property Address *</label>
-            <input type="text" id="propertyAddress" name="propertyAddress" placeholder="Street, Colony, City (e.g., Samundri Road, Faisalabad)" required>
-          </div>
+        <div class="field">
+          <label>Rent Required (If Rental)</label>
+          <input type="text" id="rent" placeholder="e.g. PKR 85,000 / month" />
         </div>
-        <div style="margin-top: 12px;">
-          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-            <button type="button" id="detectLocationBtn" class="btn-gps">📍 Use My Live GPS Location</button>
-            <input type="text" id="mapCoords" name="mapCoords" placeholder="Latitude, Longitude" readonly style="flex:1; min-width:180px;">
-          </div>
-          <iframe id="liveGoogleMap" width="100%" height="280" style="border:1px solid #94a3b8; border-radius:6px; margin-top:10px;" loading="lazy" src=""></iframe>
-        </div>
-      </fieldset>
 
-      <button type="submit" id="publishBtn" class="btn-submit">🚀 Publish Property Live</button>
+        <div class="field">
+          <label>Installments & Time Duration</label>
+          <input type="text" id="installments" placeholder="e.g. Cash Only or 2 Years Plan" />
+        </div>
+
+        <div class="field">
+          <label>Total Area (Marla / Kanal / Sq Ft) *</label>
+          <input type="text" id="area" placeholder="e.g. 10 Marla / 2,250 Sq Ft" required />
+        </div>
+
+        <div class="field">
+          <label>Covered Area</label>
+          <input type="text" id="coveredArea" placeholder="e.g. 3,400 Sq Ft" />
+        </div>
+
+        <div class="field">
+          <label>Condition (Fresh, Repair, Old) *</label>
+          <select id="condition" required>
+            <option value="Fresh / Brand New">Fresh / Brand New</option>
+            <option value="Repair Required">Repair Required</option>
+            <option value="Old Construction">Old Construction</option>
+            <option value="Open Plot">Open Plot</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Floors & Shops</label>
+          <input type="text" id="floorsShops" placeholder="e.g. Ground + 2 Floors, 4 Shops" />
+        </div>
+
+        <div class="field">
+          <label>Rooms, Baths & Kitchens</label>
+          <input type="text" id="roomsBaths" placeholder="e.g. 5 Beds, 6 Baths, 2 Kitchens" />
+        </div>
+
+        <div class="field">
+          <label>Finish (Tiles, Stone, Plaster)</label>
+          <select id="finish">
+            <option value="Tiles & Plaster">Tiles & Plaster</option>
+            <option value="Marble / Stone">Marble / Stone</option>
+            <option value="Plain Plaster">Plain Plaster</option>
+            <option value="Tiles, Stone & Plaster Mixed">Tiles, Stone & Plaster Mixed</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Approach & Conveyance</label>
+          <input type="text" id="approach" placeholder="e.g. 40ft Carpeted Road, Near Motorway" />
+        </div>
+
+        <div class="field">
+          <label>Qualities & City / Country *</label>
+          <input type="text" id="qualities" placeholder="e.g. Corner Park Facing, Faisalabad, Pakistan" required />
+        </div>
+
+        <div class="field">
+          <label>Google Map Link or Coordinates *</label>
+          <input type="text" id="mapUrl" placeholder="https://maps.google.com/..." required />
+        </div>
+
+        <div class="field full">
+          <label>Utilities Available:</label>
+          <div class="chk-group">
+            <label><input type="checkbox" class="util-chk" value="Electricity Meter" /> Electricity Meter</label>
+            <label><input type="checkbox" class="util-chk" value="Solar System" /> Solar System</label>
+            <label><input type="checkbox" class="util-chk" value="Gas" /> Gas</label>
+            <label><input type="checkbox" class="util-chk" value="Sewerage" /> Sewerage</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Upload at least 3 Actual Pictures *</label>
+          <input type="file" id="pictures" accept="image/*" multiple required />
+        </div>
+
+        <div class="field">
+          <label>Upload Short Video Clip (Optional)</label>
+          <input type="file" id="videoClip" accept="video/*" />
+        </div>
+
+        <div class="field">
+          <label>Upload Google Map Short Screen</label>
+          <input type="file" id="mapScreenshot" accept="image/*" />
+        </div>
+
+        <div class="field">
+          <label>1st Phone No: Agent / Reference (Public) *</label>
+          <input type="tel" id="agentPhone" placeholder="+92 300 0000000" required />
+        </div>
+
+        <div class="field">
+          <label>2nd Phone No: Direct Owner (Hidden) *</label>
+          <input type="tel" id="ownerPhone" placeholder="+92 3XX XXXXXXX" required />
+        </div>
+
+        <div class="field full">
+          <label>Owner Name & Exact Address (Hidden) *</label>
+          <input type="text" id="exactAddress" placeholder="Full Name, House/Shop #, Street, Block" required />
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn">🚀 Publish Property Globally on ACE PROPERTY</button>
     </form>
-  </section>
+  </div>
 </div>
 
-<footer>
-  ACE PROPERTY — Direct Owners Contact Global Platform | Helpline: +92-300-6604229
-</footer>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-<script src="app.js?v=81"></script>
+<!-- Verification Modal (1st Priority: Email | 2nd Priority: SMS) -->
+<div class="modal-backdrop" id="unlockModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeUnlockModal()">&times;</button>
+    <h3>🔓 Unlock Direct Owner Contact</h3>
+    <p style="font-size: 0.86rem; color: var(--muted);">
+      Property: <strong id="modalPropCode"></strong><br />
+      Send fee ($10 Local / $25 Foreign) to JazzCash/EasyPaisa/SadaPay <strong>03006604229</strong>, then verify below:
+    </p>
+
+    <div class="method-switch">
+      <button type="button" class="method-btn active" id="btnEmailMode" onclick="switchVerifyMode('email')">1️⃣ Email Verification (Priority)</button>
+      <button type="button" class="method-btn" id="btnSmsMode" onclick="switchVerifyMode('sms')">2️⃣ SMS OTP (Backup)</button>
+    </div>
+
+    <div class="field" style="margin-bottom: 0.75rem;">
+      <label>Payment Transaction ID (TID) *</label>
+      <input type="text" id="paymentTid" placeholder="Enter JazzCash / EasyPaisa / Bank TID" required />
+    </div>
+
+    <!-- Priority 1: Email Verification -->
+    <div id="emailVerifyPanel">
+      <div class="field" style="margin-bottom: 0.65rem;">
+        <label>Your Email Address *</label>
+        <input type="email" id="verifyEmailInput" placeholder="you@example.com" />
+      </div>
+      <button type="button" class="unlock-btn" onclick="sendEmailVerification()">Send Verification Link to Email</button>
+    </div>
+
+    <!-- Priority 2: SMS Verification -->
+    <div id="smsVerifyPanel" style="display: none;">
+      <div class="field" style="margin-bottom: 0.65rem;">
+        <label>Mobile Number (with Country Code) *</label>
+        <input type="tel" id="verifyPhoneInput" placeholder="+923001234567" />
+      </div>
+      <button type="button" class="unlock-btn" onclick="sendSmsOtp()">Send SMS OTP</button>
+
+      <div id="otpConfirmBox" style="display: none; margin-top: 0.75rem;">
+        <div class="field" style="margin-bottom: 0.5rem;">
+          <label>Enter 6-Digit SMS Code</label>
+          <input type="text" id="smsOtpCode" placeholder="123456" />
+        </div>
+        <button type="button" class="unlock-btn" style="background: var(--accent);" onclick="confirmSmsOtp()">Verify SMS & Unlock</button>
+      </div>
+      <div id="recaptcha-container"></div>
+    </div>
+
+    <div class="status-msg" id="verifyStatus"></div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    getDocs,
+    doc,
+    getDoc,
+    setDoc,
+    updateDoc,
+    arrayUnion,
+    query,
+    orderBy
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged,
+    sendSignInLinkToEmail,
+    isSignInWithEmailLink,
+    signInWithEmailLink,
+    RecaptchaVerifier,
+    signInWithPhoneNumber
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "YOUR_FIREBASE_API_KEY",
+    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT_ID.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+
+  const CLOUDINARY_CLOUD_NAME = "tulzvcya";
+  const CLOUDINARY_UPLOAD_PRESET = "aceproperty_unsigned";
+
+  let allProperties = [];
+  let activeCategory = "All";
+  let selectedPropId = null;
+  let smsConfirmationResult = null;
+  let currentUser = null;
+  let userUnlockedIds = new Set();
+
+  // --- SIGN UP / SIGN IN / SIGN OUT ---
+  window.handleSignUp = async function () {
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
+    if (!email || password.length < 6) {
+      alert("Enter a valid email and a password of at least 6 characters.");
+      return;
+    }
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      await setDoc(doc(db, "userUnlocks", cred.user.uid), {
+        email: cred.user.email,
+        unlockedPropertyIds: [],
+        updatedAt: Date.now()
+      }, { merge: true });
+      alert("✅ Account created! You are now signed in.");
+    } catch (err) {
+      alert("Sign up error: " + err.message);
+    }
+  };
+
+  window.handleSignIn = async function () {
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
+    if (!email || !password) {
+      alert("Enter both your email and password.");
+      return;
+    }
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+    } catch (err) {
+      alert("Sign in error: " + err.message);
+    }
+  };
+
+  window.handleSignOut = async function () {
+    await signOut(auth);
+  };
+
+  async function loadUserUnlocks(uid) {
+    userUnlockedIds = new Set();
+    if (!uid) return;
+    try {
+      const snap = await getDoc(doc(db, "userUnlocks", uid));
+      if (snap.exists()) {
+        const list = snap.data().unlockedPropertyIds || [];
+        list.forEach(id => userUnlockedIds.add(id));
+      }
+    } catch (err) {
+      console.error("Error loading user unlocks:", err);
+    }
+  }
+
+  async function savePropertyUnlockForUser(propId, tid, method) {
+    if (!currentUser) {
+      alert("Please sign in to your account first so this property unlock is saved to your profile.");
+      return false;
+    }
+    const userDocRef = doc(db, "userUnlocks", currentUser.uid);
+    await setDoc(userDocRef, {
+      email: currentUser.email,
+      unlockedPropertyIds: arrayUnion(propId),
+      [`unlockMeta.${propId}`]: {
+        tid: tid || "N/A",
+        method,
+        unlockedAt: Date.now()
+      },
+      updatedAt: Date.now()
+    }, { merge: true });
+
+    userUnlockedIds.add(propId);
+    return true;
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    currentUser = user;
+    const authForms = document.getElementById("authForms");
+    const loggedInControls = document.getElementById("loggedInControls");
+    const authStatusText = document.getElementById("authStatusText");
+    const userBadge = document.getElementById("userBadge");
+
+    if (user) {
+      authForms.style.display = "none";
+      loggedInControls.style.display = "flex";
+      await loadUserUnlocks(user.uid);
+      authStatusText.innerText = `🔓 Unlocked properties in your account: ${userUnlockedIds.size}`;
+      userBadge.innerText = user.email;
+    } else {
+      authForms.style.display = "flex";
+      loggedInControls.style.display = "none";
+      userUnlockedIds = new Set();
+      authStatusText.innerText = "👤 Guest Mode — Sign in or create an account so your paid unlocks stay saved to your profile.";
+      userBadge.innerText = "";
+    }
+    renderProperties();
+  });
+
+  // --- CLOUDINARY UPLOAD ---
+  async function uploadToFreeStorage(file) {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+    const response = await fetch(
+      `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`,
+      { method: "POST", body: formData }
+    );
+    if (!response.ok) throw new Error("Media upload failed. Check Cloudinary unsigned preset.");
+    const data = await response.json();
+    return data.secure_url;
+  }
+
+  // --- LOAD & RENDER PROPERTIES ---
+  window.loadCloudProperties = async function () {
+    const grid = document.getElementById("listingsGrid");
+    try {
+      const q = query(collection(db, "properties"), orderBy("createdAt", "desc"));
+      const snapshot = await getDocs(q);
+      allProperties = snapshot.docs.map(d => ({ docId: d.id, ...d.data() }));
+      updateCounters();
+      renderProperties();
+    } catch (err) {
+      console.error("Load error:", err);
+      grid.innerHTML = `<p style="color:#b91c1c;">Unable to load properties. Check Firebase config & Firestore rules.</p>`;
+    }
+  };
+
+  function updateCounters() {
+    document.getElementById("totalCount").innerText = allProperties.length;
+    document.getElementById("commCount").innerText = allProperties.filter(p => p.category === "Commercial").length;
+    document.getElementById("domCount").innerText = allProperties.filter(p => p.category === "Domestic").length;
+    document.getElementById("indCount").innerText = allProperties.filter(p => p.category === "Industrial").length;
+  }
+
+  function renderProperties() {
+    const grid = document.getElementById("listingsGrid");
+    const filtered = activeCategory === "All"
+      ? allProperties
+      : allProperties.filter(p => p.category === activeCategory);
+
+    if (!filtered.length) {
+      grid.innerHTML = `<p style="color: var(--muted);">No properties listed in this category yet. Post the first one below!</p>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(p => {
+      const isUnlockedForThisUser = Boolean(currentUser) && userUnlockedIds.has(p.id);
+      const coverImg = (p.images && p.images[0]) ? p.images[0] : "";
+      return `
+        <div class="prop-card">
+          <img class="prop-img" src="${coverImg}" alt="${p.id}" />
+          <div class="prop-body">
+            <div class="badge-row">
+              <span class="badge">${p.category} • ${p.road}</span>
+              <strong>${p.id}</strong>
+            </div>
+            <div class="prop-price">${p.demand}</div>
+            <div class="prop-meta"><strong>Role:</strong> ${p.role} | <strong>Area:</strong> ${p.area}</div>
+            <div class="prop-meta"><strong>Condition:</strong> ${p.condition} | <strong>Utilities:</strong> ${p.utilities}</div>
+            <div class="prop-meta"><strong>Location:</strong> ${p.qualities}</div>
+            <div class="contact-box">
+              <div>📞 <strong>Agent/Ref (Public):</strong> ${p.agentPhone}</div>
+              ${isUnlockedForThisUser
+                ? `<div style="color: var(--accent); margin-top: 0.35rem;">
+                     ✅ <strong>Direct Owner:</strong> ${p.ownerPhone}<br/>
+                     📍 <strong>Exact Address:</strong> ${p.exactAddress}
+                   </div>`
+                : `<div style="color: var(--muted); margin-top: 0.35rem;">🔒 Locked for your account — Direct Owner & Address Hidden</div>
+                   <button class="unlock-btn" onclick="openUnlockModal('${p.id}')">Unlock ${p.id} (Email 1st / SMS 2nd)</button>`
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeCategory = btn.dataset.cat;
+      renderProperties();
+    });
+  });
+
+  // --- SUBMIT PROPERTY ---
+  window.handleFormSubmit = async function (e) {
+    e.preventDefault();
+    const picFiles = document.getElementById("pictures").files;
+    if (picFiles.length < 3) {
+      alert("Please select at least 3 actual pictures.");
+      return;
+    }
+
+    const btn = e.target.querySelector("button[type='submit']");
+    btn.disabled = true;
+    btn.innerText = "Uploading 3+ Pictures & Saving to Free Cloud...";
+
+    try {
+      const propCode = "ACE-" + Math.floor(1000 + Math.random() * 9000);
+      const imageUrls = [];
+      for (let i = 0; i < picFiles.length; i++) {
+        imageUrls.push(await uploadToFreeStorage(picFiles[i]));
+      }
+
+      let mapShotUrl = "";
+      const mapFile = document.getElementById("mapScreenshot").files[0];
+      if (mapFile) mapShotUrl = await uploadToFreeStorage(mapFile);
+
+      let videoUrl = "";
+      const vidFile = document.getElementById("videoClip").files[0];
+      if (vidFile) videoUrl = await uploadToFreeStorage(vidFile);
+
+      const utilities = Array.from(document.querySelectorAll(".util-chk:checked"))
+        .map(c => c.value)
+        .join(", ");
+
+      await addDoc(collection(db, "properties"), {
+        id: propCode,
+        role: document.getElementById("role").value,
+        category: document.getElementById("category").value,
+        road: document.getElementById("road").value,
+        demand: document.getElementById("demand").value,
+        rent: document.getElementById("rent").value || "N/A",
+        installments: document.getElementById("installments").value || "Cash Only",
+        area: document.getElementById("area").value,
+        coveredArea: document.getElementById("coveredArea").value || "N/A",
+        condition: document.getElementById("condition").value,
+        floorsShops: document.getElementById("floorsShops").value || "N/A",
+        roomsBaths: document.getElementById("roomsBaths").value || "N/A",
+        finish: document.getElementById("finish").value,
+        approach: document.getElementById("approach").value || "N/A",
+        qualities: document.getElementById("qualities").value,
+        utilities: utilities || "Standard",
+        mapUrl: document.getElementById("mapUrl").value,
+        images: imageUrls,
+        mapShotUrl,
+        videoUrl,
+        agentPhone: document.getElementById("agentPhone").value,
+        ownerPhone: document.getElementById("ownerPhone").value,
+        exactAddress: document.getElementById("exactAddress").value,
+        createdAt: Date.now()
+      });
+
+      alert("Success! Property " + propCode + " is saved in free cloud storage and live globally.");
+      document.getElementById("property-form").reset();
+      await loadCloudProperties();
+    } catch (err) {
+      console.error("Cloud Save Error:", err);
+      alert("Error saving property: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "🚀 Publish Property Globally on ACE PROPERTY";
+    }
+  };
+
+  // --- UNLOCK MODAL (EMAIL 1ST PRIORITY, SMS 2ND PRIORITY) ---
+  window.openUnlockModal = function (propId) {
+    if (!currentUser) {
+      alert("Please Sign In or Sign Up first so we can link this property unlock to your account.");
+      document.getElementById("authEmail").focus();
+      return;
+    }
+    selectedPropId = propId;
+    document.getElementById("modalPropCode").innerText = propId;
+    document.getElementById("verifyEmailInput").value = currentUser.email || "";
+    document.getElementById("verifyStatus").innerText = "";
+    document.getElementById("unlockModal").classList.add("open");
+  };
+
+  window.closeUnlockModal = function () {
+    document.getElementById("unlockModal").classList.remove("open");
+  };
+
+  window.switchVerifyMode = function (mode) {
+    const isEmail = mode === "email";
+    document.getElementById("btnEmailMode").classList.toggle("active", isEmail);
+    document.getElementById("btnSmsMode").classList.toggle("active", !isEmail);
+    document.getElementById("emailVerifyPanel").style.display = isEmail ? "block" : "none";
+    document.getElementById("smsVerifyPanel").style.display = isEmail ? "none" : "block";
+    document.getElementById("verifyStatus").innerText = "";
+  };
+
+  // 1st Priority: Email Verification Link
+  window.sendEmailVerification = async function () {
+    const email = document.getElementById("verifyEmailInput").value.trim();
+    const tid = document.getElementById("paymentTid").value.trim();
+    const statusEl = document.getElementById("verifyStatus");
+
+    if (!tid) { statusEl.innerText = "Please enter your payment Transaction ID (TID) first."; return; }
+    if (!email) { statusEl.innerText = "Please enter a valid email address."; return; }
+
+    try {
+      const actionCodeSettings = {
+        url: `${window.location.origin}${window.location.pathname}?unlockProp=${encodeURIComponent(selectedPropId)}&tid=${encodeURIComponent(tid)}`,
+        handleCodeInApp: true
+      };
+      await sendSignInLinkToEmail(auth, email, actionCodeSettings);
+      localStorage.setItem("ace_email_for_signin", email);
+      localStorage.setItem("ace_pending_prop", selectedPropId);
+      localStorage.setItem("ace_pending_tid", tid);
+      statusEl.innerText = "✅ Verification link sent to " + email + ". Open your inbox and click the link to unlock " + selectedPropId + ".";
+    } catch (err) {
+      statusEl.innerText = "❌ Email error: " + err.message;
+    }
+  };
+
+  async function completeEmailVerificationIfPresent() {
+    if (isSignInWithEmailLink(auth, window.location.href)) {
+      let email = localStorage.getItem("ace_email_for_signin");
+      if (!email) email = window.prompt("Confirm your email address to complete unlock:");
+      try {
+        const cred = await signInWithEmailLink(auth, email, window.location.href);
+        const params = new URLSearchParams(window.location.search);
+        const propToUnlock = params.get("unlockProp") || localStorage.getItem("ace_pending_prop");
+        const tid = params.get("tid") || localStorage.getItem("ace_pending_tid") || "N/A";
+
+        if (cred.user && propToUnlock) {
+          await setDoc(doc(db, "userUnlocks", cred.user.uid), {
+            email: cred.user.email,
+            unlockedPropertyIds: arrayUnion(propToUnlock),
+            [`unlockMeta.${propToUnlock}`]: { tid, method: "email", unlockedAt: Date.now() },
+            updatedAt: Date.now()
+          }, { merge: true });
+        }
+
+        localStorage.removeItem("ace_email_for_signin");
+        localStorage.removeItem("ace_pending_prop");
+        localStorage.removeItem("ace_pending_tid");
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } catch (err) {
+        console.error("Email link verification failed:", err);
+      }
+    }
+  }
+
+  // 2nd Priority: SMS OTP Verification
+  window.sendSmsOtp = async function () {
+    const phone = document.getElementById("verifyPhoneInput").value.trim();
+    const tid = document.getElementById("paymentTid").value.trim();
+    const statusEl = document.getElementById("verifyStatus");
+
+    if (!tid) { statusEl.innerText = "Please enter your payment Transaction ID (TID) first."; return; }
+    if (!phone) { statusEl.innerText = "Enter phone number with country code (e.g. +923001234567)."; return; }
+
+    try {
+      if (!window.recaptchaVerifier) {
+        window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
+      }
+      smsConfirmationResult = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
+      document.getElementById("otpConfirmBox").style.display = "block";
+      statusEl.innerText = "📲 SMS OTP sent to " + phone + ". Enter the 6-digit code below.";
+    } catch (err) {
+      statusEl.innerText = "❌ SMS error: " + err.message;
+    }
+  };
+
+  window.confirmSmsOtp = async function () {
+    const code = document.getElementById("smsOtpCode").value.trim();
+    const tid = document.getElementById("paymentTid").value.trim();
+    const statusEl = document.getElementById("verifyStatus");
+    if (!code || !smsConfirmationResult) return;
+
+    try {
+      await smsConfirmationResult.confirm(code);
+      const saved = await savePropertyUnlockForUser(selectedPropId, tid, "sms");
+      if (saved) {
+        renderProperties();
+        closeUnlockModal();
+        alert("✅ Verified! Direct Owner Contact for " + selectedPropId + " is now unlocked in your account.");
+      }
+    } catch (err) {
+      statusEl.innerText = "❌ Invalid OTP: " + err.message;
+    }
+  };
+
+  await completeEmailVerificationIfPresent();
+  await loadCloudProperties();
+</script>
 </body>
 </html>
