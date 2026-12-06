@@ -521,7 +521,7 @@
     signInWithPhoneNumber
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-   const firebaseConfig = {
+  const firebaseConfig = {
   apiKey: "AIzaSyD-Use-VkEP4eXEEFQKtdZnNRdRRjMcldk",
   authDomain: "https://firebaseapp.com",
   projectId: "aceproperty-8a02d",
@@ -552,7 +552,6 @@
     const decoded = decodeURIComponent(String(rawValue).trim());
     if (!decoded) return null;
 
-    // 1. Direct "lat, lng" pair
     const directMatch = decoded.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
     if (directMatch) {
       const lat = Number(directMatch[1]);
@@ -560,7 +559,6 @@
       return { lat, lng, label: `${lat}, ${lng}` };
     }
 
-    // 2. Google Maps "/@lat,lng,zoom"
     const atMatch = decoded.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
     if (atMatch) {
       const lat = Number(atMatch[1]);
@@ -568,7 +566,6 @@
       return { lat, lng, label: `${lat}, ${lng}` };
     }
 
-    // 3. Google Maps "!3dLAT!4dLNG"
     const dataMatch = decoded.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
     if (dataMatch) {
       const lat = Number(dataMatch[1]);
@@ -1078,4 +1075,75 @@
   async function completeEmailVerificationIfPresent() {
     if (isSignInWithEmailLink(auth, window.location.href)) {
       let email = localStorage.getItem("ace_email_for_signin");
-      if (!email) email
+      if (!email) email = window.prompt("Confirm your email address to complete unlock:");
+      try {
+        const cred = await signInWithEmailLink(auth, email, window.location.href);
+        const params = new URLSearchParams(window.location.search);
+        const propToUnlock = params.get("unlockProp") || localStorage.getItem("ace_pending_prop");
+        const tid = params.get("tid") || localStorage.getItem("ace_pending_tid") || "N/A";
+
+        if (cred.user && propToUnlock) {
+          await setDoc(doc(db, "userUnlocks", cred.user.uid), {
+            email: cred.user.email,
+            unlockedPropertyIds: arrayUnion(propToUnlock),
+            [`unlockMeta.${propToUnlock}`]: { tid, method: "email", unlockedAt: Date.now() },
+            updatedAt: Date.now()
+          }, { merge: true });
+        }
+
+        localStorage.removeItem("ace_email_for_signin");
+        localStorage.removeItem("ace_pending_prop");
+        localStorage.removeItem("ace_pending_tid");
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } catch (err) {
+        console.error("Email link verification failed:", err);
+      }
+    }
+  }
+
+  // 2nd Priority: SMS OTP Verification
+  window.sendSmsOtp = async function () {
+    const phone = document.getElementById("verifyPhoneInput").value.trim();
+    const tid = document.getElementById("paymentTid").value.trim();
+    const statusEl = document.getElementById("verifyStatus");
+
+    if (!tid) { statusEl.innerText = "Please enter your payment Transaction ID (TID) first."; return; }
+    if (!phone) { statusEl.innerText = "Enter phone number with country code (e.g. +923001234567)."; return; }
+
+    try {
+      if (!window.recaptchaVerifier) {
+        window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
+      }
+      smsConfirmationResult = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
+      document.getElementById("otpConfirmBox").style.display = "block";
+      statusEl.innerText = "📲 SMS OTP sent to " + phone + ". Enter the 6-digit code below.";
+    } catch (err) {
+      statusEl.innerText = "❌ SMS error: " + err.message;
+    }
+  };
+
+  window.confirmSmsOtp = async function () {
+    const code = document.getElementById("smsOtpCode").value.trim();
+    const tid = document.getElementById("paymentTid").value.trim();
+    const statusEl = document.getElementById("verifyStatus");
+    if (!code || !smsConfirmationResult) return;
+
+    try {
+      await smsConfirmationResult.confirm(code);
+      const saved = await savePropertyUnlockForUser(selectedPropId, tid, "sms");
+      if (saved) {
+        renderProperties();
+        closeUnlockModal();
+        alert("✅ Verified! Direct Owner Contact for " + selectedPropId + " is now unlocked in your account.");
+      }
+    } catch (err) {
+      statusEl.innerText = "❌ Invalid OTP: " + err.message;
+    }
+  };
+
+  await completeEmailVerificationIfPresent();
+  await loadCloudProperties();
+</script>
+
+</body>
+</html>
