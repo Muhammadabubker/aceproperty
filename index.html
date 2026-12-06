@@ -438,29 +438,42 @@
     return true;
   }
 
-  onAuthStateChanged(auth, async (user) => {
-    currentUser = user;
-    const authForms = document.getElementById("authForms");
-    const loggedInControls = document.getElementById("loggedInControls");
-    const authStatusText = document.getElementById("authStatusText");
-    const userBadge = document.getElementById("userBadge");
+ onAuthStateChanged(auth, async (user) => {
+  if (document.readyState === "loading") {
+    await new Promise((resolve) =>
+      document.addEventListener("DOMContentLoaded", resolve, { once: true })
+    );
+  }
 
-    if (user) {
-      authForms.style.display = "none";
-      loggedInControls.style.display = "flex";
-      await loadUserUnlocks(user.uid);
+  currentUser = user;
+  const authForms = document.getElementById("authForms");
+  const loggedInControls = document.getElementById("loggedInControls");
+  const authStatusText = document.getElementById("authStatusText");
+  const userBadge = document.getElementById("userBadge");
+
+  if (user) {
+    if (authForms) authForms.style.display = "none";
+    if (loggedInControls) loggedInControls.style.display = "flex";
+    await loadUserUnlocks(user.uid);
+    if (authStatusText) {
       authStatusText.innerText = `🔓 Unlocked properties in your account: ${userUnlockedIds.size}`;
-      userBadge.innerText = user.email;
-    } else {
-      authForms.style.display = "flex";
-      loggedInControls.style.display = "none";
-      userUnlockedIds = new Set();
-      authStatusText.innerText = "👤 Guest Mode — Sign in or create an account so your paid unlocks stay saved to your profile.";
-      userBadge.innerText = "";
     }
-    renderProperties();
-  });
+    if (userBadge) userBadge.innerText = user.email || "";
+  } else {
+    if (authForms) authForms.style.display = "flex";
+    if (loggedInControls) loggedInControls.style.display = "none";
+    userUnlockedIds = new Set();
+    if (authStatusText) {
+      authStatusText.innerText =
+        "👤 Guest Mode — Sign in or create an account so your paid unlocks stay saved to your profile.";
+    }
+    if (userBadge) userBadge.innerText = "";
+  }
 
+  if (typeof renderProperties === "function") {
+    renderProperties();
+  }
+});
   // --- CLOUDINARY UPLOAD ---
   async function uploadToFreeStorage(file) {
     const formData = new FormData();
