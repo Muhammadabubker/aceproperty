@@ -17,11 +17,56 @@
       --muted: #64748b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    html { scroll-behavior: smooth; }
     body { background: var(--bg); color: var(--text); line-height: 1.5; }
-    header { background: var(--primary); color: #fff; padding: 1.5rem 1rem; text-align: center; }
-    header h1 { font-size: 1.8rem; letter-spacing: 0.5px; }
-    header p { color: #cbd5e1; font-size: 0.95rem; margin-top: 0.25rem; }
+
+    /* Top Header & Quick Publish Button */
+    header { background: var(--primary); color: #fff; padding: 1.25rem 1rem; }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    header h1 { font-size: 1.7rem; letter-spacing: 0.5px; }
+    header p { color: #cbd5e1; font-size: 0.92rem; margin-top: 0.2rem; }
+    .top-publish-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      padding: 0.7rem 1.2rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+    .top-publish-btn:hover { background: var(--accent-hover); }
+
     .container { max-width: 1100px; margin: 1.5rem auto; padding: 0 1rem; }
+
+    /* Auth Bar */
+    .auth-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .auth-inputs { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    .auth-btn-signin { padding: 0.5rem 0.95rem; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .auth-btn-signup { padding: 0.5rem 0.95rem; background: var(--accent); color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .auth-btn-signout { padding: 0.5rem 0.9rem; background: #ef4444; color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
 
     /* Stats Bar */
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
@@ -79,11 +124,35 @@
 <body>
 
 <header>
-  <h1>ACE PROPERTY</h1>
-  <p>Direct Owners Contact — No Commission | Global Property Portal & App</p>
+  <div class="header-inner">
+    <div>
+      <h1>ACE PROPERTY</h1>
+      <p>Direct Owners Contact — No Commission | Global Property Portal & App</p>
+    </div>
+    <a href="#post-section" class="top-publish-btn">🚀 Publish Property</a>
+  </div>
 </header>
 
 <div class="container">
+  <!-- Sign In / Sign Up Account Bar -->
+  <div class="auth-bar" id="authBar">
+    <div id="authStatusText" style="font-size:0.92rem;font-weight:600;">
+      👤 Guest Mode — Sign in or sign up with email & password to save your paid property unlocks.
+    </div>
+
+    <div id="authForms" class="auth-inputs">
+      <input type="email" id="authEmail" placeholder="Email address" autocomplete="email" />
+      <input type="password" id="authPassword" placeholder="Password (6+ chars)" autocomplete="current-password" />
+      <button type="button" class="auth-btn-signin" onclick="handleSignIn()">Sign In</button>
+      <button type="button" class="auth-btn-signup" onclick="handleSignUp()">Sign Up</button>
+    </div>
+
+    <div id="loggedInControls" style="display:none;align-items:center;gap:0.75rem;">
+      <span id="userBadge" style="font-size:0.88rem;color:#15803d;font-weight:700;"></span>
+      <button type="button" class="auth-btn-signout" onclick="handleSignOut()">Sign Out</button>
+    </div>
+  </div>
+
   <!-- Counters -->
   <div class="stats-grid">
     <div class="stat-card"><div class="num" id="visitorCount">1,050</div><div class="lbl">👁️ Global Visitors</div></div>
@@ -323,7 +392,6 @@
     doc,
     getDoc,
     setDoc,
-    updateDoc,
     arrayUnion,
     query,
     orderBy
@@ -341,7 +409,8 @@
     signInWithPhoneNumber
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-const firebaseConfig = {
+  // TODO: Replace with your actual Firebase project configuration
+  const firebaseConfig = {
   apiKey: "AIzaSyD-Use-VkEP4eXEEFQKtdZnNRdRRjMcldk",
   authDomain: "https://firebaseapp.com",
   projectId: "aceproperty-8a02d",
@@ -438,42 +507,40 @@ const firebaseConfig = {
     return true;
   }
 
- onAuthStateChanged(auth, async (user) => {
-  if (document.readyState === "loading") {
-    await new Promise((resolve) =>
-      document.addEventListener("DOMContentLoaded", resolve, { once: true })
-    );
-  }
-
-  currentUser = user;
-  const authForms = document.getElementById("authForms");
-  const loggedInControls = document.getElementById("loggedInControls");
-  const authStatusText = document.getElementById("authStatusText");
-  const userBadge = document.getElementById("userBadge");
-
-  if (user) {
-    if (authForms) authForms.style.display = "none";
-    if (loggedInControls) loggedInControls.style.display = "flex";
-    await loadUserUnlocks(user.uid);
-    if (authStatusText) {
-      authStatusText.innerText = `🔓 Unlocked properties in your account: ${userUnlockedIds.size}`;
+  onAuthStateChanged(auth, async (user) => {
+    if (document.readyState === "loading") {
+      await new Promise((resolve) =>
+        document.addEventListener("DOMContentLoaded", resolve, { once: true })
+      );
     }
-    if (userBadge) userBadge.innerText = user.email || "";
-  } else {
-    if (authForms) authForms.style.display = "flex";
-    if (loggedInControls) loggedInControls.style.display = "none";
-    userUnlockedIds = new Set();
-    if (authStatusText) {
-      authStatusText.innerText =
-        "👤 Guest Mode — Sign in or create an account so your paid unlocks stay saved to your profile.";
-    }
-    if (userBadge) userBadge.innerText = "";
-  }
 
-  if (typeof renderProperties === "function") {
+    currentUser = user;
+    const authForms = document.getElementById("authForms");
+    const loggedInControls = document.getElementById("loggedInControls");
+    const authStatusText = document.getElementById("authStatusText");
+    const userBadge = document.getElementById("userBadge");
+
+    if (user) {
+      if (authForms) authForms.style.display = "none";
+      if (loggedInControls) loggedInControls.style.display = "flex";
+      await loadUserUnlocks(user.uid);
+      if (authStatusText) {
+        authStatusText.innerText = `🔓 Unlocked properties in your account: ${userUnlockedIds.size}`;
+      }
+      if (userBadge) userBadge.innerText = user.email || "";
+    } else {
+      if (authForms) authForms.style.display = "flex";
+      if (loggedInControls) loggedInControls.style.display = "none";
+      userUnlockedIds = new Set();
+      if (authStatusText) {
+        authStatusText.innerText =
+          "👤 Guest Mode — Sign in or sign up with email & password to save your paid property unlocks.";
+      }
+      if (userBadge) userBadge.innerText = "";
+    }
     renderProperties();
-  }
-});
+  });
+
   // --- CLOUDINARY UPLOAD ---
   async function uploadToFreeStorage(file) {
     const formData = new FormData();
@@ -518,7 +585,7 @@ const firebaseConfig = {
       : allProperties.filter(p => p.category === activeCategory);
 
     if (!filtered.length) {
-      grid.innerHTML = `<p style="color: var(--muted);">No properties listed in this category yet. Post the first one below!</p>`;
+      grid.innerHTML = `<p style="color: var(--muted);">No properties listed in this category yet. Click "🚀 Publish Property" above to post the first one!</p>`;
       return;
     }
 
