@@ -341,15 +341,15 @@
     signInWithPhoneNumber
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-  const firebaseConfig = {
-    apiKey: "YOUR_FIREBASE_API_KEY",
-    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT_ID.appspot.com",
-    messagingSenderId: "YOUR_SENDER_ID",
-    appId: "YOUR_APP_ID"
-  };
-
+const firebaseConfig = {
+  apiKey: "AIzaSyD-Use-VkEP4eXEEFQKtdZnNRdRRjMcldk",
+  authDomain: "https://firebaseapp.com",
+  projectId: "aceproperty-8a02d",
+  storageBucket: "aceproperty-8a02d.firebasestorage.app",
+  messagingSenderId: "195642216443",
+  appId: "1:195642216443:web:ce5cfca78fd1c46d01855e",
+  measurementId: "G-RDT5E0XYQC"
+};
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
   const auth = getAuth(app);
