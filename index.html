@@ -409,7 +409,6 @@
     signInWithPhoneNumber
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-  // TODO: Replace with your actual Firebase project configuration
   const firebaseConfig = {
   apiKey: "AIzaSyD-Use-VkEP4eXEEFQKtdZnNRdRRjMcldk",
   authDomain: "https://firebaseapp.com",
@@ -425,6 +424,7 @@
 
   const CLOUDINARY_CLOUD_NAME = "tulzvcya";
   const CLOUDINARY_UPLOAD_PRESET = "aceproperty_unsigned";
+
 
   let allProperties = [];
   let activeCategory = "All";
@@ -742,18 +742,16 @@
         url: `${window.location.origin}${window.location.pathname}?unlockProp=${encodeURIComponent(selectedPropId)}&tid=${encodeURIComponent(tid)}`,
         handleCodeInApp: true
       };
-  import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  sendEmailVerification
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+      await sendSignInLinkToEmail(auth, email, actionCodeSettings);
+      localStorage.setItem("ace_email_for_signin", email);
+      localStorage.setItem("ace_pending_prop", selectedPropId);
+      localStorage.setItem("ace_pending_tid", tid);
+      statusEl.innerText = "✅ Verification link sent to " + email + ". Open your inbox and click the link to unlock " + selectedPropId + ".";
+    } catch (err) {
+      statusEl.innerText = "❌ Email error: " + err.message;
+    }
+  };
 
-// Sign up and send a standard verification email (free on Spark plan)
-async function signUpAndVerifyEmail(email, password) {
-  const cred = await createUserWithEmailAndPassword(auth, email, password);
-  await sendEmailVerification(cred.user);
-  alert("Account created! A verification email has been sent to " + email);
-}
   async function completeEmailVerificationIfPresent() {
     if (isSignInWithEmailLink(auth, window.location.href)) {
       let email = localStorage.getItem("ace_email_for_signin");
@@ -826,5 +824,6 @@ async function signUpAndVerifyEmail(email, password) {
   await completeEmailVerificationIfPresent();
   await loadCloudProperties();
 </script>
+
 </body>
 </html>
