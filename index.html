@@ -482,15 +482,15 @@
   let userUnlockedIds = new Set();
 
   // --- GOOGLE MAPS HELPERS ---
-  function buildGoogleMapsHref(mapValue) {
-    if (!mapValue) return "";
-    const trimmed = mapValue.trim();
-    if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-      return trimmed;
-    }
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(trimmed)}`;
+function buildGoogleMapsHref(mapValue) {
+  if (mapValue === null || mapValue === undefined) return "";
+  const trimmed = String(mapValue).trim();
+  if (!trimmed) return "";
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+    return trimmed;
   }
-
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(trimmed)}`;
+}
   window.previewMapPin = function (val) {
     const frame = document.getElementById("liveMapPreview");
     if (!frame) return;
