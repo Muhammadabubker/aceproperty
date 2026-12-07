@@ -3,658 +3,663 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ace Property | Real Estate Portal & CRM</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <title>AceProperty | Real Estate Listings & Management</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #1d4ed8;
+      --accent: #059669;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    /* Header & Navigation */
+    header {
+      background-color: var(--primary);
+      color: #ffffff;
+      padding: 1rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .logo {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .logo span {
+      color: #34d399;
+    }
+
+    nav a {
+      color: #ffffff;
+      text-decoration: none;
+      margin-left: 1.5rem;
+      font-weight: 500;
+      transition: opacity 0.2s;
+    }
+
+    nav a:hover {
+      opacity: 0.8;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(rgba(15, 23, 42, 0.75), rgba(15, 23, 42, 0.75)),
+        url('https://unsplash.com') center/cover no-repeat;
+      color: #ffffff;
+      text-align: center;
+      padding: 4.5rem 1.5rem;
+    }
+
+    .hero h1 {
+      font-size: 2.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      max-width: 650px;
+      margin: 0 auto 1.5rem;
+      color: #cbd5e1;
+    }
+
+    .hero-btn {
+      display: inline-block;
+      background-color: var(--accent);
+      color: #ffffff;
+      padding: 0.75rem 1.5rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .hero-btn:hover {
+      background-color: #047857;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1200px;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.75rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.6rem;
+      color: var(--primary);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-bar input,
+    .filter-bar select {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    /* Property Grid */
+    .property-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.75rem;
+      margin-bottom: 4rem;
+    }
+
+    .property-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s;
+    }
+
+    .property-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .card-img-wrapper {
+      position: relative;
+      height: 210px;
+      background-color: #e2e8f0;
+    }
+
+    .card-img-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background-color: var(--primary);
+      color: #ffffff;
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .badge.rent {
+      background-color: var(--accent);
+    }
+
+    .card-body {
+      padding: 1.25rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .price {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .location {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 0.85rem;
+    }
+
+    .specs {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 0.6rem 0;
+      margin-bottom: 0.85rem;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .description {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      flex-grow: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .delete-btn {
+      background: none;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 0.3rem 0.6rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+    }
+
+    .delete-btn:hover {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    /* Data Entry Form Section */
+    .form-section {
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      color: var(--text-main);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 0.65rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .form-actions {
+      margin-top: 1.5rem;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .submit-btn {
+      background-color: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 0.8rem 1.75rem;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .submit-btn:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .reset-btn {
+      background-color: #e2e8f0;
+      color: var(--text-main);
+      border: none;
+      padding: 0.8rem 1.25rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .status-msg {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    /* Footer */
+    footer {
+      background-color: #0f172a;
+      color: #94a3b8;
+      text-align: center;
+      padding: 2rem 1rem;
+      margin-top: 4rem;
+      font-size: 0.9rem;
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans">
+<body>
 
-  <!-- TOP NAVBAR -->
-  <nav class="bg-slate-900 text-white shadow-md sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
-      <div class="flex items-center gap-2">
-        <i class="fa-solid fa-building-shield text-emerald-400 text-2xl"></i>
-        <span class="text-xl font-bold tracking-wide">ACE <span class="text-emerald-400">PROPERTY</span></span>
-      </div>
+  <!-- Header -->
+  <header>
+    <div class="logo">Ace<span>Property</span></div>
+    <nav>
+      <a href="#listings">Listings</a>
+      <a href="#add-property">Add Property</a>
+    </nav>
+  </header>
 
-      <div class="flex items-center gap-3">
-        <button onclick="openModal('requirementModal')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition">
-          <i class="fa-solid fa-plus mr-1"></i> Post Property / Requirement
-        </button>
-        <div id="authButtons">
-          <button onclick="openModal('authModal')" class="bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg text-sm font-medium transition">
-            <i class="fa-solid fa-user-lock mr-1"></i> Login / Verify
-          </button>
-        </div>
-        <div id="userProfileBadge" class="hidden flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-lg text-xs">
-          <span id="userEmailDisplay" class="font-medium text-emerald-300"></span>
-          <span id="verificationStatusBadge" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">Unverified</span>
-          <button onclick="logoutUser()" class="text-red-400 hover:text-red-300 ml-1" title="Logout">
-            <i class="fa-solid fa-right-from-bracket"></i>
-          </button>
-        </div>
-      </div>
-    </div>
-  </nav>
-
-  <!-- EMAIL VERIFICATION BANNER -->
-  <div id="verifyBanner" class="hidden bg-amber-100 border-b border-amber-300 text-amber-900 px-4 py-2.5 text-sm text-center">
-    <i class="fa-solid fa-triangle-exclamation mr-1"></i>
-    Your email is not verified yet. <strong>Owner Phone Numbers & Exact Addresses</strong> are hidden.
-    <button onclick="resendVerification()" class="underline font-bold ml-2">Resend Verification Link</button> |
-    <button onclick="reloadUserStatus()" class="underline font-bold ml-1">I've Verified (Refresh)</button>
-  </div>
-
-  <!-- SEARCH & FILTER BAR (City, Purpose, Category, Role) -->
-  <section class="bg-white border-b shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 py-5">
-      <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
-
-        <!-- City-Wise Search -->
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">City</label>
-          <select id="filterCity" onchange="applyFilters()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
-            <option value="ALL">All Cities</option>
-            <option value="Jaranwala">Jaranwala</option>
-            <option value="Faisalabad">Faisalabad</option>
-            <option value="Lahore">Lahore</option>
-            <option value="Islamabad">Islamabad</option>
-            <option value="Karachi">Karachi</option>
-          </select>
-        </div>
-
-        <!-- Merged Demand / Rent Purpose -->
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Purpose (Buy / Rent)</label>
-          <select id="filterPurpose" onchange="applyFilters()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
-            <option value="ALL">All (Buy & Rent)</option>
-            <option value="SALE">For Sale / Buy</option>
-            <option value="RENT">For Rent</option>
-          </select>
-        </div>
-
-        <!-- Property Category Filter -->
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Category</label>
-          <select id="filterCategory" onchange="applyFilters()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
-            <option value="ALL">All Categories</option>
-            <option value="RESIDENTIAL">Residential (House/Flat)</option>
-            <option value="COMMERCIAL">Commercial (Shop/Office)</option>
-            <option value="PLOT">Plots & Land</option>
-          </select>
-        </div>
-
-        <!-- Unified Role Filter -->
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Posted By (Role)</label>
-          <select id="filterRole" onchange="applyFilters()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
-            <option value="ALL">All Roles</option>
-            <option value="OWNER">Property Owner</option>
-            <option value="AGENT">Ace Agent</option>
-            <option value="CLIENT">Client (Demand/Rent)</option>
-          </select>
-        </div>
-
-        <!-- Keyword / Society Search -->
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Society / Area</label>
-          <input type="text" id="filterSearch" onkeyup="applyFilters()" placeholder="e.g. Canal Rd, Cinema Chowk..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500" />
-        </div>
-
-      </div>
-    </div>
+  <!-- Hero Banner -->
+  <section class="hero">
+    <h1>Find & Manage Premier Properties</h1>
+    <p>Browse verified residential and commercial listings or add a new property directly to the AceProperty catalog.</p>
+    <a href="#add-property" class="hero-btn">+ List a New Property</a>
   </section>
 
-  <!-- MAIN LISTINGS GRID -->
-  <main class="max-w-7xl mx-auto px-4 py-8">
-    <div class="flex justify-between items-center mb-6">
-      <h1 class="text-xl font-bold text-slate-800">Active Properties & Client Requirements</h1>
-      <span id="listingCount" class="text-sm text-slate-500">Loading listings...</span>
-    </div>
+  <!-- Main Content -->
+  <main class="container">
 
-    <div id="listingsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <!-- Cards injected dynamically via JS -->
-    </div>
-  </main>
-
-  <!-- MODAL 1: EMAIL LOGIN & FREE WHATSAPP OTP -->
-  <div id="authModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl">
-      <div class="flex justify-between items-center border-b pb-3 mb-4">
-        <h2 class="text-lg font-bold">Account Verification</h2>
-        <button onclick="closeModal('authModal')" class="text-slate-400 hover:text-slate-600">
-          <i class="fa-solid fa-xmark text-xl"></i>
-        </button>
-      </div>
-
-      <p class="text-xs text-slate-600 mb-4 bg-slate-100 p-2.5 rounded">
-        <i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i>
-        Verify your <strong>Email</strong> and <strong>WhatsApp</strong> to unlock Direct Owner Phone Numbers, Exact Addresses, and Google Map Pins.
-      </p>
-
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold mb-1">Full Name</label>
-          <input type="text" id="authName" placeholder="Muhammad Abubker" class="w-full border rounded-lg px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Select Your Role</label>
-          <select id="authRole" class="w-full border rounded-lg px-3 py-2 text-sm">
-            <option value="CLIENT">Client (Looking to Buy or Rent)</option>
-            <option value="OWNER">Property Owner (Selling / Renting Out)</option>
-            <option value="AGENT">Ace Property Agent</option>
+    <!-- Property Listings Section -->
+    <section id="listings">
+      <div class="section-header">
+        <h2>Featured Property Listings (<span id="listing-count">0</span>)</h2>
+        <div class="filter-bar">
+          <input type="text" id="searchInput" placeholder="Search city or title..." />
+          <select id="statusFilter">
+            <option value="All">All Statuses</option>
+            <option value="For Sale">For Sale</option>
+            <option value="For Rent">For Rent</option>
+          </select>
+          <select id="typeFilter">
+            <option value="All">All Types</option>
+            <option value="House">House</option>
+            <option value="Apartment">Apartment</option>
+            <option value="Commercial">Commercial</option>
+            <option value="Plot">Plot / Land</option>
           </select>
         </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Email Address (Free Google Verification)</label>
-          <input type="email" id="authEmail" placeholder="you@gmail.com" class="w-full border rounded-lg px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Password</label>
-          <input type="password" id="authPassword" placeholder="Minimum 6 characters" class="w-full border rounded-lg px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">WhatsApp Number</label>
-          <input type="tel" id="authWhatsapp" placeholder="0300-1234567" class="w-full border rounded-lg px-3 py-2 text-sm" />
-        </div>
-
-        <div class="pt-2 flex gap-2">
-          <button onclick="handleSignUp()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white py-2 rounded-lg text-sm font-semibold">
-            Register & Send Email Link
-          </button>
-          <button onclick="handleLogin()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white py-2 rounded-lg text-sm font-semibold">
-            Login
-          </button>
-        </div>
-
-        <!-- Free Reverse WhatsApp OTP Box -->
-        <div class="border-t pt-3 mt-3 text-center">
-          <p class="text-xs text-slate-500 mb-2">Step 2: Instant Free WhatsApp Verification</p>
-          <button onclick="triggerFreeWhatsAppOTP()" class="w-full bg-green-600 hover:bg-green-500 text-white py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-2">
-            <i class="fa-brands fa-whatsapp text-lg"></i> Send Free OTP Code via WhatsApp
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 2: UNIFIED POST FORM (Merged Client Demand/Rent & Property Listing) -->
-  <div id="requirementModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl my-8">
-      <div class="flex justify-between items-center border-b pb-3 mb-4">
-        <h2 class="text-lg font-bold">Post Property or Client Requirement</h2>
-        <button onclick="closeModal('requirementModal')" class="text-slate-400 hover:text-slate-600">
-          <i class="fa-solid fa-xmark text-xl"></i>
-        </button>
       </div>
 
-      <form id="listingForm" onsubmit="saveListing(event)" class="space-y-3">
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold mb-1">Entry Type (Role)</label>
-            <select id="postRole" required class="w-full border rounded-lg px-3 py-2 text-sm">
-              <option value="OWNER">Property Listing (Owner/Agent)</option>
-              <option value="CLIENT">Client Requirement (Buy/Rent)</option>
+      <div class="property-grid" id="propertyGrid">
+        <!-- Cards are injected dynamically via JavaScript -->
+      </div>
+    </section>
+
+    <!-- Data Entry Form Section -->
+    <section id="add-property" class="form-section">
+      <div class="section-header">
+        <h2>Property Data Entry Form</h2>
+      </div>
+
+      <form id="propertyForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="title">Property Title *</label>
+            <input type="text" id="title" placeholder="e.g., Modern 4-Bed Family Villa" required />
+          </div>
+
+          <div class="form-group">
+            <label for="price">Price / Monthly Rent ($) *</label>
+            <input type="number" id="price" placeholder="e.g., 450000" min="1" required />
+          </div>
+
+          <div class="form-group">
+            <label for="status">Listing Status *</label>
+            <select id="status" required>
+              <option value="For Sale">For Sale</option>
+              <option value="For Rent">For Rent</option>
             </select>
           </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Transaction (Buy / Rent)</label>
-            <select id="postPurpose" onchange="updateBudgetLabel()" required class="w-full border rounded-lg px-3 py-2 text-sm">
-              <option value="SALE">Buy / For Sale</option>
-              <option value="RENT">Rent / To Let</option>
+
+          <div class="form-group">
+            <label for="type">Property Type *</label>
+            <select id="type" required>
+              <option value="House">House</option>
+              <option value="Apartment">Apartment</option>
+              <option value="Commercial">Commercial</option>
+              <option value="Plot">Plot / Land</option>
             </select>
           </div>
-        </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold mb-1">City</label>
-            <select id="postCity" required class="w-full border rounded-lg px-3 py-2 text-sm">
-              <option value="Jaranwala">Jaranwala</option>
-              <option value="Faisalabad">Faisalabad</option>
-              <option value="Lahore">Lahore</option>
-              <option value="Islamabad">Islamabad</option>
-              <option value="Karachi">Karachi</option>
-            </select>
+          <div class="form-group">
+            <label for="location">City / Address *</label>
+            <input type="text" id="location" placeholder="e.g., Downtown, Metro City" required />
           </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Category</label>
-            <select id="postCategory" required class="w-full border rounded-lg px-3 py-2 text-sm">
-              <option value="RESIDENTIAL">Residential (House/Portion)</option>
-              <option value="COMMERCIAL">Commercial (Shop/Office)</option>
-              <option value="PLOT">Plot / Land</option>
-            </select>
-          </div>
-        </div>
 
-        <div>
-          <label class="block text-xs font-semibold mb-1">Public Society / Area</label>
-          <input type="text" id="postSociety" required placeholder="e.g. Eden Valley, Canal Road" class="w-full border rounded-lg px-3 py-2 text-sm" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold mb-1">Size / Area</label>
-            <input type="text" id="postSize" required placeholder="e.g. 10 Marla" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <div class="form-group">
+            <label for="area">Area Size (sq ft) *</label>
+            <input type="number" id="area" placeholder="e.g., 2400" min="50" required />
           </div>
-          <div>
-            <label id="budgetLabel" class="block text-xs font-semibold mb-1">Total Sale Price / Budget (PKR)</label>
-            <input type="text" id="postPrice" required placeholder="e.g. 2.5 Crore or 50,000" class="w-full border rounded-lg px-3 py-2 text-sm" />
+
+          <div class="form-group">
+            <label for="bedrooms">Bedrooms</label>
+            <input type="number" id="bedrooms" value="3" min="0" />
+          </div>
+
+          <div class="form-group">
+            <label for="bathrooms">Bathrooms</label>
+            <input type="number" id="bathrooms" value="2" min="0" />
+          </div>
+
+          <div class="form-group">
+            <label for="agentName">Agent / Contact Name *</label>
+            <input type="text" id="agentName" placeholder="e.g., Sarah Jenkins" required />
+          </div>
+
+          <div class="form-group">
+            <label for="imageUrl">Image URL (Optional)</label>
+            <input type="url" id="imageUrl" placeholder="https://example.com" />
+          </div>
+
+          <div class="form-group full-width">
+            <label for="description">Property Description *</label>
+            <textarea id="description" rows="3" placeholder="Enter key highlights, neighborhood perks, and amenities..." required></textarea>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3 border-t pt-3">
-          <div>
-            <label class="block text-xs font-semibold mb-1">Phone #1: Agent (Public)</label>
-            <input type="tel" id="postAgentPhone" value="03006604229" required class="w-full border rounded-lg px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-amber-700 mb-1">Phone #2: Owner (Hidden)</label>
-            <input type="tel" id="postOwnerPhone" required placeholder="0321-XXXXXXX" class="w-full border border-amber-300 rounded-lg px-3 py-2 text-sm" />
-          </div>
+        <div class="form-actions">
+          <button type="submit" class="submit-btn">Publish Property</button>
+          <button type="reset" class="reset-btn">Clear Form</button>
+          <span id="statusMsg" class="status-msg"></span>
         </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-amber-700 mb-1">Exact House/Street Address (Hidden until Email Verified)</label>
-          <input type="text" id="postExactAddress" required placeholder="House #42-B, Street 4, Block C..." class="w-full border border-amber-300 rounded-lg px-3 py-2 text-sm" />
-        </div>
-
-        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-lg text-sm font-bold mt-2">
-          Save & Publish Listing
-        </button>
       </form>
-    </div>
-  </div>
+    </section>
 
-  <!-- MODAL 3: GOOGLE MAP VIEWER -->
-  <div id="mapModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-xl max-w-2xl w-full p-4 shadow-2xl">
-      <div class="flex justify-between items-center border-b pb-2 mb-3">
-        <div>
-          <h3 id="mapModalTitle" class="font-bold text-base">Property Location</h3>
-          <p id="mapModalSubtitle" class="text-xs text-slate-500"></p>
-        </div>
-        <button onclick="closeModal('mapModal')" class="text-slate-400 hover:text-slate-600">
-          <i class="fa-solid fa-xmark text-xl"></i>
-        </button>
-      </div>
-      <div class="w-full h-80 bg-slate-200 rounded-lg overflow-hidden">
-        <iframe id="googleMapFrame" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-      </div>
-    </div>
-  </div>
+  </main>
 
-  <!-- FIREBASE & APPLICATION LOGIC -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import {
-      getAuth,
-      createUserWithEmailAndPassword,
-      signInWithEmailAndPassword,
-      sendEmailVerification,
-      onAuthStateChanged,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      addDoc,
-      getDocs,
-      doc,
-      getDoc,
-      setDoc,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 AceProperty Real Estate Portal. All rights reserved.</p>
+  </footer>
 
-    // Firebase Configuration (with corrected authDomain)
-    const firebaseConfig = {
-      apiKey: "AIzaSyD-Use-VkEP4eXEEFQKtdZnNRdRRjMcldk",
-      authDomain: "aceproperty-8a02d.firebaseapp.com",
-      projectId: "aceproperty-8a02d",
-      storageBucket: "aceproperty-8a02d.firebasestorage.app",
-      messagingSenderId: "195642216443",
-      appId: "1:195642216443:web:ce5cfca78fd1c46d01855e",
-      measurementId: "G-RDT5E0XYQC"
-    };
+  <!-- Application Script -->
+  <script>
+    const defaultImage = 'https://unsplash.com';
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    let currentUser = null;
-    let allListings = [];
-
-    // Sample fallback listings so the portal displays immediately before Firestore entries are added
-    const sampleListings = [
+    const initialProperties = [
       {
-        id: "demo-1",
-        role: "OWNER",
-        purpose: "SALE",
-        city: "Faisalabad",
-        category: "RESIDENTIAL",
-        society: "Eden Valley, Canal Road",
-        size: "10 Marla",
-        price: "3.25 Crore",
-        agentPhone: "03006604229",
-        privateData: {
-          ownerPhone: "0321-8660011",
-          exactAddress: "House #114, Block B, Eden Valley, Faisalabad"
-        }
+        id: 1,
+        title: 'Oakridge Modern Residence',
+        price: 520000,
+        status: 'For Sale',
+        type: 'House',
+        location: 'Oakridge Heights, North District',
+        area: 2850,
+        bedrooms: 4,
+        bathrooms: 3,
+        agentName: 'Daniel Carter',
+        imageUrl: 'https://unsplash.com',
+        description: 'Spacious contemporary home with landscaped garden, open-concept kitchen, and two-car garage.'
       },
       {
-        id: "demo-2",
-        role: "CLIENT",
-        purpose: "RENT",
-        city: "Jaranwala",
-        category: "COMMERCIAL",
-        society: "Cinema Chowk / Main Bazaar",
-        size: "2 Marla Shop",
-        price: "45,000 / Month",
-        agentPhone: "03006604229",
-        privateData: {
-          ownerPhone: "0300-7654321",
-          exactAddress: "Shop #8, Al-Madina Market, Near Cinema Chowk, Jaranwala"
-        }
+        id: 2,
+        title: 'Skyline Luxury Apartment',
+        price: 2400,
+        status: 'For Rent',
+        type: 'Apartment',
+        location: 'Central Business District',
+        area: 1350,
+        bedrooms: 2,
+        bathrooms: 2,
+        agentName: 'Amina Tariq',
+        imageUrl: 'https://unsplash.com',
+        description: 'High-floor corner apartment featuring floor-to-ceiling windows, gym access, and 24/7 security.'
       },
       {
-        id: "demo-3",
-        role: "AGENT",
-        purpose: "SALE",
-        city: "Jaranwala",
-        category: "PLOT",
-        society: "Hassan Town, Faisalabad Road",
-        size: "5 Marla",
-        price: "65 Lac",
-        agentPhone: "03006604229",
-        privateData: {
-          ownerPhone: "0333-4455667",
-          exactAddress: "Plot #29, Street 2, Hassan Town, Jaranwala"
-        }
+        id: 3,
+        title: 'Commerce Plaza Retail Suite',
+        price: 780000,
+        status: 'For Sale',
+        type: 'Commercial',
+        location: 'Main Boulevard, Sector 4',
+        area: 3600,
+        bedrooms: 0,
+        bathrooms: 2,
+        agentName: 'Bilal Ahmed',
+        imageUrl: 'https://unsplash.com',
+        description: 'Prime road-facing commercial space ideal for flagship retail outlets, clinics, or corporate offices.'
       }
     ];
 
-    // Monitor Authentication State
-    onAuthStateChanged(auth, async (user) => {
-      currentUser = user;
-      const authBtns = document.getElementById("authButtons");
-      const profileBadge = document.getElementById("userProfileBadge");
-      const verifyBanner = document.getElementById("verifyBanner");
-      const statusBadge = document.getElementById("verificationStatusBadge");
+    // Load from localStorage or fall back to initial sample listings
+    let properties = JSON.parse(localStorage.getItem('aceProperties')) || initialProperties;
 
-      if (user) {
-        authBtns.classList.add("hidden");
-        profileBadge.classList.remove("hidden");
-        document.getElementById("userEmailDisplay").textContent = user.email;
+    const propertyGrid = document.getElementById('propertyGrid');
+    const listingCount = document.getElementById('listing-count');
+    const propertyForm = document.getElementById('propertyForm');
+    const statusMsg = document.getElementById('statusMsg');
 
-        if (user.emailVerified) {
-          verifyBanner.classList.add("hidden");
-          statusBadge.textContent = "Verified";
-          statusBadge.className = "px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold";
-        } else {
-          verifyBanner.classList.remove("hidden");
-          statusBadge.textContent = "Email Unverified";
-          statusBadge.className = "px-2 py-0.5 rounded bg-amber-500/20 text-amber-300";
-        }
-      } else {
-        authBtns.classList.remove("hidden");
-        profileBadge.classList.add("hidden");
-        verifyBanner.classList.add("hidden");
-      }
+    const searchInput = document.getElementById('searchInput');
+    const statusFilter = document.getElementById('statusFilter');
+    const typeFilter = document.getElementById('typeFilter');
 
-      await loadListings();
-    });
-
-    // Load Public + Private Listings from Firestore
-    async function loadListings() {
-      try {
-        const publicSnap = await getDocs(collection(db, "properties_public"));
-        const fetched = [];
-
-        for (const docSnap of publicSnap.docs) {
-          const item = { id: docSnap.id, ...docSnap.data(), privateData: null };
-
-          // Only attempt to read private collection if user's email is verified
-          if (currentUser && currentUser.emailVerified) {
-            try {
-              const privSnap = await getDoc(doc(db, "properties_private", docSnap.id));
-              if (privSnap.exists()) {
-                item.privateData = privSnap.data();
-              }
-            } catch (e) {
-              console.warn("Private read restricted until Firestore rules/verification complete.");
-            }
-          }
-          fetched.push(item);
-        }
-
-        allListings = fetched.length > 0 ? fetched : sampleListings;
-      } catch (err) {
-        console.warn("Using sample listings:", err.message);
-        allListings = sampleListings;
-      }
-      applyFilters();
+    function saveProperties() {
+      localStorage.setItem('aceProperties', JSON.stringify(properties));
     }
 
-    // Filter & Render Property Cards
-    window.applyFilters = function () {
-      const city = document.getElementById("filterCity").value;
-      const purpose = document.getElementById("filterPurpose").value;
-      const category = document.getElementById("filterCategory").value;
-      const role = document.getElementById("filterRole").value;
-      const search = document.getElementById("filterSearch").value.toLowerCase();
+    function renderProperties() {
+      const searchTerm = searchInput.value.toLowerCase();
+      const selectedStatus = statusFilter.value;
+      const selectedType = typeFilter.value;
 
-      const filtered = allListings.filter((item) => {
-        if (city !== "ALL" && item.city !== city) return false;
-        if (purpose !== "ALL" && item.purpose !== purpose) return false;
-        if (category !== "ALL" && item.category !== category) return false;
-        if (role !== "ALL" && item.role !== role) return false;
-        if (
-          search &&
-          !item.society.toLowerCase().includes(search) &&
-          !item.city.toLowerCase().includes(search)
-        ) {
-          return false;
-        }
-        return true;
+      const filtered = properties.filter(item => {
+        const matchesSearch =
+          item.title.toLowerCase().includes(searchTerm) ||
+          item.location.toLowerCase().includes(searchTerm);
+        const matchesStatus = selectedStatus === 'All' || item.status === selectedStatus;
+        const matchesType = selectedType === 'All' || item.type === selectedType;
+        return matchesSearch && matchesStatus && matchesType;
       });
 
-      document.getElementById("listingCount").textContent = `${filtered.length} listing(s) found`;
-      const container = document.getElementById("listingsContainer");
-      container.innerHTML = "";
+      listingCount.textContent = filtered.length;
+      propertyGrid.innerHTML = '';
 
-      const isVerified = currentUser && currentUser.emailVerified;
-
-      filtered.forEach((item) => {
-        const purposeBadge =
-          item.purpose === "SALE"
-            ? `<span class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-0.5 rounded">BUY / SALE</span>`
-            : `<span class="bg-purple-100 text-purple-800 text-xs font-bold px-2.5 py-0.5 rounded">RENT</span>`;
-
-        const roleBadge =
-          item.role === "CLIENT"
-            ? `<span class="bg-amber-100 text-amber-800 text-xs font-semibold px-2 py-0.5 rounded">Client Demand</span>`
-            : `<span class="bg-emerald-100 text-emerald-800 text-xs font-semibold px-2 py-0.5 rounded">${item.role}</span>`;
-
-        const ownerPhoneHTML =
-          isVerified && item.privateData
-            ? `<a href="tel:${item.privateData.ownerPhone}" class="text-emerald-700 font-bold hover:underline">${item.privateData.ownerPhone}</a>`
-            : `<button onclick="openModal('authModal')" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 px-2 py-1 rounded font-medium"><i class="fa-solid fa-lock mr-1"></i>Verify Email to View</button>`;
-
-        const addressHTML =
-          isVerified && item.privateData
-            ? `<p class="text-xs text-emerald-800 bg-emerald-50 p-2 rounded border border-emerald-200"><i class="fa-solid fa-location-dot mr-1"></i><strong>Exact Address:</strong> ${item.privateData.exactAddress}</p>`
-            : `<p class="text-xs text-slate-500 bg-slate-100 p-2 rounded"><i class="fa-solid fa-eye-slash mr-1"></i>Exact house/street address hidden until verified.</p>`;
-
-        const mapQuery =
-          isVerified && item.privateData
-            ? `${item.privateData.exactAddress}, ${item.city}`
-            : `${item.society}, ${item.city}`;
-
-        const card = `
-          <div class="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between">
-            <div>
-              <div class="flex justify-between items-center gap-2 mb-3">
-                <div class="flex items-center gap-1.5">${purposeBadge} ${roleBadge}</div>
-                <span class="text-xs font-semibold text-slate-400 uppercase">${item.category}</span>
-              </div>
-
-              <h3 class="font-bold text-base text-slate-900 mb-1">${item.size} — ${item.society}</h3>
-              <p class="text-xs text-slate-500 mb-3"><i class="fa-solid fa-city mr-1"></i>${item.city}</p>
-
-              <div class="text-lg font-extrabold text-emerald-700 mb-3">PKR ${item.price}</div>
-
-              <div class="mb-3">${addressHTML}</div>
-            </div>
-
-            <div class="border-t pt-3 space-y-2 text-xs">
-              <div class="flex justify-between items-center">
-                <span class="text-slate-500">1st Phone (Agent):</span>
-                <a href="tel:${item.agentPhone}" class="font-bold text-slate-800 hover:text-emerald-600">${item.agentPhone}</a>
-              </div>
-              <div class="flex justify-between items-center">
-                <span class="text-slate-500">2nd Phone (Owner):</span>
-                ${ownerPhoneHTML}
-              </div>
-
-              <button onclick="openGoogleMap('${mapQuery.replace(/'/g, "\'")}', ${Boolean(isVerified)})" class="mt-2 w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-                <i class="fa-solid fa-map-location-dot text-emerald-600"></i>
-                ${isVerified ? "View Exact Google Map Pin" : "View Approximate Area Map"}
-              </button>
-            </div>
-          </div>
-        `;
-        container.innerHTML += card;
-      });
-    };
-
-    // Save New Listing / Merged Demand-Rent Requirement
-    window.saveListing = async function (e) {
-      e.preventDefault();
-      if (!currentUser) {
-        alert("Please login or register first to post a listing.");
-        openModal("authModal");
+      if (filtered.length === 0) {
+        propertyGrid.innerHTML = '<p>No properties match your current filter criteria.</p>';
         return;
       }
 
-      const publicPayload = {
-        role: document.getElementById("postRole").value,
-        purpose: document.getElementById("postPurpose").value,
-        city: document.getElementById("postCity").value,
-        category: document.getElementById("postCategory").value,
-        society: document.getElementById("postSociety").value,
-        size: document.getElementById("postSize").value,
-        price: document.getElementById("postPrice").value,
-        agentPhone: document.getElementById("postAgentPhone").value,
-        createdBy: currentUser.uid,
-        createdAt: serverTimestamp()
+      filtered.forEach(prop => {
+        const formattedPrice =
+          prop.status === 'For Rent'
+            ? `$${Number(prop.price).toLocaleString()} / mo`
+            : `$${Number(prop.price).toLocaleString()}`;
+
+        const badgeClass = prop.status === 'For Rent' ? 'badge rent' : 'badge';
+
+        const card = document.createElement('article');
+        card.className = 'property-card';
+        card.innerHTML = `
+          <div class="card-img-wrapper">
+            <span class="${badgeClass}">${prop.status}</span>
+            <img src="${prop.imageUrl || defaultImage}" alt="${prop.title}" onerror="this.src='${defaultImage}'" />
+          </div>
+          <div class="card-body">
+            <div class="price">${formattedPrice}</div>
+            <h3 class="card-title">${prop.title}</h3>
+            <div class="location">${prop.location} &bull; ${prop.type}</div>
+            <div class="specs">
+              <span>${prop.bedrooms} Beds</span>
+              <span>${prop.bathrooms} Baths</span>
+              <span>${Number(prop.area).toLocaleString()} sq ft</span>
+            </div>
+            <p class="description">${prop.description}</p>
+            <div class="card-footer">
+              <span>Agent: <strong>${prop.agentName}</strong></span>
+              <button class="delete-btn" onclick="deleteProperty(${prop.id})">Remove</button>
+            </div>
+          </div>
+        `;
+        propertyGrid.appendChild(card);
+      });
+    }
+
+    // Add New Property Handler
+    propertyForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const newProperty = {
+        id: Date.now(),
+        title: document.getElementById('title').value.trim(),
+        price: Number(document.getElementById('price').value),
+        status: document.getElementById('status').value,
+        type: document.getElementById('type').value,
+        location: document.getElementById('location').value.trim(),
+        area: Number(document.getElementById('area').value),
+        bedrooms: Number(document.getElementById('bedrooms').value),
+        bathrooms: Number(document.getElementById('bathrooms').value),
+        agentName: document.getElementById('agentName').value.trim(),
+        imageUrl: document.getElementById('imageUrl').value.trim() || defaultImage,
+        description: document.getElementById('description').value.trim()
       };
 
-      const privatePayload = {
-        ownerPhone: document.getElementById("postOwnerPhone").value,
-        exactAddress: document.getElementById("postExactAddress").value
-      };
+      properties.unshift(newProperty);
+      saveProperties();
+      renderProperties();
+      propertyForm.reset();
 
-      try {
-        const docRef = await addDoc(collection(db, "properties_public"), publicPayload);
-        await setDoc(doc(db, "properties_private", docRef.id), privatePayload);
-        alert("Listing published! Private owner phone & address are protected.");
-        closeModal("requirementModal");
-        document.getElementById("listingForm").reset();
-        await loadListings();
-      } catch (err) {
-        alert("Error saving listing: " + err.message);
-      }
+      statusMsg.textContent = 'Property published successfully!';
+      setTimeout(() => {
+        statusMsg.textContent = '';
+      }, 3500);
+    });
+
+    // Delete Property Handler
+    window.deleteProperty = function (id) {
+      properties = properties.filter(prop => prop.id !== id);
+      saveProperties();
+      renderProperties();
     };
 
-    // Auth Handlers (Free Unlimited Google Email Verification)
-    window.handleSignUp = async function () {
-      const email = document.getElementById("authEmail").value;
-      const password = document.getElementById("authPassword").value;
-      const name = document.getElementById("authName").value;
-      const role = document.getElementById("authRole").value;
-      const whatsapp = document.getElementById("authWhatsapp").value;
+    // Live Filter Listeners
+    searchInput.addEventListener('input', renderProperties);
+    statusFilter.addEventListener('change', renderProperties);
+    typeFilter.addEventListener('change', renderProperties);
 
-      try {
-        const cred = await createUserWithEmailAndPassword(auth, email, password);
-        await sendEmailVerification(cred.user);
-        await setDoc(doc(db, "users", cred.user.uid), {
-          name,
-          email,
-          role,
-          whatsapp,
-          whatsappVerified: false,
-          createdAt: serverTimestamp()
-        });
-        alert("Account created! Check your email inbox/spam and click the verification link.");
-        closeModal("authModal");
-      } catch (err) {
-        alert("Signup Error: " + err.message);
-      }
-    };
-
-    window.handleLogin = async function () {
-      const email = document.getElementById("authEmail").value;
-      const password = document.getElementById("authPassword").value;
-      try {
-        await signInWithEmailAndPassword(auth, email, password);
-        closeModal("authModal");
-      } catch (err) {
-        alert("Login Error: " + err.message);
-      }
-    };
-
-    window.resendVerification = async function () {
-      if (currentUser) {
-        await sendEmailVerification(currentUser);
-        alert("Verification email resent! Please check your inbox.");
-      }
-    };
-
-    window.reloadUserStatus = async function () {
-      if (currentUser) {
-        await currentUser.reload();
-        if (auth.currentUser.emailVerified) {
-          alert("Email verified! Unlocking direct owner phones and exact addresses.");
-          location.reload();
-        } else {
-          alert("Still unverified. Please click the link sent to your email first.");
-        }
-      }
-    };
-
-    window.logoutUser = () => signOut(auth);
-
-    // Free Reverse WhatsApp OTP Trigger (Sends OTP code to Ace Property WhatsApp 03006604229)
-    window.triggerFreeWhatsAppOTP = function () {
-      const email = document.getElementById("authEmail").value || (currentUser ? currentUser.email : "New User");
-      const otpCode = "ACE-" + Math.floor(100000 + Math.random() * 900000);
-      const msg = encodeURIComponent(
-        `Assalam-o-Alaikum Ace Property! Please verify my account (${email}). My OTP Code is: ${otpCode}`
-      );
-      window.open(`https://wa.me/923006604229?text=${msg}`, "_blank");
-    };
-
-    // UI Helpers
-    window.openModal = (id) => document.getElementById(id).classList.remove("hidden");
-    window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
-
-    window.updateBudgetLabel = function () {
-      const purpose = document.getElementById("postPurpose").value;
-      document.getElementById("budgetLabel").textContent =
-        purpose === "SALE" ? "Total Sale Price / Budget (PKR)" : "Monthly Rent / Budget (PKR)";
-    };
-
-    window.openGoogleMap = function (query, isVerified) {
-      document.getElementById("mapModalTitle").textContent = isVerified
-        ? "Exact Property Location"
-        : "Approximate Area (Verify Email for Exact Pin)";
-      document.getElementById("mapModalSubtitle").textContent = query;
-      document.getElementById("googleMapFrame").src = `https://maps.google.com/maps?q=${encodeURIComponent(
-        query
-      )}&t=&z=${isVerified ? 16 : 13}&ie=UTF8&iwloc=&output=embed`;
-      openModal("mapModal");
-    };
+    // Initial Render
+    renderProperties();
   </script>
 </body>
 </html>
-
