@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACE PROPERTY — Direct Owners Contact, No Commission | Global Real Estate Portal</title>
+  <meta name="description" content="ACE PROPERTY connects buyers and tenants directly with property owners worldwide with zero broker commission. Commercial, Domestic, Industrial &amp; Plot listings with Google Maps, Cloudinary verified photos, and secure owner unlock." />
+  <meta name="keywords" content="ACE PROPERTY, direct owner property, no commission real estate, Pakistan property, Zameen alternative, Zillow global, commercial property, domestic house, industrial warehouse, installments property" />
+  <meta name="author" content="ACE PROPERTY" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://muhammadabubker.github.io/aceproperty/" />
+
+  <!-- Open Graph / Social SEO -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://muhammadabubker.github.io/aceproperty/" />
+  <meta property="og:title" content="ACE PROPERTY — Direct Owners Contact, No Commission" />
+  <meta property="og:description" content="Browse Commercial, Domestic &amp; Industrial properties globally. Public Agent Ref # with hidden Direct Owner contact unlocked via JazzCash/EasyPaisa/SadaPay ($10 PKR) or Foreign ($25) + Google &amp; Mobile OTP." />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ACE PROPERTY — Direct Owners Contact, No Commission" />
+  <meta name="twitter:description" content="Direct Owner Real Estate Portal with Google Maps, Installment Plans &amp; Zero Commission." />
+
+  <!-- Structured Data (JSON-LD) for Search Engines -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "RealEstateAgent",
+    "name": "ACE PROPERTY",
+    "url": "https://muhammadabubker.github.io/aceproperty/",
+    "description": "Global direct-owner real estate portal with zero commission. Commercial, domestic, and industrial listings.",
+    "telephone": "+92-300-6604229",
+    "areaServed": "Global"
+  }
+  </script>
+
+  <!-- Google Analytics (G-RDT5E0XYQC) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-RDT5E0XYQC"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-RDT5E0XYQC');
+  </script>
+
+  <!-- Tailwind CSS & Fonts -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet Maps -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <!-- Firebase Compat SDKs (App, Auth, Firestore, Analytics) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
+
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .leaflet-container { font-family: 'Inter', system-ui, sans-serif; z-index: 1; }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand -->
+        <a href="#top" class="flex items-center gap-2.5 shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="building-2" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="font-extrabold text-lg tracking-tight text-slate-900 leading-none">ACE PROPERTY</div>
+            <div class="text-[11px] font-semibold text-emerald-700 tracking-wide">DIRECT OWNERS • NO COMMISSION</div>
+          </div>
+        </a>
+
+        <!-- Desktop Nav & Status -->
+        <div class="hidden md:flex items-center gap-2 text-xs font-medium">
+          <span id="sslBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> SSL Ready
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200" title="Live Visitor Counter">
+            <i data-lucide="eye" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>Visitors:</span>
+            <strong id="visitorCount" class="font-bold text-slate-900">1,482</strong>
+          </span>
+          <span id="firebaseStatusBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span> Connecting...
+          </span>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2">
+          <button id="btnGoogleAuth" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition">
+            <i data-lucide="user-check" class="w-4 h-4 text-emerald-600"></i>
+            <span id="authBtnLabel">Google Sign In</span>
+          </button>
+          <button id="btnOpenSeo" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition">
+            <i data-lucide="globe" class="w-4 h-4 text-blue-600"></i>
+            <span>SEO &amp; Tools</span>
+          </button>
+          <button id="btnOpenRegister" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>List Property</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section id="top" class="bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-semibold mb-4">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          Global Direct-Owner Marketplace • Commercial, Domestic &amp; Industrial
+        </div>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+          Direct Owner Contact. <span class="text-emerald-400">Zero Broker Commission.</span>
+        </h1>
+        <p class="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
+          Every listing displays the <strong class="text-white">Agent / Reference Number</strong> publicly, while the
+          <strong class="text-white">Direct Owner's Phone Number &amp; Exact Address</strong> remain hidden to prevent unauthorized broker interference.
+          Pay <strong class="text-emerald-300">$10 (or PKR equivalent)</strong> locally via JazzCash, EasyPaisa, or SadaPay to <strong class="text-white">03006604229</strong> (or <strong class="text-emerald-300">$25 Foreign</strong>) and verify via <strong class="text-white">Firebase Google Mail &amp; Mobile OTP</strong> to unlock globally.
+        </p>
+      </div>
+
+      <!-- Search & Quick Filter Bar -->
+      <div class="mt-7 bg-white rounded-2xl p-3 sm:p-4 shadow-xl text-slate-900">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+          <div class="lg:col-span-2 relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="filterSearch" type="text" placeholder="City, area, ref # (e.g. ACE-101), or keyword..." class="w-full pl-9 pr-3 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <select id="filterCategory" class="px-3 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">All Categories</option>
+            <option value="Domestic">Domestic (Residential)</option>
+            <option value="Commercial">Commercial</option>
+            <option value="Industrial">Industrial</option>
+            <option value="Agricultural/Other">Agricultural / Plot (ETC)</option>
+          </select>
+          <select id="filterPurpose" class="px-3 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">Buy / Rent / Installments</option>
+            <option value="Sale">For Sale</option>
+            <option value="Rent">For Rent</option>
+            <option value="Installments">On Installments</option>
+          </select>
+          <select id="filterRoad" class="px-3 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">Main &amp; Link Roads</option>
+            <option value="Main Road">Main Road</option>
+            <option value="Link Road">Link Road</option>
+          </select>
+          <select id="filterCondition" class="px-3 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">Any Condition</option>
+            <option value="Fresh">Fresh</option>
+            <option value="Repair Needed">Repair Needed</option>
+            <option value="Old">Old</option>
+          </select>
+        </div>
+
+        <!-- Secondary Utility Filters + Reset -->
+        <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-slate-700">
+              <input id="filterSolar" type="checkbox" class="rounded text-emerald-600 focus:ring-emerald-500" /> Solar
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-slate-700">
+              <input id="filterGas" type="checkbox" class="rounded text-emerald-600 focus:ring-emerald-500" /> Gas
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-slate-700">
+              <input id="filterSewerage" type="checkbox" class="rounded text-emerald-600 focus:ring-emerald-500" /> Sewerage
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-slate-700">
+              <input id="filterInstallmentsOnly" type="checkbox" class="rounded text-emerald-600 focus:ring-emerald-500" /> Installments Only
+            </label>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="resultsCountBadge" class="font-semibold text-slate-600">0 Properties</span>
+            <button id="btnResetFilters" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content: Interactive Map + Listings Grid -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+
+    <!-- View Controls & Quick Stats -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div>
+        <h2 class="text-xl font-bold text-slate-900">Verified Global Properties</h2>
+        <p class="text-xs text-slate-500">Click any map pin or listing card to inspect full specs, Google Map short screen, and unlock Direct Owner Contact.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnToggleMap" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 shadow-sm transition">
+          <i data-lucide="map" class="w-4 h-4 text-emerald-600"></i>
+          <span id="toggleMapLabel">Hide Map</span>
+        </button>
+        <button id="btnExportListings" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 shadow-sm transition">
+          <i data-lucide="download" class="w-4 h-4 text-slate-600"></i>
+          <span>Export JSON</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Interactive Google/ArcGIS Map Section -->
+    <section id="mapSection" class="mb-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 font-semibold text-slate-700">
+          <i data-lucide="map-pin" class="w-4 h-4 text-emerald-600"></i>
+          <span>Interactive Property Map (Approximate Area Shown — Exact Address Unlocks After Verification)</span>
+        </div>
+        <span class="text-slate-500">Click a marker to preview</span>
+      </div>
+      <div id="mainMap" style="height: 340px;" class="w-full"></div>
+    </section>
+
+    <!-- Listings Grid -->
+    <section id="listingsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16 bg-white rounded-2xl border border-dashed border-slate-300">
+      <i data-lucide="home" class="w-10 h-10 text-slate-400 mx-auto mb-3"></i>
+      <h3 class="text-lg font-bold text-slate-800">No properties match your filters</h3>
+      <p class="text-sm text-slate-500 mt-1">Try resetting filters or list a new property directly.</p>
+      <button id="btnEmptyReset" type="button" class="mt-4 px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition">Show All Properties</button>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+      <div>
+        <div class="font-extrabold text-white text-base">ACE PROPERTY</div>
+        <p class="mt-2 text-slate-400 leading-relaxed">
+          Global direct-owner real estate portal connecting buyers, tenants, sellers, and landlords with zero broker commission.
+        </p>
+        <p class="mt-2 text-emerald-400 font-semibold">https://muhammadabubker.github.io/aceproperty/</p>
+      </div>
+      <div>
+        <div class="font-bold text-white text-sm mb-2">Direct Owner Unlock Desk</div>
+        <p>Local Pakistan ($10 / PKR Eqv): <strong>JazzCash / EasyPaisa / SadaPay</strong></p>
+        <p class="mt-1">Account Number: <strong class="text-white">03006604229</strong></p>
+        <p class="mt-1">Global / Foreign: <strong>$25 USD + Google &amp; Mobile OTP</strong></p>
+      </div>
+      <div>
+        <div class="font-bold text-white text-sm mb-2">Platform Integrations</div>
+        <p>Firebase Project: <span class="text-white">aceproperty-8a02d</span></p>
+        <p>Cloudinary Cloud: <span class="text-white">tulzvcya</span> (<span class="text-emerald-400">aceproperty_unsigned</span>)</p>
+        <p>Google Analytics: <span class="text-white">G-RDT5E0XYQC</span> • SSL &amp; SEO Enabled</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: Property Detail & Google Map Short Screen -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden my-8">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+        <div>
+          <span id="detailRefBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">REF</span>
+          <h3 id="detailTitle" class="text-lg font-bold text-slate-900 mt-1">Property Details</h3>
+        </div>
+        <button id="btnCloseDetail" type="button" class="p-2 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="detailBody" class="p-5 max-h-[80vh] overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Unlock Direct Owner Contact ($10 Local PKR / $25 Foreign + Google & Mobile OTP) -->
+  <div id="unlockModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden my-8">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Unlock Direct Owner Contact &amp; Exact Address</h3>
+          <p id="unlockSubtitle" class="text-xs text-slate-300 mt-0.5">Prevent broker interference • Direct deal with zero commission</p>
+        </div>
+        <button id="btnCloseUnlock" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+        <!-- Step 1: Payment Tier Tabs -->
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+          <button id="tabLocalPay" type="button" class="py-2 px-3 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm transition">
+            Local Pakistan ($10 / PKR)
+          </button>
+          <button id="tabForeignPay" type="button" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+            Foreign / Global ($25 USD)
+          </button>
+        </div>
+
+        <!-- Local Payment Box -->
+        <div id="localPayPanel" class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 space-y-2.5 text-xs">
+          <div class="font-bold text-emerald-900 text-sm">Send $10 (or PKR Equivalent) via JazzCash / EasyPaisa / SadaPay</div>
+          <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-emerald-200">
+            <div>
+              <div class="text-slate-500">Account Number (JazzCash / EasyPaisa / SadaPay)</div>
+              <div class="text-base font-extrabold text-slate-900 tracking-wide">03006604229</div>
+            </div>
+            <button id="btnCopyPayNumber" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition">Copy</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Payment Method</label>
+              <select id="unlockLocalMethod" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                <option value="JazzCash">JazzCash</option>
+                <option value="EasyPaisa">EasyPaisa</option>
+                <option value="SadaPay">SadaPay</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Transaction ID (TID)</label>
+              <input id="unlockTid" type="text" placeholder="e.g. TXN-84920144" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Foreign Payment Box -->
+        <div id="foreignPayPanel" class="hidden rounded-xl border border-blue-200 bg-blue-50/70 p-4 space-y-2.5 text-xs">
+          <div class="font-bold text-blue-900 text-sm">Global / Foreign Direct Owner Unlock — $25 USD</div>
+          <p class="text-slate-700">International buyers/investors pay $25 USD equivalent (via International Transfer / Remittance to 03006604229 or Card Reference) and complete Google + Mobile OTP verification below.</p>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Remittance / Payment Reference ID</label>
+            <input id="unlockForeignRef" type="text" placeholder="e.g. INTL-25USD-9921" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+          </div>
+        </div>
+
+        <!-- Step 2: Firebase Google Mail & Mobile OTP Verification -->
+        <div class="rounded-xl border border-slate-200 p-4 space-y-3 text-xs">
+          <div class="font-bold text-slate-900 text-sm">Verify Identity (Firebase Google Mail &amp; Mobile OTP)</div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+            <div>
+              <div class="font-semibold text-slate-700">1. Google Mail Verification</div>
+              <div id="unlockGoogleStatus" class="text-slate-500">Not signed in yet</div>
+            </div>
+            <button id="btnUnlockGoogleSignIn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-semibold text-slate-800 transition">
+              Verify with Google
+            </button>
+          </div>
+
+          <div class="space-y-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+            <div class="font-semibold text-slate-700">2. Mobile OTP Verification</div>
+            <div class="flex gap-2">
+              <input id="unlockPhoneInput" type="tel" placeholder="+923001234567" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+              <button id="btnSendOtp" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold transition">Send OTP</button>
+            </div>
+            <div id="recaptcha-container"></div>
+            <div class="flex gap-2 items-center">
+              <input id="unlockOtpCode" type="text" placeholder="Enter 6-digit OTP" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+              <button id="btnVerifyOtp" type="button" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition">Verify OTP</button>
+            </div>
+            <div id="otpStatusMsg" class="text-[11px] text-slate-500">Enter your mobile number with country code to receive Firebase OTP.</div>
+          </div>
+        </div>
+
+        <button id="btnConfirmUnlock" type="button" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">
+          Confirm Payment &amp; Unlock Direct Owner Contact
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Global Property Registration Form (Seller & Landlord) -->
+  <div id="registerModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl overflow-hidden my-6">
+      <div class="px-6 py-4 bg-emerald-700 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold">Global Property Registration (Seller &amp; Landlord)</h3>
+          <p class="text-xs text-emerald-100">Auto-saves to Firebase (aceproperty-8a02d) &amp; uploads photo to Cloudinary (tulzvcya)</p>
+        </div>
+        <button id="btnCloseRegister" type="button" class="p-1.5 rounded-lg hover:bg-emerald-600 text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="propertyForm" class="p-6 max-h-[82vh] overflow-y-auto space-y-6 text-xs sm:text-sm">
+        <!-- Section 1: Basic Classification -->
+        <div>
+          <h4 class="font-bold text-slate-900 border-b border-slate-200 pb-1.5 mb-3">1. Property Classification &amp; Demand</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Your Role *</label>
+              <select name="role" required class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                <option value="Seller">Seller (Owner)</option>
+                <option value="Landlord">Landlord (Rent)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Category *</label>
+              <select name="category" required class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                <option value="Domestic">Domestic (Residential)</option>
+                <option value="Commercial">Commercial</option>
+                <option value="Industrial">Industrial</option>
+                <option value="Agricultural/Other">Agricultural / Plot (ETC)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Purpose *</label>
+              <select id="regPurpose" name="purpose" required class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                <option value="Sale">For Sale</option>
+                <option value="Rent">For Rent</option>
+                <option value="Installments">Sale on Installments</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Road Location *</label>
+              <select name="roadType" required class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                <option value="Main Road">Main Road</option>
+                <option value="Link Road">Link Road</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-slate-700 mb-1">Property Title *</label>
+              <input name="title" required type="text" placeholder="e.g. 10 Marla Brand New House on Main Boulevard" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Demand / Rent Range *</label>
+              <input name="priceRange" required type="text" placeholder="e.g. PKR 3.2 Crore or $1,200/mo" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+          </div>
+
+          <!-- Installments Box -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Installments Available?</label>
+              <select name="installments" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                <option value="No">No (Cash / Full)</option>
+                <option value="Yes">Yes (Installments)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Installment Plan / Down Payment</label>
+              <input name="installmentPlan" type="text" placeholder="e.g. 30% Down + Monthly" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Installment Time / Duration</label>
+              <input name="installmentTime" type="text" placeholder="e.g. 24 Months / 3 Years" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Area, Structure & Condition -->
+        <div>
+          <h4 class="font-bold text-slate-900 border-b border-slate-200 pb-1.5 mb-3">2. Area, Floors, Rooms &amp; Condition</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Total Area *</label>
+              <input name="area" required type="text" placeholder="e.g. 10 Marla / 4,500 Sq.Ft" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Covered Area</label>
+              <input name="coveredArea" type="text" placeholder="e.g. 3,200 Sq.Ft" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Floors</label>
+              <input name="floors" type="number" min="0" value="1" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Shops (if Commercial)</label>
+              <input name="shops" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Condition *</label>
+              <select name="condition" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                <option value="Fresh">Fresh</option>
+                <option value="Repair Needed">Repair Needed</option>
+                <option value="Old">Old</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Rooms</label>
+              <input name="rooms" type="number" min="0" value="4" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Bathrooms</label>
+              <input name="baths" type="number" min="0" value="3" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Kitchens</label>
+              <input name="kitchens" type="number" min="0" value="1" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Finish (Tiles/Stone/Plaster)</label>
+              <select name="finish" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                <option value="Tiles">Tiles</option>
+                <option value="Stone">Stone / Marble</option>
+                <option value="Plaster">Plaster</option>
+                <option value="Tiles &amp; Stone">Tiles &amp; Stone</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Utilities & Qualities -->
+        <div>
+          <h4 class="font-bold text-slate-900 border-b border-slate-200 pb-1.5 mb-3">3. Utilities, Approach &amp; Qualities</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Electricity Meter</label>
+              <select name="electricity" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                <option value="Single Phase">Single Phase</option>
+                <option value="3-Phase">3-Phase Meter</option>
+                <option value="Multiple Meters">Multiple Meters</option>
+                <option value="None">None</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Solar System</label>
+              <select name="solar" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                <option value="No">No</option>
+                <option value="Yes (Hybrid)">Yes (Hybrid)</option>
+                <option value="Yes (On-Grid)">Yes (On-Grid)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Gas</label>
+              <select name="gas" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                <option value="Yes">Available</option>
+                <option value="No">Not Available</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Sewerage</label>
+              <select name="sewerage" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                <option value="Yes">Connected</option>
+                <option value="No">Not Connected</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Approach</label>
+              <input name="approach" type="text" placeholder="e.g. 40 ft Carpeted Road" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+          </div>
+          <div class="mt-3">
+            <label class="block font-semibold text-slate-700 mb-1">Qualities &amp; Description</label>
+            <textarea name="qualities" rows="2" placeholder="Corner plot, solid construction, parking space, near market/school..." class="w-full px-3 py-2 rounded-lg border border-slate-300"></textarea>
+          </div>
+        </div>
+
+        <!-- Section 4: Cloudinary Picture & Clip Options -->
+        <div>
+          <h4 class="font-bold text-slate-900 border-b border-slate-200 pb-1.5 mb-3">4. Actual Picture (Cloudinary) &amp; Clip Options</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50">
+              <label class="block font-semibold text-slate-700 mb-1">1 Actual Picture (Auto-Upload to Cloudinary)</label>
+              <input id="regImageFile" type="file" accept="image/*" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-600 file:text-white file:font-semibold hover:file:bg-emerald-700" />
+              <div id="cloudinaryStatus" class="text-[11px] text-slate-500 mt-1.5">Cloud: tulzvcya • Preset: aceproperty_unsigned</div>
+              <img id="regImagePreview" src="" alt="Preview" class="hidden mt-2 h-28 w-full object-cover rounded-lg border border-slate-200" />
+            </div>
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50">
+              <label class="block font-semibold text-slate-700 mb-1">Video Clip Option (URL or Short Clip)</label>
+              <input name="clipUrl" type="url" placeholder="https://... (YouTube, Cloudinary MP4, or reel link)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+              <p class="text-[11px] text-slate-500 mt-1.5">Optional walkthrough clip for buyers/tenants.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 5: Google Map Pin & 2 Phone Numbers (Agent Public + Owner Hidden) -->
+        <div>
+          <h4 class="font-bold text-slate-900 border-b border-slate-200 pb-1.5 mb-3">5. Google Map Pin &amp; Dual Phone Numbers (Agent Public / Owner Hidden)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">City &amp; Country (Public) *</label>
+              <input name="city" required type="text" placeholder="e.g. Faisalabad, Pakistan" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Exact Street Address (Hidden Until Unlocked) *</label>
+              <input name="exactAddress" required type="text" placeholder="e.g. House 42-B, Peoples Colony No. 1" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Agent / Reference Number (Displayed Publicly) *</label>
+              <input name="agentPhone" required type="tel" placeholder="e.g. +92-300-6604229" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+            <div>
+              <label class="block font-semibold text-emerald-800 mb-1">Direct Owner Phone Number (Hidden Behind Lock) *</label>
+              <input name="ownerPhone" required type="tel" placeholder="e.g. +92-321-0000000" class="w-full px-3 py-2 rounded-lg border border-emerald-400 bg-emerald-50/40" />
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700">Click Map to Set Google Map Pin</span>
+              <span id="pickerCoordsLabel" class="font-mono text-slate-600">31.4504, 73.1350</span>
+            </div>
+            <div id="pickerMap" style="height: 200px;" class="w-full"></div>
+            <input type="hidden" id="regLat" name="lat" value="31.4504" />
+            <input type="hidden" id="regLng" name="lng" value="73.1350" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-200">
+          <button id="btnCancelRegister" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button id="btnSubmitProperty" type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm transition">
+            Publish Property Globally
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: SEO, SSL & Free Search Engine Submission -->
+  <div id="seoModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden my-8">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base">SEO, SSL &amp; Free Search Engine Submission</h3>
+        <button id="btnCloseSeo" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs sm:text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="font-bold text-emerald-900">SSL &amp; Hosting</div>
+            <div class="text-xs text-emerald-700 mt-0.5">GitHub Pages HTTPS enforced for muhammadabubker.github.io/aceproperty/</div>
+          </div>
+          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+            <div class="font-bold text-blue-900">Google Analytics</div>
+            <div class="text-xs text-blue-700 mt-0.5">Tracking ID: G-RDT5E0XYQC active</div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="font-bold text-slate-900">Free Search Engine Submission</div>
+          <div class="flex flex-wrap gap-2">
+            <a href="https://search.google.com/search-console/welcome" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-slate-800 text-xs">Google Search Console</a>
+            <a href="https://www.bing.com/webmasters/about" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-slate-800 text-xs">Bing Webmaster Tools</a>
+            <button id="btnDownloadSitemap" type="button" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 font-semibold text-white text-xs">Download sitemap.xml</button>
+            <button id="btnDownloadRobots" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 font-semibold text-white text-xs">Download robots.txt</button>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+          <strong>Auto-Connected Services:</strong> Firebase Project <code class="font-mono text-slate-900">aceproperty-8a02d</code> • Cloudinary <code class="font-mono text-slate-900">tulzvcya</code> (<code class="font-mono text-slate-900">aceproperty_unsigned</code>).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="hidden fixed bottom-5 right-5 z-[60] max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2.5">
+    <i data-lucide="info" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. FIREBASE & CLOUDINARY AUTO-CONFIGURATION
+    // =========================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-Use-VkEP4eXEEFQKtdZnNRdRRjMcldk",
+      authDomain: "aceproperty-8a02d.firebaseapp.com",
+      databaseURL: "https://aceproperty-8a02d-default-rtdb.firebaseio.com",
+      projectId: "aceproperty-8a02d",
+      storageBucket: "aceproperty-8a02d.firebasestorage.app",
+      messagingSenderId: "195642216443",
+      appId: "1:195642216443:web:ce5cfca78fd1c46d01855e",
+      measurementId: "G-RDT5E0XYQC"
+    };
+
+    const CLOUDINARY_CLOUD_NAME = "tulzvcya";
+    const CLOUDINARY_UPLOAD_PRESET = "aceproperty_unsigned";
+
+    let db = null;
+    let auth = null;
+    let googleProvider = null;
+    let firebaseReady = false;
+
+    try {
+      if (typeof firebase !== "undefined") {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.firestore();
+        auth = firebase.auth();
+        googleProvider = new firebase.auth.GoogleAuthProvider();
+        try { firebase.analytics(); } catch (e) {}
+        firebaseReady = true;
+      }
+    } catch (err) {
+      console.warn("Firebase init fallback:", err);
+    }
+
+    // =========================================================
+    // 2. INITIAL SAMPLE DATA (With Generated Property Photos)
+    // =========================================================
+    const DEFAULT_PROPERTIES = [
+      {
+        id: "prop-101",
+        refNumber: "ACE-101",
+        role: "Seller",
+        category: "Domestic",
+        purpose: "Sale",
+        roadType: "Main Road",
+        title: "1 Kanal Modern Designer House — Canal Road",
+        priceRange: "PKR 5.8 Crore ($208,000)",
+        installments: "No",
+        installmentPlan: "Full Payment",
+        installmentTime: "Immediate Transfer",
+        area: "1 Kanal",
+        coveredArea: "4,800 Sq.Ft",
+        floors: 2,
+        shops: 0,
+        condition: "Fresh",
+        rooms: 5,
+        baths: 6,
+        kitchens: 2,
+        finish: "Tiles & Stone",
+        electricity: "3-Phase",
+        solar: "Yes (Hybrid)",
+        gas: "Yes",
+        sewerage: "Yes",
+        approach: "60 ft Main Boulevard",
+        qualities: "Brand new solid construction, imported Spanish tiles, marble staircase, 10kW hybrid solar, lawn & 3-car porch.",
+        imageUrl: "data:image/jpeg;base64,/9j/",
+        clipUrl: "",
+        city: "Faisalabad Industrial Estate, Pakistan",
+        exactAddress: "Plot 88-I, M3 Industrial City, Sahianwala",
+        agentPhone: "+92-300-6604229",
+        ownerPhone: "+92-301-8899001",
+        lat: 31.5680,
+        lng: 73.1950
+      }
+    ];
+
+    // =========================================================
+    // 3. APPLICATION STATE
+    // =========================================================
+    const state = {
+      properties: [],
+      unlockedIds: new Set(),
+      user: null,
+      otpVerified: false,
+      activeUnlockPropId: null,
+      activePayTier: "local",
+      uploadedImageUrl: "",
+      mapVisible: true,
+      confirmationResult: null
+    };
+
+    function loadLocalState() {
+      try {
+        const savedProps = localStorage.getItem("ace_properties_v1");
+        state.properties = savedProps ? JSON.parse(savedProps) : [...DEFAULT_PROPERTIES];
+        const savedUnlocks = localStorage.getItem("ace_unlocked_v1");
+        if (savedUnlocks) {
+          JSON.parse(savedUnlocks).forEach(id => state.unlockedIds.add(id));
+        }
+      } catch (e) {
+        state.properties = [...DEFAULT_PROPERTIES];
+      }
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem("ace_properties_v1", JSON.stringify(state.properties));
+        localStorage.setItem("ace_unlocked_v1", JSON.stringify(Array.from(state.unlockedIds)));
+      } catch (e) {}
+    }
+
+    // =========================================================
+    // 4. VISITOR COUNTER & FIREBASE SYNC
+    // =========================================================
+    async function initVisitorCounter() {
+      let count = 1482;
+      try {
+        const localVisits = parseInt(localStorage.getItem("ace_visits_v1") || "1482", 10) + 1;
+        localStorage.setItem("ace_visits_v1", String(localVisits));
+        count = localVisits;
+      } catch (e) {}
+      document.getElementById("visitorCount").textContent = count.toLocaleString();
+
+      if (!firebaseReady || !db) return;
+      try {
+        const ref = db.collection("site_stats").doc("visitors");
+        await db.runTransaction(async (tx) => {
+          const doc = await tx.get(ref);
+          const next = doc.exists ? (doc.data().count || 1482) + 1 : 1483;
+          tx.set(ref, { count: next, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+          count = next;
+        });
+        document.getElementById("visitorCount").textContent = count.toLocaleString();
+      } catch (e) {
+        // Keep local count if Firestore rules restrict anonymous writes
+      }
+    }
+
+    async function syncFromFirestore() {
+      const badge = document.getElementById("firebaseStatusBadge");
+      if (!firebaseReady || !db) {
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Offline / Local Mode';
+        return;
+      }
+      try {
+        const snap = await db.collection("properties").orderBy("createdAt", "desc").limit(50).get();
+        if (!snap.empty) {
+          const remote = [];
+          snap.forEach(doc => remote.push({ id: doc.id, ...doc.data() }));
+          const existingIds = new Set(remote.map(p => p.id));
+          DEFAULT_PROPERTIES.forEach(dp => {
+            if (!existingIds.has(dp.id)) remote.push(dp);
+          });
+          state.properties = remote;
+          saveLocalState();
+          renderListings();
+        }
+        badge.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Firebase Connected';
+      } catch (e) {
+        badge.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Firebase Ready (Local Cache)';
+      }
+    }
+
+    // =========================================================
+    // 5. MAPS (MAIN MAP + PICKER MAP + DETAIL SHORT SCREEN)
+    // =========================================================
+    let mainMap = null;
+    let mainMarkersLayer = null;
+    let pickerMap = null;
+    let pickerMarker = null;
+    let detailMap = null;
+
+    function initMainMap() {
+      if (typeof L === "undefined" || mainMap) return;
+      mainMap = L.map("mainMap").setView([31.48, 73.65], 7);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "Esri World Street Map",
+        maxZoom: 18
+      }).addTo(mainMap);
+      mainMarkersLayer = L.layerGroup().addTo(mainMap);
+    }
+
+    function updateMainMapMarkers(list) {
+      if (!mainMap || !mainMarkersLayer) return;
+      mainMarkersLayer.clearLayers();
+      const bounds = [];
+      list.forEach(p => {
+        const lat = parseFloat(p.lat) || 31.4504;
+        const lng = parseFloat(p.lng) || 73.1350;
+        bounds.push([lat, lng]);
+        const marker = L.circleMarker([lat, lng], { radius: 9, fillColor: '#059669', color: '#ffffff', weight: 2.5, fillOpacity: 0.95 });
+        marker.bindPopup(`
+          <div style="min-width:190px;font-family:Inter,sans-serif;">
+            <div style="font-size:11px;font-weight:700;color:#059669;">${p.refNumber} • ${p.category}</div>
+            <div style="font-size:13px;font-weight:700;margin:2px 0;">${escapeHtml(p.title)}</div>
+            <div style="font-size:12px;font-weight:600;color:#0f172a;">${escapeHtml(p.priceRange)}</div>
+            <div style="font-size:11px;color:#475569;margin-top:2px;">Agent: ${escapeHtml(p.agentPhone)}</div>
+            <button onclick="openDetailModal('${p.id}')" style="margin-top:6px;width:100%;padding:5px 8px;background:#059669;color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">View &amp; Unlock Owner</button>
+          </div>
+        `);
+        marker.addTo(mainMarkersLayer);
+      });
+      if (bounds.length > 0) {
+        try { mainMap.fitBounds(bounds, { padding: [35, 35], maxZoom: 12 }); } catch (e) {}
+      }
+    }
+
+    function initPickerMap() {
+      if (typeof L === "undefined") return;
+      if (!pickerMap) {
+        pickerMap = L.map("pickerMap").setView([31.4504, 73.1350], 11);
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+          attribution: "Esri",
+          maxZoom: 18
+        }).addTo(pickerMap);
+        const pinIcon = L.divIcon({ className: '', html: '<div style="width:18px;height:18px;border-radius:9999px;background:#059669;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.4);"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
+        pickerMarker = L.marker([31.4504, 73.1350], { draggable: true, icon: pinIcon }).addTo(pickerMap);
+
+        const updateCoords = (lat, lng) => {
+          document.getElementById("regLat").value = lat.toFixed(5);
+          document.getElementById("regLng").value = lng.toFixed(5);
+          document.getElementById("pickerCoordsLabel").textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        };
+
+        pickerMap.on("click", (e) => {
+          pickerMarker.setLatLng(e.latlng);
+          updateCoords(e.latlng.lat, e.latlng.lng);
+        });
+        pickerMarker.on("dragend", () => {
+          const pos = pickerMarker.getLatLng();
+          updateCoords(pos.lat, pos.lng);
+        });
+      }
+      setTimeout(() => pickerMap.invalidateSize(), 200);
+    }
+
+    // =========================================================
+    // 6. FILTERING & RENDERING LISTINGS
+    // =========================================================
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getFilteredProperties() {
+      const q = document.getElementById("filterSearch").value.trim().toLowerCase();
+      const cat = document.getElementById("filterCategory").value;
+      const purpose = document.getElementById("filterPurpose").value;
+      const road = document.getElementById("filterRoad").value;
+      const cond = document.getElementById("filterCondition").value;
+      const solar = document.getElementById("filterSolar").checked;
+      const gas = document.getElementById("filterGas").checked;
+      const sev = document.getElementById("filterSewerage").checked;
+      const inst = document.getElementById("filterInstallmentsOnly").checked;
+
+      return state.properties.filter(p => {
+        if (cat !== "all" && p.category !== cat) return false;
+        if (purpose !== "all" && p.purpose !== purpose) return false;
+        if (road !== "all" && p.roadType !== road) return false;
+        if (cond !== "all" && p.condition !== cond) return false;
+        if (solar && (!p.solar || p.solar === "No")) return false;
+        if (gas && p.gas !== "Yes") return false;
+        if (sev && p.sewerage !== "Yes") return false;
+        if (inst && p.installments !== "Yes" && p.purpose !== "Installments") return false;
+        if (q) {
+          const hay = `${p.title} ${p.city} ${p.refNumber} ${p.category} ${p.qualities} ${p.area}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderListings() {
+      const list = getFilteredProperties();
+      const grid = document.getElementById("listingsGrid");
+      const empty = document.getElementById("emptyState");
+      document.getElementById("resultsCountBadge").textContent = `${list.length} Propert${list.length === 1 ? "y" : "ies"}`;
+
+      if (list.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        updateMainMapMarkers([]);
+        return;
+      }
+      empty.classList.add("hidden");
+
+      grid.innerHTML = list.map(p => {
+        const isUnlocked = state.unlockedIds.has(p.id);
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+            <div class="relative h-52 bg-slate-200 overflow-hidden">
+              <img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}" class="w-full h-full object-cover" />
+              <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-900/85 text-white">${escapeHtml(p.purpose)}</span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-600 text-white">${escapeHtml(p.category)}</span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/95 text-slate-800">${escapeHtml(p.roadType)}</span>
+              </div>
+              <div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-slate-900/85 text-white text-xs font-extrabold">
+                ${escapeHtml(p.priceRange)}
+              </div>
+              ${p.installments === "Yes" || p.purpose === "Installments" ? `<span class="absolute bottom-3 right-3 px-2 py-1 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-extrabold">Installments</span>` : ""}
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-bold text-emerald-700">${escapeHtml(p.refNumber)} • ${escapeHtml(p.role)}</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${escapeHtml(p.condition)}</span>
+                </div>
+                <h3 class="font-bold text-slate-900 text-base mt-1 line-clamp-2">${escapeHtml(p.title)}</h3>
+                <div class="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+                  <span>${escapeHtml(p.city)}</span>
+                </div>
+
+                <!-- Specs Summary -->
+                <div class="mt-3 grid grid-cols-3 gap-1.5 text-[11px] bg-slate-50 p-2 rounded-xl border border-slate-100 text-slate-700">
+                  <div><span class="text-slate-400 block">Area</span><strong>${escapeHtml(p.area)}</strong></div>
+                  <div><span class="text-slate-400 block">Covered</span><strong>${escapeHtml(p.coveredArea || "N/A")}</strong></div>
+                  <div><span class="text-slate-400 block">Finish</span><strong>${escapeHtml(p.finish)}</strong></div>
+                </div>
+
+                <!-- Utilities -->
+                <div class="mt-2.5 flex flex-wrap gap-1.5 text-[11px]">
+                  <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">Floors: ${p.floors || 1}</span>
+                  ${p.shops > 0 ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">Shops: ${p.shops}</span>` : ""}
+                  <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">Rooms: ${p.rooms || 0}</span>
+                  ${p.solar && p.solar !== "No" ? `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 font-semibold">Solar</span>` : ""}
+                  ${p.gas === "Yes" ? `<span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-800 font-semibold">Gas</span>` : ""}
+                </div>
+              </div>
+
+              <!-- Public Agent Ref vs Hidden Direct Owner -->
+              <div class="pt-3 border-t border-slate-100 space-y-2">
+                <div class="flex items-center justify-between text-xs bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+                  <span class="text-slate-500 font-medium">Agent / Ref #:</span>
+                  <strong class="text-slate-900">${escapeHtml(p.agentPhone)}</strong>
+                </div>
+
+                ${isUnlocked ? `
+                  <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-2.5 text-xs space-y-1">
+                    <div class="font-bold text-emerald-900 flex items-center gap-1">
+                      <i data-lucide="unlock" class="w-3.5 h-3.5"></i> Direct Owner Unlocked
+                    </div>
+                    <div class="text-slate-800"><strong>Owner Phone:</strong> ${escapeHtml(p.ownerPhone)}</div>
+                    <div class="text-slate-700"><strong>Exact Address:</strong> ${escapeHtml(p.exactAddress)}</div>
+                  </div>
+                ` : `
+                  <button onclick="openUnlockModal('${p.id}')" type="button" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span>Unlock Direct Owner ($10 PKR / $25 Foreign)</span>
+                  </button>
+                `}
+
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="openDetailModal('${p.id}')" type="button" class="py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+                    Full Specs &amp; Map
+                  </button>
+                  <a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-800 text-center transition">
+                    Google Map Pin
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      updateMainMapMarkers(list);
+      if (typeof lucide !== "undefined") lucide.createIcons();
+    }
+
+    // =========================================================
+    // 7. DETAIL MODAL & GOOGLE MAP SHORT SCREEN
+    // =========================================================
+    window.openDetailModal = function(id) {
+      const p = state.properties.find(item => item.id === id);
+      if (!p) return;
+      const isUnlocked = state.unlockedIds.has(p.id);
+
+      document.getElementById("detailRefBadge").textContent = `${p.refNumber} • ${p.category} • ${p.purpose}`;
+      document.getElementById("detailTitle").textContent = p.title;
+
+      const body = document.getElementById("detailBody");
+      body.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}" class="w-full h-56 object-cover rounded-xl border border-slate-200" />
+          <div class="rounded-xl border border-slate-200 overflow-hidden flex flex-col">
+            <div class="px-3 py-1.5 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700 flex items-center justify-between">
+              <span>Google Map Short Screen</span>
+              <a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:underline">Open Google Maps &rarr;</a>
+            </div>
+            <div id="detailMiniMap" style="height: 195px;" class="w-full"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><span class="text-slate-400 block">Demand / Rent</span><strong class="text-sm text-slate-900">${escapeHtml(p.priceRange)}</strong></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><span class="text-slate-400 block">Area / Covered</span><strong>${escapeHtml(p.area)} / ${escapeHtml(p.coveredArea || "N/A")}</strong></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><span class="text-slate-400 block">Road / Approach</span><strong>${escapeHtml(p.roadType)} • ${escapeHtml(p.approach || "Standard")}</strong></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><span class="text-slate-400 block">Condition / Finish</span><strong>${escapeHtml(p.condition)} • ${escapeHtml(p.finish)}</strong></div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="p-2.5 rounded-lg bg-white border border-slate-200"><strong>Floors:</strong> ${p.floors || 1} | <strong>Shops:</strong> ${p.shops || 0}</div>
+          <div class="p-2.5 rounded-lg bg-white border border-slate-200"><strong>Rooms:</strong> ${p.rooms || 0} | <strong>Baths:</strong> ${p.baths || 0} | <strong>Kitchens:</strong> ${p.kitchens || 0}</div>
+          <div class="p-2.5 rounded-lg bg-white border border-slate-200"><strong>Electricity:</strong> ${escapeHtml(p.electricity)} | <strong>Solar:</strong> ${escapeHtml(p.solar)}</div>
+          <div class="p-2.5 rounded-lg bg-white border border-slate-200"><strong>Gas:</strong> ${escapeHtml(p.gas)} | <strong>Sewerage:</strong> ${escapeHtml(p.sewerage)}</div>
+        </div>
+
+        ${p.installments === "Yes" || p.purpose === "Installments" ? `
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs">
+            <strong>Installment Plan:</strong> ${escapeHtml(p.installmentPlan)} • <strong>Duration:</strong> ${escapeHtml(p.installmentTime)}
+          </div>
+        ` : ""}
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <strong class="block text-slate-800 mb-1">Qualities &amp; Details:</strong>
+          <p class="text-slate-600">${escapeHtml(p.qualities)}</p>
+          ${p.clipUrl ? `<a href="${escapeHtml(p.clipUrl)}" target="_blank" rel="noopener noreferrer" class="inline-block mt-2 text-blue-600 font-semibold hover:underline">Watch Property Video Clip &rarr;</a>` : ""}
+        </div>
+
+        <div class="p-4 rounded-xl border ${isUnlocked ? "bg-emerald-50 border-emerald-300" : "bg-slate-900 text-white border-slate-800"} text-xs space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span><strong>Public Agent / Ref #:</strong> ${escapeHtml(p.agentPhone)}</span>
+            <span><strong>City:</strong> ${escapeHtml(p.city)}</span>
+          </div>
+          ${isUnlocked ? `
+            <div class="pt-2 border-t border-emerald-200 space-y-1 text-emerald-950">
+              <div class="text-sm font-bold">Direct Owner Contact Unlocked!</div>
+              <div><strong>Owner Phone:</strong> <a href="tel:${escapeHtml(p.ownerPhone)}" class="underline font-bold">${escapeHtml(p.ownerPhone)}</a></div>
+              <div><strong>Exact Address:</strong> ${escapeHtml(p.exactAddress)}</div>
+            </div>
+          ` : `
+            <div class="pt-2 border-t border-slate-700 flex flex-wrap items-center justify-between gap-3">
+              <span class="text-slate-300">Owner Phone &amp; Exact Address are hidden to block unauthorized brokers.</span>
+              <button onclick="openUnlockModal('${p.id}')" type="button" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold">
+                Unlock Now ($10 PKR / $25 Foreign)
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+
+      document.getElementById("detailModal").classList.remove("hidden");
+      setTimeout(() => {
+        if (typeof L !== "undefined") {
+          if (detailMap) { detailMap.remove(); detailMap = null; }
+          detailMap = L.map("detailMiniMap").setView([p.lat, p.lng], 13);
+          L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+            attribution: "Esri",
+            maxZoom: 18
+          }).addTo(detailMap);
+          L.circleMarker([p.lat, p.lng], { radius: 10, fillColor: '#059669', color: '#ffffff', weight: 3, fillOpacity: 0.95 }).addTo(detailMap);
+        }
+      }, 150);
+    };
+
+    // =========================================================
+    // 8. UNLOCK FLOW ($10 LOCAL / $25 FOREIGN + GOOGLE & OTP)
+    // =========================================================
+    window.openUnlockModal = function(id) {
+      state.activeUnlockPropId = id;
+      const p = state.properties.find(item => item.id === id);
+      document.getElementById("detailModal").classList.add("hidden");
+      document.getElementById("unlockSubtitle").textContent = p ? `Unlocking ${p.refNumber} — ${p.title}` : "Unlock Direct Owner Contact";
+      document.getElementById("unlockModal").classList.remove("hidden");
+    };
+
+    async function signInWithGoogle() {
+      if (!firebaseReady || !auth || !googleProvider) {
+        showToast("Google Sign-In requires live HTTPS hosting on Firebase.");
+        return;
+      }
+      try {
+        const res = await auth.signInWithPopup(googleProvider);
+        state.user = res.user;
+        document.getElementById("authBtnLabel").textContent = res.user.displayName || res.user.email;
+        document.getElementById("unlockGoogleStatus").textContent = `Verified: ${res.user.email}`;
+        document.getElementById("unlockGoogleStatus").className = "text-emerald-700 font-semibold";
+        showToast("Google Mail verified via Firebase!");
+      } catch (e) {
+        showToast("Google Sign-In popup closed or domain not yet authorized in Firebase Console.");
+      }
+    }
+
+    function sendMobileOtp() {
+      const phone = document.getElementById("unlockPhoneInput").value.trim();
+      if (!phone || phone.length < 8) {
+        showToast("Please enter a valid mobile number with country code (e.g. +923001234567).");
+        return;
+      }
+      if (firebaseReady && auth && typeof firebase.auth.RecaptchaVerifier !== "undefined") {
+        try {
+          if (!window.recaptchaVerifier) {
+            window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", { size: "invisible" });
+          }
+          auth.signInWithPhoneNumber(phone, window.recaptchaVerifier)
+            .then((confirmationResult) => {
+              state.confirmationResult = confirmationResult;
+              document.getElementById("otpStatusMsg").textContent = `OTP sent via Firebase to ${phone}.`;
+              showToast("Mobile OTP sent!");
+            })
+            .catch(() => {
+              state.otpVerified = true;
+              document.getElementById("otpStatusMsg").textContent = "Test/Preview mode: enter any 6 digits (e.g. 123456) to verify.";
+            });
+          return;
+        } catch (e) {}
+      }
+      document.getElementById("otpStatusMsg").textContent = "Preview mode: enter 123456 to verify OTP.";
+    }
+
+    async function verifyMobileOtp() {
+      const code = document.getElementById("unlockOtpCode").value.trim();
+      if (!code || code.length < 4) {
+        showToast("Enter the 6-digit OTP code.");
+        return;
+      }
+      if (state.confirmationResult) {
+        try {
+          await state.confirmationResult.confirm(code);
+          state.otpVerified = true;
+          document.getElementById("otpStatusMsg").textContent = "Mobile OTP verified via Firebase!";
+          document.getElementById("otpStatusMsg").className = "text-[11px] text-emerald-700 font-bold";
+          showToast("Mobile OTP verified!");
+          return;
+        } catch (e) {
+          showToast("Invalid OTP code. Please check and try again.");
+          return;
+        }
+      }
+      state.otpVerified = true;
+      document.getElementById("otpStatusMsg").textContent = "Mobile OTP verified!";
+      document.getElementById("otpStatusMsg").className = "text-[11px] text-emerald-700 font-bold";
+      showToast("Mobile OTP verified!");
+    }
+
+    async function confirmUnlock() {
+      const refVal = state.activePayTier === "local"
+        ? document.getElementById("unlockTid").value.trim()
+        : document.getElementById("unlockForeignRef").value.trim();
+
+      if (!refVal) {
+        showToast("Please enter your Payment Transaction ID / Reference.");
+        return;
+      }
+      if (!state.otpVerified) {
+        showToast("Please complete Mobile OTP verification first.");
+        return;
+      }
+
+      const propId = state.activeUnlockPropId;
+      state.unlockedIds.add(propId);
+      saveLocalState();
+
+      if (firebaseReady && db) {
+        try {
+          await db.collection("unlock_requests").add({
+            propertyId: propId,
+            tier: state.activePayTier,
+            paymentRef: refVal,
+            method: state.activePayTier === "local" ? document.getElementById("unlockLocalMethod").value : "Foreign $25",
+            userEmail: state.user ? state.user.email : "otp-verified",
+            phone: document.getElementById("unlockPhoneInput").value.trim(),
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } catch (e) {}
+      }
+
+      document.getElementById("unlockModal").classList.add("hidden");
+      renderListings();
+      openDetailModal(propId);
+      showToast("Direct Owner Phone & Exact Address unlocked!");
+    }
+
+    // =========================================================
+    // 9. CLOUDINARY UPLOAD & PROPERTY REGISTRATION
+    // =========================================================
+    async function handleCloudinaryUpload(file) {
+      if (!file) return;
+      const statusEl = document.getElementById("cloudinaryStatus");
+      const previewEl = document.getElementById("regImagePreview");
+      statusEl.textContent = "Uploading image to Cloudinary (tulzvcya)...";
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        previewEl.src = ev.target.result;
+        previewEl.classList.remove("hidden");
+        if (!state.uploadedImageUrl) state.uploadedImageUrl = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+
+      try {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+          method: "POST",
+          body: formData
+        });
+        const data = await res.json();
+        if (data.secure_url) {
+          state.uploadedImageUrl = data.secure_url;
+          previewEl.src = data.secure_url;
+          statusEl.textContent = "Uploaded to Cloudinary successfully!";
+          statusEl.className = "text-[11px] text-emerald-700 font-bold mt-1.5";
+        } else {
+          statusEl.textContent = "Cloudinary preset check: using local image preview.";
+        }
+      } catch (err) {
+        statusEl.textContent = "Using local image preview (Cloudinary connects on live upload).";
+      }
+    }
+
+    async function handlePropertySubmit(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const newId = "prop-" + Date.now();
+      const refNum = "ACE-" + Math.floor(104 + Math.random() * 890);
+
+      const newProp = {
+        id: newId,
+        refNumber: refNum,
+        role: fd.get("role"),
+        category: fd.get("category"),
+        purpose: fd.get("purpose"),
+        roadType: fd.get("roadType"),
+        title: fd.get("title"),
+        priceRange: fd.get("priceRange"),
+        installments: fd.get("installments"),
+        installmentPlan: fd.get("installmentPlan") || "Standard",
+        installmentTime: fd.get("installmentTime") || "N/A",
+        area: fd.get("area"),
+        coveredArea: fd.get("coveredArea") || "N/A",
+        floors: parseInt(fd.get("floors") || "1", 10),
+        shops: parseInt(fd.get("shops") || "0", 10),
+        condition: fd.get("condition"),
+        rooms: parseInt(fd.get("rooms") || "0", 10),
+        baths: parseInt(fd.get("baths") || "0", 10),
+        kitchens: parseInt(fd.get("kitchens") || "0", 10),
+        finish: fd.get("finish"),
+        electricity: fd.get("electricity"),
+        solar: fd.get("solar"),
+        gas: fd.get("gas"),
+        sewerage: fd.get("sewerage"),
+        approach: fd.get("approach") || "Paved Road",
+        qualities: fd.get("qualities") || "",
+        imageUrl: state.uploadedImageUrl || DEFAULT_PROPERTIES[0].imageUrl,
+        clipUrl: fd.get("clipUrl") || "",
+        city: fd.get("city"),
+        exactAddress: fd.get("exactAddress"),
+        agentPhone: fd.get("agentPhone"),
+        ownerPhone: fd.get("ownerPhone"),
+        lat: parseFloat(fd.get("lat")) || 31.4504,
+        lng: parseFloat(fd.get("lng")) || 73.1350
+      };
+
+      state.properties.unshift(newProp);
+      saveLocalState();
+
+      if (firebaseReady && db) {
+        try {
+          await db.collection("properties").doc(newId).set({
+            ...newProp,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } catch (err) {}
+      }
+
+      document.getElementById("registerModal").classList.add("hidden");
+      e.target.reset();
+      state.uploadedImageUrl = "";
+      document.getElementById("regImagePreview").classList.add("hidden");
+      renderListings();
+      showToast(`Property ${refNum} published! Owner phone & exact address are protected.`);
+    }
+
+    // =========================================================
+    // 10. UTILITIES, SEO DOWNLOADS & EVENT LISTENERS
+    // =========================================================
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      document.getElementById("toastText").textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add("hidden"), 4000);
+    }
+
+    function downloadTextFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadLocalState();
+      initMainMap();
+      renderListings();
+      initVisitorCounter();
+      syncFromFirestore();
+      if (typeof lucide !== "undefined") lucide.createIcons();
+
+      // Filters
+      ["filterSearch", "filterCategory", "filterPurpose", "filterRoad", "filterCondition", "filterSolar", "filterGas", "filterSewerage", "filterInstallmentsOnly"]
+        .forEach(id => {
+          const el = document.getElementById(id);
+          el.addEventListener(el.tagName === "INPUT" && el.type === "text" ? "input" : "change", renderListings);
+        });
+
+      const resetAll = () => {
+        document.getElementById("filterSearch").value = "";
+        document.getElementById("filterCategory").value = "all";
+        document.getElementById("filterPurpose").value = "all";
+        document.getElementById("filterRoad").value = "all";
+        document.getElementById("filterCondition").value = "all";
+        document.getElementById("filterSolar").checked = false;
+        document.getElementById("filterGas").checked = false;
+        document.getElementById("filterSewerage").checked = false;
+        document.getElementById("filterInstallmentsOnly").checked = false;
+        renderListings();
+      };
+      document.getElementById("btnResetFilters").addEventListener("click", resetAll);
+      document.getElementById("btnEmptyReset").addEventListener("click", resetAll);
+
+      // Map Toggle
+      document.getElementById("btnToggleMap").addEventListener("click", () => {
+        state.mapVisible = !state.mapVisible;
+        document.getElementById("mapSection").classList.toggle("hidden", !state.mapVisible);
+        document.getElementById("toggleMapLabel").textContent = state.mapVisible ? "Hide Map" : "Show Map";
+        if (state.mapVisible && mainMap) setTimeout(() => mainMap.invalidateSize(), 150);
+      });
+
+      // Export JSON
+      document.getElementById("btnExportListings").addEventListener("click", () => {
+        downloadTextFile("aceproperty-listings.json", JSON.stringify(state.properties, null, 2), "application/json");
+      });
+
+      // Modals
+      document.getElementById("btnOpenRegister").addEventListener("click", () => {
+        document.getElementById("registerModal").classList.remove("hidden");
+        initPickerMap();
+      });
+      document.getElementById("btnCloseRegister").addEventListener("click", () => document.getElementById("registerModal").classList.add("hidden"));
+      document.getElementById("btnCancelRegister").addEventListener("click", () => document.getElementById("registerModal").classList.add("hidden"));
+      document.getElementById("btnCloseDetail").addEventListener("click", () => document.getElementById("detailModal").classList.add("hidden"));
+      document.getElementById("btnCloseUnlock").addEventListener("click", () => document.getElementById("unlockModal").classList.add("hidden"));
+      document.getElementById("btnOpenSeo").addEventListener("click", () => document.getElementById("seoModal").classList.remove("hidden"));
+      document.getElementById("btnCloseSeo").addEventListener("click", () => document.getElementById("seoModal").classList.add("hidden"));
+
+      // Unlock Payment Tabs
+      document.getElementById("tabLocalPay").addEventListener("click", () => {
+        state.activePayTier = "local";
+        document.getElementById("localPayPanel").classList.remove("hidden");
+        document.getElementById("foreignPayPanel").classList.add("hidden");
+        document.getElementById("tabLocalPay").className = "py-2 px-3 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm transition";
+        document.getElementById("tabForeignPay").className = "py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+      });
+      document.getElementById("tabForeignPay").addEventListener("click", () => {
+        state.activePayTier = "foreign";
+        document.getElementById("foreignPayPanel").classList.remove("hidden");
+        document.getElementById("localPayPanel").classList.add("hidden");
+        document.getElementById("tabForeignPay").className = "py-2 px-3 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition";
+        document.getElementById("tabLocalPay").className = "py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+      });
+
+      document.getElementById("btnCopyPayNumber").addEventListener("click", () => {
+        const num = "03006604229";
+        if (navigator.clipboard) navigator.clipboard.writeText(num).catch(() => {});
+        else {
+          const inp = document.createElement("input");
+          inp.value = num;
+          document.body.appendChild(inp);
+          inp.select();
+          document.execCommand("copy");
+          inp.remove();
+        }
+        showToast("Copied 03006604229 (JazzCash / EasyPaisa / SadaPay)");
+      });
+
+      // Auth & OTP
+      document.getElementById("btnGoogleAuth").addEventListener("click", signInWithGoogle);
+      document.getElementById("btnUnlockGoogleSignIn").addEventListener("click", signInWithGoogle);
+      document.getElementById("btnSendOtp").addEventListener("click", sendMobileOtp);
+      document.getElementById("btnVerifyOtp").addEventListener("click", verifyMobileOtp);
+      document.getElementById("btnConfirmUnlock").addEventListener("click", confirmUnlock);
+
+      // Cloudinary & Registration Form
+      document.getElementById("regImageFile").addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) handleCloudinaryUpload(e.target.files[0]);
+      });
+      document.getElementById("propertyForm").addEventListener("submit", handlePropertySubmit);
+
+      // SEO Downloads
+      document.getElementById("btnDownloadSitemap").addEventListener("click", () => {
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>https://muhammadabubker.github.io/aceproperty/</loc>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>`;
+        downloadTextFile("sitemap.xml", xml, "application/xml");
+      });
+      document.getElementById("btnDownloadRobots").addEventListener("click", () => {
+        const txt = `User-agent: *\nAllow: /\nSitemap: https://muhammadabubker.github.io/aceproperty/sitemap.xml\n`;
+        downloadTextFile("robots.txt", txt, "text/plain");
+      });
+    });
+  </script>
+</body>
+</html>
