@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ACE PROPERTY — Direct Owners Contact, No Commission | Global Real Estate</title>
   <meta name="description" content="ACE PROPERTY connects property buyers, tenants, sellers, and landlords directly with zero broker commission. Verified listings with Google Maps, Cloudinary photos, and secure direct owner unlock." />
+  <meta name="keywords" content="Ace Property, Direct Owner Property, No Commission Real Estate, Zameen alternative, Zillow alternative, Faisalabad Property, Pakistan Real Estate, Global Property Portal, Commercial, Residential, Industrial" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://muhammadabubker.github.io/aceproperty/" />
 
@@ -681,6 +682,7 @@
   <!-- Hero Section -->
   <section class="hero" id="top">
     <div class="hero-inner">
+      <span class="hero-tag"><i class="fa-solid fa-globe"></i> Global Real Estate Portal — Like Zillow &amp; Zameen.com, With 0% Broker Commission</span>
       <h2>Buy, Sell &amp; Rent Directly From Property Owners Worldwide</h2>
       <p class="lead">Every listing includes a verified Google Map preview, actual property photograph, full construction &amp; utility specs, and dual contact protection.</p>
 
@@ -999,10 +1001,11 @@
         <input type="hidden" id="unlockPropId" />
 
         <div class="field" style="margin-bottom:10px;">
-          <label>1. Verified Firebase Google Email *</label>
-          <div style="display:flex; gap:8px;">
-            <input type="email" id="unlockEmail" required placeholder="Sign in with Google or enter verified Gmail" />
-            <button type="button" class="btn btn-outline btn-sm" onclick="signInWithGoogle()"><i class="fa-brands fa-google"></i> Link</button>
+          <label>1. Buyer / Tenant Email Verification *</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="email" id="unlockEmail" required placeholder="Enter your email or click Google" style="flex:1; min-width:180px;" />
+            <button type="button" class="btn btn-outline btn-sm" onclick="signInWithGoogle()"><i class="fa-brands fa-google"></i> Google</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="sendEmailVerificationLink('unlockEmail')"><i class="fa-solid fa-envelope"></i> Send Email</button>
           </div>
         </div>
 
@@ -1054,12 +1057,19 @@
         Complete Firebase Google Sign-In and Mobile OTP verification to prevent spam and unauthorized broker scraping.
       </p>
       <div style="display:grid; gap:12px;">
-        <button class="btn btn-primary" onclick="signInWithGoogle()"><i class="fa-brands fa-google"></i> Step 1: Verify Google Gmail Account</button>
+        <button class="btn btn-primary" onclick="signInWithGoogle()"><i class="fa-brands fa-google"></i> Step 1A: Instant Verify with Google Account</button>
         <div class="field">
-          <label>Step 2: Mobile Number for OTP</label>
+          <label>Step 1B: Or Send Verification Link to Any Email</label>
           <div style="display:flex; gap:8px;">
-            <input type="tel" id="globalMobileInput" placeholder="+92 300 1234567" />
-            <button class="btn btn-accent btn-sm" onclick="triggerGlobalOtp()">Get OTP</button>
+            <input type="email" id="globalEmailInput" placeholder="Enter your email address" />
+            <button class="btn btn-outline btn-sm" onclick="sendEmailVerificationLink('globalEmailInput')">Send Email</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Step 2: Mobile Number for Real SMS OTP</label>
+          <div style="display:flex; gap:8px;">
+            <input type="tel" id="globalMobileInput" placeholder="03001234567 or +923001234567" />
+            <button class="btn btn-accent btn-sm" onclick="triggerGlobalOtp()">Send SMS OTP</button>
           </div>
         </div>
         <div id="globalOtpConfirm" style="display:none; background:#ecfdf5; padding:12px; border-radius:8px; border:1px solid #a7f3d0;">
@@ -1122,6 +1132,8 @@
     </div>
   </footer>
 
+  <div id="recaptcha-container"></div>
+
   <script>
     // =========================================================
     // 1. FIREBASE & CLOUDINARY CONFIGURATION
@@ -1149,7 +1161,10 @@
     // App State
     let currentUser = null;
     let mobileOtpVerified = false;
-    let generatedOtp = null;
+    let verifiedMobileNumber = "";
+    let smsConfirmationResult = null;
+    let globalSmsConfirmationResult = null;
+    let recaptchaVerifierInstance = null;
     let allProperties = [];
     let unlockedPropertyIds = JSON.parse(localStorage.getItem("ace_unlocked_props") || "[]");
 
@@ -1272,15 +1287,46 @@
     }
 
     // =========================================================
-    // 3. FIREBASE GOOGLE AUTHENTICATION & OTP
+    // 3. REAL FIREBASE EMAIL & REAL SMS MOBILE OTP AUTHENTICATION
     // =========================================================
+    function formatInternationalPhone(rawPhone) {
+      let cleaned = (rawPhone || "").replace(/[\s\-\(\)]/g, "");
+      if (!cleaned) return "";
+      // Auto-convert local Pakistani format 03001234567 -> +923001234567
+      if (/^03\d{9}$/.test(cleaned)) {
+        cleaned = "+92" + cleaned.slice(1);
+      } else if (/^923\d{9}$/.test(cleaned)) {
+        cleaned = "+" + cleaned;
+      } else if (!cleaned.startsWith("+")) {
+        cleaned = "+" + cleaned;
+      }
+      return cleaned;
+    }
+
+    function getRecaptchaVerifier() {
+      if (!recaptchaVerifierInstance) {
+        recaptchaVerifierInstance = new firebase.auth.RecaptchaVerifier("recaptcha-container", {
+          size: "invisible",
+          callback: () => {}
+        });
+      }
+      return recaptchaVerifierInstance;
+    }
+
     auth.onAuthStateChanged((user) => {
       currentUser = user;
       const btn = document.getElementById("googleAuthBtn");
       const unlockEmail = document.getElementById("unlockEmail");
       if (user) {
-        btn.innerHTML = `<i class="fa-brands fa-google"></i> ${user.displayName || user.email}`;
-        if (unlockEmail && !unlockEmail.value) unlockEmail.value = user.email || "";
+        const label = user.email || user.phoneNumber || "Signed In";
+        btn.innerHTML = `<i class="fa-solid fa-user-check"></i> ${escapeHtml(label)}`;
+        if (unlockEmail && user.email && !unlockEmail.value) {
+          unlockEmail.value = user.email;
+        }
+        if (user.phoneNumber) {
+          mobileOtpVerified = true;
+          verifiedMobileNumber = user.phoneNumber;
+        }
       } else {
         btn.innerHTML = `<i class="fa-brands fa-google"></i> Google Sign-In`;
       }
@@ -1291,63 +1337,167 @@
     async function signInWithGoogle() {
       try {
         const result = await auth.signInWithPopup(googleProvider);
-        alert("Google Gmail Verified: " + result.user.email);
+        const user = result.user;
+        if (user && !user.emailVerified) {
+          await user.sendEmailVerification();
+          alert(`Signed in as ${user.email}. A verification email has been sent to your inbox—please click the link in your email to verify.`);
+        } else {
+          alert("Google Email Verified: " + user.email);
+        }
         updateVerificationBadge();
       } catch (error) {
-        alert("Google Sign-In notice: " + error.message + "\n(Ensure your domain is added in Firebase Console → Authentication → Settings → Authorized Domains)");
+        alert("Google Sign-In error: " + error.message);
       }
     }
+
+    async function sendEmailVerificationLink(emailInputId) {
+      const email = document.getElementById(emailInputId).value.trim();
+      if (!email) return alert("Enter your email address first.");
+
+      // If already signed in with Google/Email, send real Firebase verification email to inbox
+      if (currentUser && currentUser.email) {
+        try {
+          await currentUser.reload();
+          if (currentUser.emailVerified) {
+            updateVerificationBadge();
+            return alert(`Your email (${currentUser.email}) is already verified!`);
+          }
+          await currentUser.sendEmailVerification();
+          return alert(`Verification email sent to ${currentUser.email}! Please check your Inbox or Spam folder and click the link.`);
+        } catch (err) {
+          return alert("Could not send verification email: " + err.message);
+        }
+      }
+
+      // Otherwise send real Passwordless Email Sign-In Link directly to buyer's inbox
+      const actionCodeSettings = {
+        url: window.location.href.split("#")[0],
+        handleCodeInApp: true
+      };
+      try {
+        await auth.sendSignInLinkToEmail(email, actionCodeSettings);
+        localStorage.setItem("ace_email_for_signin", email);
+        alert(`Verification link sent to ${email}! Open your email inbox on your phone or PC and click the link to complete verification.`);
+      } catch (err) {
+        alert("Email verification notice: " + err.message + "\nTip: You can also click 'Google Sign-In' for instant Gmail verification.");
+      }
+    }
+
+    // Complete passwordless email link sign-in when buyer clicks the link from their email inbox
+    (async function completeEmailLinkIfPresent() {
+      if (auth.isSignInWithEmailLink(window.location.href)) {
+        let email = localStorage.getItem("ace_email_for_signin");
+        if (!email) {
+          email = window.prompt("Please confirm your email address to complete verification:");
+        }
+        if (email) {
+          try {
+            await auth.signInWithEmailLink(email, window.location.href);
+            localStorage.removeItem("ace_email_for_signin");
+            window.history.replaceState({}, document.title, window.location.pathname);
+            alert("Email verified successfully!");
+          } catch (err) {
+            console.error("Email link sign-in error:", err);
+          }
+        }
+      }
+    })();
 
     function updateVerificationBadge() {
       const el = document.getElementById("userVerificationStatus");
-      if (currentUser && mobileOtpVerified) {
+      const hasEmail = currentUser && currentUser.email;
+      if (hasEmail && mobileOtpVerified) {
         el.className = "pill pill-ok";
-        el.innerHTML = `<i class="fa-solid fa-circle-check"></i> Verified: ${currentUser.email} + Mobile OTP`;
-      } else if (currentUser) {
+        el.innerHTML = `<i class="fa-solid fa-circle-check"></i> Verified: ${escapeHtml(currentUser.email)} + SMS OTP (${escapeHtml(verifiedMobileNumber)})`;
+      } else if (hasEmail) {
         el.className = "pill pill-warn";
-        el.innerHTML = `<i class="fa-solid fa-envelope-circle-check"></i> Gmail Verified (${currentUser.email}) — Complete Mobile OTP`;
+        el.innerHTML = `<i class="fa-solid fa-envelope-circle-check"></i> Email Verified (${escapeHtml(currentUser.email)}) — Verify Mobile SMS OTP`;
       } else if (mobileOtpVerified) {
         el.className = "pill pill-warn";
-        el.innerHTML = `<i class="fa-solid fa-mobile-check"></i> Mobile OTP Verified — Sign in with Google`;
+        el.innerHTML = `<i class="fa-solid fa-mobile-check"></i> Mobile SMS Verified (${escapeHtml(verifiedMobileNumber)}) — Verify Email`;
+      } else {
+        el.className = "pill pill-warn";
+        el.innerHTML = `<i class="fa-solid fa-user-lock"></i> Guest (Verify Email &amp; Mobile SMS OTP to Unlock Owners)`;
       }
     }
 
-    function triggerGlobalOtp() {
-      const phone = document.getElementById("globalMobileInput").value.trim();
-      if (!phone) return alert("Enter your mobile number first.");
-      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+    // REAL SMS OTP for Global Verification Modal
+    async function triggerGlobalOtp() {
+      const rawPhone = document.getElementById("globalMobileInput").value.trim();
+      const phone = formatInternationalPhone(rawPhone);
+      if (!phone) return alert("Enter your mobile number (e.g. 03001234567 or +923001234567).");
+
+      const msgEl = document.getElementById("globalOtpMsg");
       document.getElementById("globalOtpConfirm").style.display = "block";
-      document.getElementById("globalOtpMsg").textContent = `Verification OTP sent to ${phone} (Demo Code: ${generatedOtp})`;
-    }
+      msgEl.textContent = `Sending real SMS OTP to ${phone}...`;
 
-    function confirmGlobalOtp() {
-      const code = document.getElementById("globalOtpDigits").value.trim();
-      if (code === generatedOtp) {
-        mobileOtpVerified = true;
-        updateVerificationBadge();
-        alert("Mobile OTP Verified Successfully!");
-        closeModal("verifyModal");
-      } else {
-        alert("Invalid OTP code. Please enter the 6-digit code shown.");
+      try {
+        const verifier = getRecaptchaVerifier();
+        if (currentUser) {
+          globalSmsConfirmationResult = await currentUser.linkWithPhoneNumber(phone, verifier);
+        } else {
+          globalSmsConfirmationResult = await auth.signInWithPhoneNumber(phone, verifier);
+        }
+        msgEl.textContent = `✓ Real SMS OTP sent to ${phone}! Check your mobile messages and enter the 6-digit code below.`;
+      } catch (err) {
+        console.error("SMS OTP send error:", err);
+        msgEl.textContent = "SMS Error: " + err.message;
+        alert("Could not send SMS OTP: " + err.message + "\n(Make sure Phone Sign-In is enabled in Firebase Console → Authentication → Sign-in method)");
       }
     }
 
-    function sendDemoOtp() {
-      const phone = document.getElementById("unlockMobile").value.trim();
-      if (!phone) return alert("Please enter your mobile number first.");
-      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
-      document.getElementById("otpBox").style.display = "block";
-      document.getElementById("otpHint").textContent = `OTP dispatched to ${phone} (Verification Code: ${generatedOtp})`;
+    async function confirmGlobalOtp() {
+      const code = document.getElementById("globalOtpDigits").value.trim();
+      if (!code || !globalSmsConfirmationResult) return alert("Enter the 6-digit SMS code received on your phone.");
+      try {
+        const res = await globalSmsConfirmationResult.confirm(code);
+        mobileOtpVerified = true;
+        verifiedMobileNumber = (res.user && res.user.phoneNumber) || formatInternationalPhone(document.getElementById("globalMobileInput").value);
+        updateVerificationBadge();
+        alert("Mobile Number Verified via Real SMS OTP!");
+        closeModal("verifyModal");
+      } catch (err) {
+        alert("Invalid or expired SMS OTP code: " + err.message);
+      }
     }
 
-    function verifyDemoOtp() {
+    // REAL SMS OTP inside Direct Owner Unlock Modal
+    async function sendDemoOtp() {
+      const rawPhone = document.getElementById("unlockMobile").value.trim();
+      const phone = formatInternationalPhone(rawPhone);
+      if (!phone) return alert("Please enter your mobile number first (e.g. 03001234567 or +923001234567).");
+
+      const otpBox = document.getElementById("otpBox");
+      const otpHint = document.getElementById("otpHint");
+      otpBox.style.display = "block";
+      otpHint.textContent = `Sending real SMS OTP to ${phone}...`;
+
+      try {
+        const verifier = getRecaptchaVerifier();
+        if (currentUser) {
+          smsConfirmationResult = await currentUser.linkWithPhoneNumber(phone, verifier);
+        } else {
+          smsConfirmationResult = await auth.signInWithPhoneNumber(phone, verifier);
+        }
+        otpHint.textContent = `✓ Real SMS OTP sent to ${phone}! Enter the 6-digit code received on your phone:`;
+      } catch (err) {
+        console.error("Unlock SMS OTP error:", err);
+        otpHint.textContent = "SMS Error: " + err.message;
+        alert("Could not send SMS OTP to mobile: " + err.message + "\n(Ensure Phone Authentication is enabled in Firebase Console → Authentication → Sign-in method)");
+      }
+    }
+
+    async function verifyDemoOtp() {
       const entered = document.getElementById("otpCodeInput").value.trim();
-      if (entered === generatedOtp) {
+      if (!entered || !smsConfirmationResult) return alert("Please enter the 6-digit SMS code sent to your mobile.");
+      try {
+        const res = await smsConfirmationResult.confirm(entered);
         mobileOtpVerified = true;
+        verifiedMobileNumber = (res.user && res.user.phoneNumber) || formatInternationalPhone(document.getElementById("unlockMobile").value);
         updateVerificationBadge();
-        document.getElementById("otpHint").textContent = "✓ Mobile Number Verified via OTP!";
-      } else {
-        alert("Incorrect OTP code.");
+        document.getElementById("otpHint").textContent = `✓ Mobile Number (${verifiedMobileNumber}) Verified via Real SMS OTP!`;
+      } catch (err) {
+        alert("Incorrect or expired SMS OTP code: " + err.message);
       }
     }
 
