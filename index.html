@@ -652,10 +652,8 @@
   <!-- Top Utility Bar -->
   <div class="topbar">
     <div class="badges">
-      <span><i class="fa-solid fa-lock"></i> SSL Secured</span>
-      <span><i class="fa-solid fa-database"></i> Firebase Cloud Sync (`aceproperty-8a02d`)</span>
-      <span><i class="fa-solid fa-cloud-arrow-up"></i> Cloudinary CDN (`tulzvcya`)</span>
-      <span><i class="fa-solid fa-magnifying-glass-chart"></i> SEO &amp; Google Analytics Active</span>
+      <span><i class="fa-solid fa-shield-halved"></i> Verified Direct-Owner Global Real Estate</span>
+      <span><i class="fa-solid fa-handshake"></i> 0% Broker Commission</span>
     </div>
     <div class="badges">
       <span class="visitor-pill"><i class="fa-solid fa-users"></i> Live Visitors: <strong id="visitorCount">...</strong></span>
@@ -748,16 +746,14 @@
   <!-- Main Content -->
   <main class="container">
 
-    <!-- Auth & Cloud Status Strip -->
+    <!-- Auth & Verification Strip -->
     <div class="auth-strip">
       <div class="status-indicators">
-        <span class="pill pill-ok" id="firebaseStatus"><i class="fa-solid fa-circle-check"></i> Firestore Connected</span>
-        <span class="pill pill-ok"><i class="fa-solid fa-cloud"></i> Cloudinary: tulzvcya / aceproperty_unsigned</span>
+        <span class="pill pill-ok"><i class="fa-solid fa-globe"></i> Global Property Marketplace</span>
         <span class="pill pill-warn" id="userVerificationStatus"><i class="fa-solid fa-user-lock"></i> Guest (Verify Google Mail &amp; OTP to Unlock Owners)</span>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-outline btn-sm" onclick="openVerifyModal()"><i class="fa-solid fa-mobile-screen-button"></i> Verify Google Mail + Mobile OTP</button>
-        <button class="btn btn-gold btn-sm" onclick="openSeoModal()"><i class="fa-solid fa-rocket"></i> Free Search Engine Submission &amp; Sitemap</button>
       </div>
     </div>
 
@@ -778,7 +774,7 @@
       <div class="form-card">
         <h2 style="font-size:1.4rem; margin-bottom:6px;">Global Seller &amp; Landlord Property Registration</h2>
         <p style="color:var(--muted); font-size:0.9rem; margin-bottom:18px;">
-          List your Commercial, Domestic/Residential, or Industrial property free. Your actual photo uploads automatically to <strong>Cloudinary</strong> and property details save directly to <strong>Firebase Cloud Firestore</strong>. Owner phone &amp; exact address remain protected until buyer/tenant verification &amp; unlock fee payment.
+          List your Commercial, Domestic/Residential, or Industrial property free. Your direct phone number and exact address remain protected from unauthorized brokers until a verified buyer or tenant unlocks contact.
         </p>
 
         <form id="propertyForm" onsubmit="handlePropertySubmit(event)">
@@ -856,9 +852,20 @@
               <label>Road Width / Approach Details</label>
               <input type="text" id="pApproach" placeholder="e.g. 60 ft Wide Carpeted Road, Easy Truck Access" />
             </div>
-            <div class="field">
-              <label>Google Map Search / Coordinates or Map Link *</label>
-              <input type="text" id="pMapQuery" required placeholder="e.g. 31.4504, 73.1350 or Canal Road Faisalabad" />
+            <div class="field" style="grid-column: 1 / -1;">
+              <label>Pin Property Location on Google Map (Auto-Extract) *</label>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                <input type="text" id="pMapQuery" required placeholder="Type area/landmark, paste any Google Maps share link, or click 'Use My Current GPS Location'" style="flex:1; min-width:240px;" oninput="handleMapInputExtract()" />
+                <button type="button" class="btn btn-primary btn-sm" onclick="useCurrentGpsLocation()"><i class="fa-solid fa-location-crosshairs"></i> Use My Current GPS Location</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="syncMapFromAddressFields()"><i class="fa-solid fa-map-pin"></i> Pin From City &amp; Sector</button>
+                <a class="btn btn-outline btn-sm" href="https://maps.google.com" target="_blank" rel="noopener"><i class="fa-up-right-from-square fa-solid"></i> Open Google Maps</a>
+              </div>
+              <small id="mapExtractStatus" style="display:block; color:var(--accent-dark); font-weight:600; margin-bottom:8px;">
+                Tip: Click "Use My Current GPS Location" while at the property, or paste any Google Maps link/location above—coordinates extract automatically.
+              </small>
+              <div class="map-box">
+                <iframe id="regMapPreview" src="https://maps.google.com/maps?q=Faisalabad%20Pakistan&t=&z=13&ie=UTF8&iwloc=&output=embed" loading="lazy" title="Property Location Preview"></iframe>
+              </div>
             </div>
           </div>
 
@@ -927,7 +934,7 @@
           </div>
 
           <!-- 5. Dual Phone Numbers & Actual Photo Upload -->
-          <div class="form-section-title"><i class="fa-solid fa-phone-volume"></i> 5. Dual Contact Numbers &amp; Actual Property Photo (Cloudinary)</div>
+          <div class="form-section-title"><i class="fa-solid fa-phone-volume"></i> 5. Dual Contact Numbers &amp; Actual Property Photo</div>
           <div class="form-grid">
             <div class="field">
               <label>Agent / Reference Phone Number (PUBLIC) *</label>
@@ -942,7 +949,7 @@
               <input type="tel" id="pOwnerPhone" required placeholder="e.g. +92 321 7654321 (Hidden until unlock)" />
             </div>
             <div class="field">
-              <label>Upload 1 Actual Property Picture (Cloudinary) *</label>
+              <label>Upload 1 Actual Property Picture *</label>
               <input type="file" id="pImageFile" accept="image/*" required onchange="previewSelectedImage(event)" />
               <img id="imagePreview" class="upload-preview" alt="Selected property preview" />
             </div>
@@ -950,7 +957,7 @@
 
           <div style="margin-top:22px; display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
             <button type="submit" id="submitPropBtn" class="btn btn-accent" style="padding:13px 26px; font-size:1rem;">
-              <i class="fa-solid fa-cloud-arrow-up"></i> Publish Property to Cloud Firestore
+              <i class="fa-solid fa-check-circle"></i> Publish Property Listing
             </button>
             <span id="uploadStatusText" style="font-size:0.88rem; color:var(--slate); font-weight:600;"></span>
           </div>
@@ -1105,10 +1112,10 @@
         <p style="margin-top:6px;">International / Global: <strong>$25 USD</strong> + Firebase Google Mail &amp; Mobile OTP Verification.</p>
       </div>
       <div>
-        <h4>Cloud Infrastructure</h4>
-        <p>Hosting: <a href="https://muhammadabubker.github.io/aceproperty/" target="_blank" rel="noopener">muhammadabubker.github.io/aceproperty/</a></p>
-        <p>Database &amp; Auth: Firebase Project <code>aceproperty-8a02d</code></p>
-        <p>Media CDN: Cloudinary <code>tulzvcya</code> (<code>aceproperty_unsigned</code>)</p>
+        <h4>Global Portal</h4>
+        <p>Website: <a href="https://muhammadabubker.github.io/aceproperty/" target="_blank" rel="noopener">muhammadabubker.github.io/aceproperty/</a></p>
+        <p>Categories: Residential, Commercial, Industrial &amp; Plots</p>
+        <p>Direct Owner Verification &amp; Secure Contact Protection</p>
       </div>
     </div>
     <div class="footer-bottom">
@@ -1393,11 +1400,11 @@
       if (!file) return alert("Please select 1 actual picture of the property.");
 
       btn.disabled = true;
-      statusText.textContent = "Step 1/2: Uploading actual property photo to Cloudinary...";
+      statusText.textContent = "Step 1/2: Uploading actual property photo...";
 
       try {
         const uploaded = await uploadImageToCloudinary(file);
-        statusText.textContent = "Step 2/2: Saving public & private property records to Cloud Firestore...";
+        statusText.textContent = "Step 2/2: Saving property listing securely...";
 
         const qualities = Array.from(document.querySelectorAll("#qualitiesGrid input:checked")).map(cb => cb.value);
         const refNo = "AP-" + Math.floor(1000 + Math.random() * 9000);
@@ -1417,7 +1424,7 @@
           sector: document.getElementById("pSector").value.trim(),
           road: document.getElementById("pRoad").value,
           approach: document.getElementById("pApproach").value.trim() || "Standard Road",
-          mapQuery: document.getElementById("pMapQuery").value.trim(),
+          mapQuery: extractGoogleMapLocation(document.getElementById("pMapQuery").value),
           area: document.getElementById("pArea").value.trim(),
           coveredArea: document.getElementById("pCoveredArea").value.trim() || "N/A",
           condition: document.getElementById("pCondition").value,
@@ -1451,7 +1458,7 @@
         statusText.textContent = `✓ Published! Reference #${refNo} is now live globally.`;
         document.getElementById("propertyForm").reset();
         document.getElementById("imagePreview").style.display = "none";
-        alert(`Property Registered Successfully!\nReference Number: ${refNo}\nOwner Contact & Exact Address are stored securely in properties_private until buyer unlock.`);
+        alert(`Property Registered Successfully!\nReference Number: ${refNo}\nYour direct phone number and exact address remain hidden until a verified buyer unlocks contact.`);
         switchTab("browseTab");
       } catch (error) {
         console.error(error);
@@ -1460,6 +1467,99 @@
       } finally {
         btn.disabled = false;
       }
+    }
+
+    // =========================================================
+    // 4B. GOOGLE MAP PIN & LINK EXTRACTOR FOR SELLERS/LANDLORDS
+    // =========================================================
+    function extractGoogleMapLocation(rawInput) {
+      const val = (rawInput || "").trim();
+      if (!val) return "";
+
+      // Match @lat,lng in Google Maps URLs (e.g. https://www.google.com/maps/@31.4504,73.1350,17z)
+      const atMatch = val.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+      if (atMatch) return `${atMatch[1]}, ${atMatch[2]}`;
+
+      // Match !3dLAT!4dLNG in Google Maps place URLs
+      const dataMatch = val.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+      if (dataMatch) return `${dataMatch[1]}, ${dataMatch[2]}`;
+
+      // Match ?q=lat,lng or query=lat,lng
+      const qCoordMatch = val.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+      if (qCoordMatch) return `${qCoordMatch[1]}, ${qCoordMatch[2]}`;
+
+      // Match ?q=Place+Name in Google Maps URLs
+      const qTextMatch = val.match(/[?&](?:q|query)=([^&]+)/);
+      if (qTextMatch) {
+        try {
+          return decodeURIComponent(qTextMatch[1].replace(/\+/g, " "));
+        } catch (e) {}
+      }
+
+      // Match /maps/place/Place+Name/
+      const placeMatch = val.match(/\/maps\/place\/([^/@?]+)/);
+      if (placeMatch) {
+        try {
+          return decodeURIComponent(placeMatch[1].replace(/\+/g, " "));
+        } catch (e) {}
+      }
+
+      return val;
+    }
+
+    function updateRegMapIframe(locationQuery) {
+      if (!locationQuery) return;
+      const iframe = document.getElementById("regMapPreview");
+      if (iframe) {
+        iframe.src = `https://maps.google.com/maps?q=${encodeURIComponent(locationQuery)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+      }
+    }
+
+    function handleMapInputExtract() {
+      const inputEl = document.getElementById("pMapQuery");
+      const statusEl = document.getElementById("mapExtractStatus");
+      const extracted = extractGoogleMapLocation(inputEl.value);
+      if (extracted && extracted !== inputEl.value.trim()) {
+        inputEl.value = extracted;
+        statusEl.textContent = `✓ Extracted Google Map Pin: ${extracted}`;
+      } else if (extracted) {
+        statusEl.textContent = `✓ Map Pin Preview Updated: ${extracted}`;
+      }
+      updateRegMapIframe(extracted);
+    }
+
+    function useCurrentGpsLocation() {
+      const inputEl = document.getElementById("pMapQuery");
+      const statusEl = document.getElementById("mapExtractStatus");
+      if (!navigator.geolocation) {
+        return alert("GPS location is not supported by your browser. Please type your area or paste a Google Maps link.");
+      }
+      statusEl.textContent = "Detecting exact GPS location from device...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const coords = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
+          inputEl.value = coords;
+          statusEl.textContent = `✓ GPS Coordinates Extracted: ${coords}`;
+          updateRegMapIframe(coords);
+        },
+        (err) => {
+          statusEl.textContent = "Could not access GPS (" + err.message + "). Please allow location permission or click 'Pin From City & Sector'.";
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function syncMapFromAddressFields() {
+      const exact = document.getElementById("pExactAddress").value.trim();
+      const sector = document.getElementById("pSector").value.trim();
+      const city = document.getElementById("pCity").value.trim();
+      const combined = [exact, sector, city].filter(Boolean).join(", ");
+      if (!combined) {
+        return alert("Please enter City and Sector/Neighborhood first.");
+      }
+      document.getElementById("pMapQuery").value = combined;
+      document.getElementById("mapExtractStatus").textContent = `✓ Pinned on Google Map: ${combined}`;
+      updateRegMapIframe(combined);
     }
 
     // =========================================================
@@ -1479,15 +1579,13 @@
               };
             });
             allProperties = [...cloudDocs, ...starterProperties];
-            document.getElementById("firebaseStatus").innerHTML =
-              `<i class="fa-solid fa-circle-check"></i> Firestore Live (${cloudDocs.length} Cloud + ${starterProperties.length} Featured)`;
+
             renderListings();
           },
           (error) => {
             console.warn("Firestore read fallback:", error.message);
             allProperties = [...starterProperties];
-            document.getElementById("firebaseStatus").innerHTML =
-              `<i class="fa-solid fa-triangle-exclamation"></i> Firestore Connection Notice: ${escapeHtml(error.message)}`;
+
             renderListings();
           }
         );
