@@ -674,8 +674,7 @@
         <button class="btn btn-outline btn-sm" onclick="switchTab('browseTab')"><i class="fa-solid fa-building"></i> Browse Properties</button>
         <button class="btn btn-accent btn-sm" onclick="switchTab('registerTab')"><i class="fa-solid fa-plus-circle"></i> Post Property Free</button>
         <button class="btn btn-outline btn-sm" onclick="switchTab('adminTab')"><i class="fa-solid fa-shield-halved"></i> Unlock Approvals</button>
-        <button id="googleAuthBtn" class="btn btn-primary btn-sm" onclick="signInWithGoogle()"><i class="fa-brands fa-google"></i> Google Sign-In</button>
-        <button id="signOutBtn" class="btn btn-outline btn-sm" onclick="signOutAccount()" style="display:none;"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+        <button id="googleAuthBtn" class="btn btn-primary btn-sm" onclick="handleGoogleAccountClick()"><i class="fa-brands fa-google"></i> Google Sign-In</button>
       </div>
     </div>
   </header>
@@ -1331,12 +1330,11 @@
     auth.onAuthStateChanged((user) => {
       currentUser = user;
       const btn = document.getElementById("googleAuthBtn");
-      const signOutBtn = document.getElementById("signOutBtn");
       const unlockEmail = document.getElementById("unlockEmail");
       if (user) {
         const label = user.email || user.phoneNumber || "Signed In";
         btn.innerHTML = `<i class="fa-solid fa-user-check"></i> ${escapeHtml(label)}`;
-        if (signOutBtn) signOutBtn.style.display = "inline-flex";
+        btn.title = "Click to Sign Out or Switch Google Account";
         if (unlockEmail && user.email) {
           unlockEmail.value = user.email;
         }
@@ -1346,7 +1344,7 @@
         }
       } else {
         btn.innerHTML = `<i class="fa-brands fa-google"></i> Google Sign-In`;
-        if (signOutBtn) signOutBtn.style.display = "none";
+        btn.title = "Sign in with Google";
         mobileOtpVerified = false;
         verifiedMobileNumber = "";
         if (unlockEmail) unlockEmail.value = "";
@@ -1355,7 +1353,21 @@
       loadUnlockRequests();
     });
 
-    async function signOutAccount() {
+    async function handleGoogleAccountClick() {
+      if (currentUser) {
+        const currentLabel = currentUser.email || currentUser.phoneNumber || "current account";
+        const switchToAnother = confirm(
+          `Signed in as ${currentLabel}.\n\nClick OK to Sign Out & Switch to another Google account, or Cancel to stay signed in.`
+        );
+        if (!switchToAnother) return;
+        await signOutAccount(true);
+        await signInWithGoogle();
+      } else {
+        await signInWithGoogle();
+      }
+    }
+
+    async function signOutAccount(silent = false) {
       try {
         await auth.signOut();
         mobileOtpVerified = false;
@@ -1364,7 +1376,7 @@
         globalSmsConfirmationResult = null;
         pendingRequestOtp = "";
         updateVerificationBadge();
-        alert("Signed out successfully. You can now sign in with another Google account.");
+        if (!silent) alert("Signed out successfully. You can now sign in with another Google account.");
       } catch (error) {
         alert("Sign-out error: " + error.message);
       }
