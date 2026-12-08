@@ -1180,7 +1180,14 @@
     let globalSmsConfirmationResult = null;
     let recaptchaVerifierInstance = null;
     let allProperties = [];
-    let unlockedPropertyIds = JSON.parse(localStorage.getItem("ace_unlocked_props") || "[]");
+    // Clear any legacy global unlock cache so hidden owner details never leak across different accounts
+    localStorage.removeItem("ace_unlocked_props");
+    Object.keys(localStorage).forEach((k) => {
+      if (k.startsWith("ace_priv_")) localStorage.removeItem(k);
+    });
+    let unlockedPropertyIds = [];
+    let userPrivateDetailsMap = {};
+    let unlockRequestsUnsubscribe = null;
 
     // Sample initial showcase properties (displayed alongside live Firestore records)
     const starterProperties = [
@@ -1329,6 +1336,14 @@
 
     auth.onAuthStateChanged((user) => {
       currentUser = user;
+      // Immediately clear per-account unlock state whenever auth changes or signs out
+      unlockedPropertyIds = [];
+      userPrivateDetailsMap = {};
+      if (unlockRequestsUnsubscribe) {
+        unlockRequestsUnsubscribe();
+        unlockRequestsUnsubscribe = null;
+      }
+
       const btn = document.getElementById("googleAuthBtn");
       const unlockEmail = document.getElementById("unlockEmail");
       if (user) {
@@ -1342,16 +1357,50 @@
           mobileOtpVerified = true;
           verifiedMobileNumber = user.phoneNumber;
         }
+        subscribeToUserApprovedUnlocks(user);
       } else {
         btn.innerHTML = `<i class="fa-brands fa-google"></i> Google Sign-In`;
         btn.title = "Sign in with Google";
         mobileOtpVerified = false;
         verifiedMobileNumber = "";
         if (unlockEmail) unlockEmail.value = "";
+        renderListings();
       }
       updateVerificationBadge();
       loadUnlockRequests();
     });
+
+    function subscribeToUserApprovedUnlocks(user) {
+      if (!user) return;
+      unlockRequestsUnsubscribe = db.collection("unlock_requests")
+        .where("userId", "==", user.uid)
+        .where("status", "==", "Approved")
+        .onSnapshot(async (snap) => {
+          const approvedIds = [];
+          for (const d of snap.docs) {
+            const propId = d.data().propertyId;
+            if (propId && !approvedIds.includes(propId)) {
+              approvedIds.push(propId);
+              if (!userPrivateDetailsMap[propId]) {
+                try {
+                  const privSnap = await db.collection("properties_private").doc(propId).get();
+                  if (privSnap.exists) {
+                    userPrivateDetailsMap[propId] = privSnap.data();
+                  }
+                } catch (err) {
+                  console.warn("Private fetch skipped:", err.message);
+                }
+              }
+            }
+          }
+          unlockedPropertyIds = approvedIds;
+          renderListings();
+        }, (err) => {
+          console.warn("Approved unlocks listener:", err.message);
+          unlockedPropertyIds = [];
+          renderListings();
+        });
+    }
 
     async function handleGoogleAccountClick() {
       if (currentUser) {
@@ -1839,14 +1888,10 @@
         .orderBy("createdAt", "desc")
         .onSnapshot(
           (snapshot) => {
-            const cloudDocs = snapshot.docs.map((doc) => {
-              const cachedPrivate = JSON.parse(localStorage.getItem("ace_priv_" + doc.id) || "null");
-              return {
-                id: doc.id,
-                ...doc.data(),
-                ...(cachedPrivate || {})
-              };
-            });
+            const cloudDocs = snapshot.docs.map((doc) => ({
+              id: doc.id,
+              ...doc.data()
+            }));
             allProperties = [...cloudDocs, ...starterProperties];
 
             renderListings();
@@ -1886,8 +1931,13 @@
       }
 
       container.innerHTML = filtered.map((p) => {
-        const isUnlocked = unlockedPropertyIds.includes(p.id);
-        const mapSearch = encodeURIComponent(isUnlocked ? (p.exactAddress || p.mapQuery) : (p.sector + ", " + p.city));
+        const isOwnListing = Boolean(currentUser && p.ownerUid && p.ownerUid === currentUser.uid);
+        const isUnlocked = Boolean(currentUser && (unlockedPropertyIds.includes(p.id) || isOwnListing));
+        const priv = isUnlocked ? (userPrivateDetailsMap[p.id] || {}) : {};
+        const effectiveExactAddress = priv.exactAddress || p.exactAddress || p.mapQuery;
+        const effectiveOwnerName = priv.ownerName || p.ownerName || "Verified Owner";
+        const effectiveOwnerPhone = priv.ownerPhone || p.ownerPhone || "";
+        const mapSearch = encodeURIComponent(isUnlocked ? effectiveExactAddress : (p.sector + ", " + p.city));
         const mapSrc = `https://maps.google.com/maps?q=${mapSearch}&t=&z=${isUnlocked ? 16 : 13}&ie=UTF8&iwloc=&output=embed`;
 
         return `
@@ -1933,7 +1983,7 @@
                 ${
                   isUnlocked
                     ? `<div class="map-locked-note" style="background:#ecfdf5; color:#065f46; border-color:#a7f3d0;">
-                         <i class="fa-solid fa-location-crosshairs"></i> <strong>Exact Address Unlocked:</strong> ${escapeHtml(p.exactAddress)}
+                         <i class="fa-solid fa-location-crosshairs"></i> <strong>Exact Address Unlocked:</strong> ${escapeHtml(effectiveExactAddress)}
                        </div>`
                     : `<div class="map-locked-note">
                          <i class="fa-solid fa-eye-slash"></i> Exact House/Plot Street Address hidden until Direct Owner Unlock
@@ -1953,9 +2003,9 @@
                     ? `<div class="contact-row owner-unlocked">
                          <div>
                            <div style="font-size:0.75rem; color:#065f46; font-weight:700;">DIRECT OWNER UNLOCKED (0% COMMISSION)</div>
-                           <strong>${escapeHtml(p.ownerName)}</strong>: <a href="tel:${escapeHtml(p.ownerPhone)}" style="font-weight:800; color:#065f46;">${escapeHtml(p.ownerPhone)}</a>
+                           <strong>${escapeHtml(effectiveOwnerName)}</strong>: <a href="tel:${escapeHtml(effectiveOwnerPhone)}" style="font-weight:800; color:#065f46;">${escapeHtml(effectiveOwnerPhone)}</a>
                          </div>
-                         <a class="btn btn-accent btn-sm" href="https://wa.me/${(p.ownerPhone || "").replace(/[^0-9]/g, '')}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+                         <a class="btn btn-accent btn-sm" href="https://wa.me/${effectiveOwnerPhone.replace(/[^0-9]/g, '')}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
                        </div>`
                     : `<div class="contact-row owner-locked">
                          <div>
@@ -1991,6 +2041,12 @@
 
     async function submitUnlockRequest(e) {
       e.preventDefault();
+      if (!currentUser) {
+        alert("Please sign in with your Google account first so your unlock request is linked to your account.");
+        await signInWithGoogle();
+        if (!currentUser) return;
+      }
+
       const propId = document.getElementById("unlockPropId").value;
       const prop = allProperties.find((item) => item.id === propId);
       const email = document.getElementById("unlockEmail").value.trim();
@@ -2000,7 +2056,7 @@
 
       try {
         await db.collection("unlock_requests").add({
-          userId: currentUser ? currentUser.uid : "guest_buyer",
+          userId: currentUser.uid,
           propertyId: propId,
           propertyRef: prop ? prop.refNo : propId,
           propertyTitle: prop ? prop.title : "",
@@ -2010,40 +2066,34 @@
           transactionId: trxId,
           otpVerified: mobileOtpVerified,
           assignedOtp: pendingRequestOtp || String(Math.floor(100000 + Math.random() * 900000)),
-          status: "Transaction Request Logged",
+          status: "Pending Verification",
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
-
-        // Fetch protected owner contact & exact address from properties_private (requires email_verified == true)
-        if (prop && !prop.isDemo) {
-          const privSnap = await db.collection("properties_private").doc(propId).get();
-          if (privSnap.exists) {
-            const privData = privSnap.data();
-            prop.ownerName = privData.ownerName || "Verified Owner";
-            prop.ownerPhone = privData.ownerPhone || "";
-            prop.exactAddress = privData.exactAddress || prop.mapQuery;
-            localStorage.setItem("ace_priv_" + propId, JSON.stringify({
-              ownerName: prop.ownerName,
-              ownerPhone: prop.ownerPhone,
-              exactAddress: prop.exactAddress
-            }));
-          }
-        }
       } catch (err) {
-        console.warn("Firestore unlock / private fetch note:", err.message);
+        console.warn("Firestore unlock log error:", err.message);
         alert("Firestore Security Notice: " + err.message);
         return;
       }
 
-      if (!unlockedPropertyIds.includes(propId)) {
-        unlockedPropertyIds.push(propId);
-        localStorage.setItem("ace_unlocked_props", JSON.stringify(unlockedPropertyIds));
-      }
-
       closeModal("unlockModal");
-      renderListings();
       loadUnlockRequests();
-      alert(`Direct Owner Contact & Exact Address Unlocked for ${prop.refNo}!\nOwner: ${prop.ownerName || "Owner"}\nPhone: ${prop.ownerPhone || "Unlocked"}`);
+      alert(`Unlock Request Submitted for ${prop ? prop.refNo : propId}!\n\nStatus: Pending Verification.\nOnce payment (Trx ID: ${trxId}) is verified and approved by Admin, the Direct Owner Phone & Exact Address will automatically unlock for ${currentUser.email}.`);
+    }
+
+    async function approveUnlockRequest(requestId) {
+      if (!currentUser || currentUser.email !== ADMIN_RECEIVER_EMAIL) {
+        return alert("Only the Admin account can approve unlock requests.");
+      }
+      try {
+        await db.collection("unlock_requests").doc(requestId).update({
+          status: "Approved",
+          approvedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        alert("Request Approved! The buyer's account can now view the Direct Owner contact and exact address.");
+        loadUnlockRequests();
+      } catch (err) {
+        alert("Approval error: " + err.message);
+      }
     }
 
     async function loadUnlockRequests() {
@@ -2088,11 +2138,12 @@
                 <small>Payment: ${escapeHtml(r.paymentMethod)} | <strong>Trx ID: ${escapeHtml(r.transactionId)}</strong></small>
               </div>
               <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                ${isAdmin && r.status !== "Approved" ? `<button class="btn btn-gold btn-sm" onclick="approveUnlockRequest('${d.id}')"><i class="fa-solid fa-check"></i> Approve &amp; Unlock for Buyer</button>` : ""}
                 <a class="btn btn-primary btn-sm" href="mailto:${encodeURIComponent(r.buyerEmail || "")}?subject=${replySubject}&body=${replyBody}">
                   <i class="fa-solid fa-paper-plane"></i> Email Owner Details to Buyer
                 </a>
                 ${buyerWa ? `<a class="btn btn-accent btn-sm" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=${buyerWa}&text=${waOtpMsg}"><i class="fa-brands fa-whatsapp"></i> Send OTP to Buyer</a>` : ""}
-                <span class="pill pill-ok">${escapeHtml(r.status || "Logged")}</span>
+                <span class="pill ${r.status === "Approved" ? "pill-ok" : "pill-warn"}">${escapeHtml(r.status || "Pending Verification")}</span>
               </div>
             </div>
           `;
