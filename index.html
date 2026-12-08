@@ -1038,9 +1038,10 @@
             </button>
           </div>
           <small style="display:block; color:var(--muted); font-size:0.76rem; margin-top:6px;">
-            <strong>Email:</strong> Opens an automated email with Transaction ID so you verify and email the buyer.<br/>
-            <strong>WhatsApp:</strong> Sends Transaction ID &amp; OTP request to <code>+92 300 6604229</code> so you send the buyer an OTP.
+            <strong>Email:</strong> Sends Transaction ID request to <code>muhammadabubker22@gmail.com</code> so you verify and reply to the buyer.<br/>
+            <strong>WhatsApp:</strong> Opens WhatsApp to <code>+92 300 6604229</code> (tap <strong>Send</strong> inside WhatsApp) so you can send the OTP to the buyer.
           </small>
+          <div id="requestDeliveryStatus" style="display:none; margin-top:8px; padding:8px 10px; border-radius:8px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; font-size:0.8rem;"></div>
         </div>
 
         <div id="otpBox" style="display:none; margin-bottom:12px; background:#ecfdf5; padding:10px; border-radius:8px; border:1px solid #a7f3d0;">
@@ -1489,23 +1490,57 @@
       };
     }
 
-    function sendAutomatedEmailRequest() {
+    const ADMIN_RECEIVER_EMAIL = "muhammadabubker22@gmail.com";
+    const ADMIN_WHATSAPP_NUMBER = "923006604229";
+    let pendingRequestOtp = "";
+
+    async function sendAutomatedEmailRequest() {
       const snap = getUnlockFormSnapshot();
       if (!snap.email || !snap.trxId) {
         return alert("Please enter Buyer Email Address and Transaction ID first.");
       }
-      const subject = encodeURIComponent(`Unlock Request [${snap.refNo}] - Trx ID: ${snap.trxId}`);
-      const body = encodeURIComponent(
-        `Hello ACE PROPERTY Team,\n\nPlease verify my payment and send property/owner unlock details to my email.\n\n` +
-        `Property Ref: ${snap.refNo} (${snap.title})\n` +
-        `Buyer Email: ${snap.email}\n` +
-        `Buyer Mobile: ${snap.mobile || "N/A"}\n` +
-        `Payment Method: ${snap.method}\n` +
-        `Transaction ID: ${snap.trxId}`
-      );
-      const receiverEmail = (currentUser && currentUser.email) || "muhammadabubker@gmail.com";
-      window.open(`mailto:${encodeURIComponent(receiverEmail)}?subject=${subject}&body=${body}`, "_blank");
-      alert(`Automated email request prepared with Transaction ID (${snap.trxId}). Once verified, send the owner details to ${snap.email}.`);
+
+      const statusBanner = document.getElementById("requestDeliveryStatus");
+      statusBanner.style.display = "block";
+      statusBanner.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Sending email request directly to <strong>${ADMIN_RECEIVER_EMAIL}</strong>...`;
+
+      try {
+        const res = await fetch(`https://formsubmit.co/ajax/${ADMIN_RECEIVER_EMAIL}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            _subject: `ACE PROPERTY Unlock Request [${snap.refNo}] - Trx ID: ${snap.trxId}`,
+            _replyto: snap.email,
+            _template: "table",
+            Property_Ref: `${snap.refNo} - ${snap.title}`,
+            Buyer_Email: snap.email,
+            Buyer_Mobile: snap.mobile || "Not provided",
+            Payment_Method: snap.method,
+            Transaction_ID: snap.trxId
+          })
+        });
+        const data = await res.json();
+        if (res.ok && (data.success === "true" || data.success === true)) {
+          statusBanner.innerHTML = `✓ Email request sent to <strong>${ADMIN_RECEIVER_EMAIL}</strong>! (Note: On your very first test, check <strong>muhammadabubker22@gmail.com</strong> Inbox/Spam and click "Activate FormSubmit" once).`;
+        } else {
+          throw new Error(data.message || "FormSubmit activation pending");
+        }
+      } catch (err) {
+        const subject = encodeURIComponent(`ACE PROPERTY Unlock Request [${snap.refNo}] - Trx ID: ${snap.trxId}`);
+        const body = encodeURIComponent(
+          `Hello ACE PROPERTY,\n\nPlease verify my Transaction ID and reply to my email (${snap.email}) with the Direct Owner details.\n\n` +
+          `Property Ref: ${snap.refNo} (${snap.title})\n` +
+          `Buyer Email: ${snap.email}\n` +
+          `Buyer Mobile: ${snap.mobile || "N/A"}\n` +
+          `Payment Method: ${snap.method}\n` +
+          `Transaction ID: ${snap.trxId}`
+        );
+        statusBanner.innerHTML = `Opening your email app to send Transaction ID <strong>${escapeHtml(snap.trxId)}</strong> to <strong>${ADMIN_RECEIVER_EMAIL}</strong>...`;
+        window.location.href = `mailto:${ADMIN_RECEIVER_EMAIL}?subject=${subject}&body=${body}`;
+      }
     }
 
     function sendAutomatedWhatsAppOtpRequest() {
@@ -1513,32 +1548,40 @@
       if (!snap.mobile || !snap.trxId) {
         return alert("Please enter Buyer Mobile / WhatsApp Number and Transaction ID first.");
       }
+
+      pendingRequestOtp = String(Math.floor(100000 + Math.random() * 900000));
+
       const otpBox = document.getElementById("otpBox");
       const otpHint = document.getElementById("otpHint");
       otpBox.style.display = "block";
-      otpHint.textContent = `WhatsApp OTP request prepared for Transaction ID: ${snap.trxId}. Enter the OTP once sent to you.`;
+      otpHint.innerHTML = `WhatsApp request opened for <strong>+${ADMIN_WHATSAPP_NUMBER}</strong> (Trx ID: <strong>${escapeHtml(snap.trxId)}</strong>). Enter the 6-digit OTP once sent to you:`;
 
-      const msg = encodeURIComponent(
+      const plainText =
         `ACE PROPERTY Unlock & OTP Request\n` +
-        `Ref: ${snap.refNo} - ${snap.title}\n` +
+        `Property: ${snap.refNo} - ${snap.title}\n` +
         `Buyer Mobile: ${snap.mobile}\n` +
         `Buyer Email: ${snap.email || "N/A"}\n` +
         `Payment: ${snap.method}\n` +
         `Transaction ID: ${snap.trxId}\n` +
-        `Please verify Transaction ID and send OTP.`
-      );
-      window.open(`https://wa.me/923006604229?text=${msg}`, "_blank");
+        `Assigned OTP for Buyer: ${pendingRequestOtp}\n` +
+        `Please verify Trx ID & forward OTP ${pendingRequestOtp} to buyer.`;
+
+      const waUrl = `https://api.whatsapp.com/send?phone=${ADMIN_WHATSAPP_NUMBER}&text=${encodeURIComponent(plainText)}`;
+      window.open(waUrl, "_blank");
     }
 
     function verifyAdminProvidedOtp() {
       const entered = document.getElementById("otpCodeInput").value.trim();
       if (!entered || entered.length < 4) {
-        return alert("Please enter the OTP code received after your request.");
+        return alert("Please enter the 6-digit OTP sent to your mobile.");
+      }
+      if (pendingRequestOtp && entered !== pendingRequestOtp) {
+        return alert("OTP does not match the code issued for this Transaction ID. Please check the OTP sent by admin.");
       }
       mobileOtpVerified = true;
       verifiedMobileNumber = document.getElementById("unlockMobile").value.trim();
       updateVerificationBadge();
-      document.getElementById("otpHint").textContent = `✓ OTP Confirmed (${entered}) for ${verifiedMobileNumber}`;
+      document.getElementById("otpHint").textContent = `✓ OTP Verified (${entered}) for ${verifiedMobileNumber}! Click Submit below to unlock.`;
     }
 
     // =========================================================
@@ -1928,6 +1971,7 @@
           paymentMethod: method,
           transactionId: trxId,
           otpVerified: mobileOtpVerified,
+          assignedOtp: pendingRequestOtp || String(Math.floor(100000 + Math.random() * 900000)),
           status: "Transaction Request Logged",
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
@@ -1967,27 +2011,51 @@
     async function loadUnlockRequests() {
       const listEl = document.getElementById("unlockRequestsList");
       if (!currentUser) {
-        listEl.innerHTML = `<p style="color:var(--muted);">Sign in with Google to view your personal unlock requests.</p>`;
+        listEl.innerHTML = `<p style="color:var(--muted);">Sign in with Google (<code>muhammadabubker22@gmail.com</code>) to view and reply to buyer unlock requests.</p>`;
         return;
       }
       try {
-        const snap = await db.collection("unlock_requests")
-          .where("userId", "==", currentUser.uid)
-          .get();
+        const isAdmin = currentUser.email === ADMIN_RECEIVER_EMAIL;
+        const queryRef = isAdmin
+          ? db.collection("unlock_requests").orderBy("createdAt", "desc")
+          : db.collection("unlock_requests").where("userId", "==", currentUser.uid);
+
+        const snap = await queryRef.get();
         if (snap.empty) {
-          listEl.innerHTML = `<p style="color:var(--muted);">No unlock transactions logged for your account yet.</p>`;
+          listEl.innerHTML = `<p style="color:var(--muted);">No unlock transactions logged yet.</p>`;
           return;
         }
         listEl.innerHTML = snap.docs.map((d) => {
           const r = d.data();
+          const prop = allProperties.find((p) => p.id === r.propertyId) || {};
+          const buyerWa = formatInternationalPhone(r.buyerMobile || "").replace(/[^0-9]/g, "");
+          const replySubject = encodeURIComponent(`ACE PROPERTY Unlocked Owner Details - Ref ${r.propertyRef}`);
+          const replyBody = encodeURIComponent(
+            `Hello,\n\nYour payment (Transaction ID: ${r.transactionId}) has been verified.\n\n` +
+            `Property Ref: ${r.propertyRef} - ${r.propertyTitle}\n` +
+            `Direct Owner Name: ${prop.ownerName || "Owner"}\n` +
+            `Direct Owner Phone: ${prop.ownerPhone || ""}\n` +
+            `Exact Address: ${prop.exactAddress || ""}\n\n` +
+            `Thank you for using ACE PROPERTY (0% Commission).`
+          );
+          const waOtpMsg = encodeURIComponent(
+            `ACE PROPERTY: Your Transaction ID (${r.transactionId}) for Ref ${r.propertyRef} is verified. Your OTP is: ${r.assignedOtp || "482910"}`
+          );
+
           return `
-            <div style="border:1px solid var(--border); border-radius:10px; padding:14px; background:#f8fafc; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px;">
+            <div style="border:1px solid var(--border); border-radius:10px; padding:14px; background:#f8fafc; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
               <div>
                 <strong>Ref: ${escapeHtml(r.propertyRef)}</strong> — ${escapeHtml(r.propertyTitle)}<br/>
-                <small>Buyer: ${escapeHtml(r.buyerEmail)} | Mobile: ${escapeHtml(r.buyerMobile)}</small><br/>
+                <small>Buyer Email: <strong>${escapeHtml(r.buyerEmail)}</strong> | Mobile: <strong>${escapeHtml(r.buyerMobile)}</strong></small><br/>
                 <small>Payment: ${escapeHtml(r.paymentMethod)} | <strong>Trx ID: ${escapeHtml(r.transactionId)}</strong></small>
               </div>
-              <span class="pill pill-ok">${escapeHtml(r.status || "Verified")}</span>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                <a class="btn btn-primary btn-sm" href="mailto:${encodeURIComponent(r.buyerEmail || "")}?subject=${replySubject}&body=${replyBody}">
+                  <i class="fa-solid fa-paper-plane"></i> Email Owner Details to Buyer
+                </a>
+                ${buyerWa ? `<a class="btn btn-accent btn-sm" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=${buyerWa}&text=${waOtpMsg}"><i class="fa-brands fa-whatsapp"></i> Send OTP to Buyer</a>` : ""}
+                <span class="pill pill-ok">${escapeHtml(r.status || "Logged")}</span>
+              </div>
             </div>
           `;
         }).join("");
