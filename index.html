@@ -1280,6 +1280,7 @@
         btn.innerHTML = `<i class="fa-brands fa-google"></i> Google Sign-In`;
       }
       updateVerificationBadge();
+      loadUnlockRequests();
     });
 
     async function signInWithGoogle() {
@@ -1383,6 +1384,12 @@
       const fileInput = document.getElementById("pImageFile");
       const file = fileInput.files[0];
 
+      if (!currentUser) {
+        alert("Please sign in with Google first (required by Firestore security rules to publish a property).");
+        await signInWithGoogle();
+        if (!currentUser) return;
+      }
+
       if (!file) return alert("Please select 1 actual picture of the property.");
 
       btn.disabled = true;
@@ -1390,13 +1397,16 @@
 
       try {
         const uploaded = await uploadImageToCloudinary(file);
-        statusText.textContent = "Step 2/2: Saving property record to Firebase Cloud Firestore...";
+        statusText.textContent = "Step 2/2: Saving public & private property records to Cloud Firestore...";
 
         const qualities = Array.from(document.querySelectorAll("#qualitiesGrid input:checked")).map(cb => cb.value);
         const refNo = "AP-" + Math.floor(1000 + Math.random() * 9000);
+        const propDocRef = db.collection("properties_public").doc();
+        const propId = propDocRef.id;
 
-        const propertyData = {
+        const publicData = {
           refNo,
+          ownerUid: currentUser.uid,
           title: document.getElementById("pTitle").value.trim(),
           category: document.getElementById("pCategory").value,
           purpose: document.getElementById("pPurpose").value,
@@ -1405,7 +1415,6 @@
           time: document.getElementById("pTime").value.trim() || "Immediate",
           city: document.getElementById("pCity").value.trim(),
           sector: document.getElementById("pSector").value.trim(),
-          exactAddress: document.getElementById("pExactAddress").value.trim(),
           road: document.getElementById("pRoad").value,
           approach: document.getElementById("pApproach").value.trim() || "Standard Road",
           mapQuery: document.getElementById("pMapQuery").value.trim(),
@@ -1420,19 +1429,29 @@
           qualities,
           description: document.getElementById("pDescription").value.trim(),
           agentPhone: document.getElementById("pAgentPhone").value.trim(),
-          ownerName: document.getElementById("pOwnerName").value.trim(),
-          ownerPhone: document.getElementById("pOwnerPhone").value.trim(),
           imageUrl: uploaded.secureUrl,
           imagePublicId: uploaded.publicId,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         };
 
-        await db.collection("properties").add(propertyData);
+        const privateData = {
+          refNo,
+          ownerUid: currentUser.uid,
+          ownerName: document.getElementById("pOwnerName").value.trim(),
+          ownerPhone: document.getElementById("pOwnerPhone").value.trim(),
+          exactAddress: document.getElementById("pExactAddress").value.trim(),
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+
+        const batch = db.batch();
+        batch.set(propDocRef, publicData);
+        batch.set(db.collection("properties_private").doc(propId), privateData);
+        await batch.commit();
 
         statusText.textContent = `✓ Published! Reference #${refNo} is now live globally.`;
         document.getElementById("propertyForm").reset();
         document.getElementById("imagePreview").style.display = "none";
-        alert(`Property Registered Successfully!\nReference Number: ${refNo}\nOwner Contact & Exact Address are protected until buyer unlock.`);
+        alert(`Property Registered Successfully!\nReference Number: ${refNo}\nOwner Contact & Exact Address are stored securely in properties_private until buyer unlock.`);
         switchTab("browseTab");
       } catch (error) {
         console.error(error);
@@ -1447,11 +1466,18 @@
     // 5. REAL-TIME FIRESTORE LISTINGS LISTENER & RENDERING
     // =========================================================
     function subscribeToProperties() {
-      db.collection("properties")
+      db.collection("properties_public")
         .orderBy("createdAt", "desc")
         .onSnapshot(
           (snapshot) => {
-            const cloudDocs = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+            const cloudDocs = snapshot.docs.map((doc) => {
+              const cachedPrivate = JSON.parse(localStorage.getItem("ace_priv_" + doc.id) || "null");
+              return {
+                id: doc.id,
+                ...doc.data(),
+                ...(cachedPrivate || {})
+              };
+            });
             allProperties = [...cloudDocs, ...starterProperties];
             document.getElementById("firebaseStatus").innerHTML =
               `<i class="fa-solid fa-circle-check"></i> Firestore Live (${cloudDocs.length} Cloud + ${starterProperties.length} Featured)`;
@@ -1461,7 +1487,7 @@
             console.warn("Firestore read fallback:", error.message);
             allProperties = [...starterProperties];
             document.getElementById("firebaseStatus").innerHTML =
-              `<i class="fa-solid fa-triangle-exclamation"></i> Firestore Rules Pending (Showing Featured Listings)`;
+              `<i class="fa-solid fa-triangle-exclamation"></i> Firestore Connection Notice: ${escapeHtml(error.message)}`;
             renderListings();
           }
         );
@@ -1562,7 +1588,7 @@
                            <div style="font-size:0.75rem; color:#065f46; font-weight:700;">DIRECT OWNER UNLOCKED (0% COMMISSION)</div>
                            <strong>${escapeHtml(p.ownerName)}</strong>: <a href="tel:${escapeHtml(p.ownerPhone)}" style="font-weight:800; color:#065f46;">${escapeHtml(p.ownerPhone)}</a>
                          </div>
-                         <a class="btn btn-accent btn-sm" href="https://wa.me/${p.ownerPhone.replace(/[^0-9]/g, '')}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+                         <a class="btn btn-accent btn-sm" href="https://wa.me/${(p.ownerPhone || "").replace(/[^0-9]/g, '')}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
                        </div>`
                     : `<div class="contact-row owner-locked">
                          <div>
@@ -1605,12 +1631,19 @@
       const method = document.getElementById("unlockMethod").value;
       const trxId = document.getElementById("unlockTrxId").value.trim();
 
+      if (!currentUser) {
+        alert("Please sign in with Google first (required by Firestore security rules).");
+        await signInWithGoogle();
+        if (!currentUser) return;
+      }
+
       if (!mobileOtpVerified) {
         return alert("Please click 'Send OTP' and verify your Mobile OTP before unlocking.");
       }
 
       try {
         await db.collection("unlock_requests").add({
+          userId: currentUser.uid,
           propertyId: propId,
           propertyRef: prop ? prop.refNo : propId,
           propertyTitle: prop ? prop.title : "",
@@ -1621,8 +1654,26 @@
           status: "Verified & Unlocked",
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
+
+        // Fetch protected owner contact & exact address from properties_private (requires email_verified == true)
+        if (prop && !prop.isDemo) {
+          const privSnap = await db.collection("properties_private").doc(propId).get();
+          if (privSnap.exists) {
+            const privData = privSnap.data();
+            prop.ownerName = privData.ownerName || "Verified Owner";
+            prop.ownerPhone = privData.ownerPhone || "";
+            prop.exactAddress = privData.exactAddress || prop.mapQuery;
+            localStorage.setItem("ace_priv_" + propId, JSON.stringify({
+              ownerName: prop.ownerName,
+              ownerPhone: prop.ownerPhone,
+              exactAddress: prop.exactAddress
+            }));
+          }
+        }
       } catch (err) {
-        console.warn("Firestore unlock log note:", err.message);
+        console.warn("Firestore unlock / private fetch note:", err.message);
+        alert("Firestore Security Notice: " + err.message);
+        return;
       }
 
       if (!unlockedPropertyIds.includes(propId)) {
@@ -1633,15 +1684,21 @@
       closeModal("unlockModal");
       renderListings();
       loadUnlockRequests();
-      alert(`Direct Owner Contact & Exact Address Unlocked for ${prop.refNo}!\nOwner: ${prop.ownerName}\nPhone: ${prop.ownerPhone}`);
+      alert(`Direct Owner Contact & Exact Address Unlocked for ${prop.refNo}!\nOwner: ${prop.ownerName || "Owner"}\nPhone: ${prop.ownerPhone || "Unlocked"}`);
     }
 
     async function loadUnlockRequests() {
       const listEl = document.getElementById("unlockRequestsList");
+      if (!currentUser) {
+        listEl.innerHTML = `<p style="color:var(--muted);">Sign in with Google to view your personal unlock requests.</p>`;
+        return;
+      }
       try {
-        const snap = await db.collection("unlock_requests").orderBy("createdAt", "desc").limit(25).get();
+        const snap = await db.collection("unlock_requests")
+          .where("userId", "==", currentUser.uid)
+          .get();
         if (snap.empty) {
-          listEl.innerHTML = `<p style="color:var(--muted);">No unlock transactions logged in Firestore yet.</p>`;
+          listEl.innerHTML = `<p style="color:var(--muted);">No unlock transactions logged for your account yet.</p>`;
           return;
         }
         listEl.innerHTML = snap.docs.map((d) => {
@@ -1658,7 +1715,7 @@
           `;
         }).join("");
       } catch (err) {
-        listEl.innerHTML = `<p style="color:var(--muted);">Connect Firestore rules to view live unlock audit logs.</p>`;
+        listEl.innerHTML = `<p style="color:var(--muted);">Unable to load unlock logs: ${escapeHtml(err.message)}</p>`;
       }
     }
 
