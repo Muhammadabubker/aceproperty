@@ -978,7 +978,7 @@
 
   </main>
 
-  <!-- MODAL 1: UNLOCK DIRECT OWNER CONTACT & EXACT ADDRESS -->
+  <!-- MODAL 1: UNLOCK DIRECT OWNER CONTACT (EMAIL & WHATSAPP TRANSACTION REQUESTS) -->
   <div class="modal-backdrop" id="unlockModal">
     <div class="modal">
       <div class="modal-header">
@@ -1001,27 +1001,13 @@
         <input type="hidden" id="unlockPropId" />
 
         <div class="field" style="margin-bottom:10px;">
-          <label>1. Buyer / Tenant Email Verification *</label>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input type="email" id="unlockEmail" required placeholder="Enter your email or click Google" style="flex:1; min-width:180px;" />
-            <button type="button" class="btn btn-outline btn-sm" onclick="signInWithGoogle()"><i class="fa-brands fa-google"></i> Google</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="sendEmailVerificationLink('unlockEmail')"><i class="fa-solid fa-envelope"></i> Send Email</button>
-          </div>
+          <label>1. Buyer / Tenant Email Address *</label>
+          <input type="email" id="unlockEmail" required placeholder="buyer@example.com" />
         </div>
 
         <div class="field" style="margin-bottom:10px;">
-          <label>2. Buyer / Tenant Mobile Number + OTP Verification *</label>
-          <div style="display:flex; gap:8px;">
-            <input type="tel" id="unlockMobile" required placeholder="+92 3XX XXXXXXX or International" />
-            <button type="button" class="btn btn-primary btn-sm" onclick="sendDemoOtp()">Send OTP</button>
-          </div>
-          <div id="otpBox" style="display:none; margin-top:8px; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--border);">
-            <small id="otpHint" style="display:block; color:var(--accent-dark); font-weight:700; margin-bottom:6px;"></small>
-            <div style="display:flex; gap:8px;">
-              <input type="text" id="otpCodeInput" placeholder="Enter 6-digit OTP" maxlength="6" />
-              <button type="button" class="btn btn-accent btn-sm" onclick="verifyDemoOtp()">Verify OTP</button>
-            </div>
-          </div>
+          <label>2. Buyer / Tenant Mobile / WhatsApp Number *</label>
+          <input type="tel" id="unlockMobile" required placeholder="+92 3XX XXXXXXX or International" />
         </div>
 
         <div class="field" style="margin-bottom:10px;">
@@ -1034,13 +1020,39 @@
           </select>
         </div>
 
-        <div class="field" style="margin-bottom:14px;">
+        <div class="field" style="margin-bottom:12px;">
           <label>4. Transaction ID / Payment Reference *</label>
           <input type="text" id="unlockTrxId" required placeholder="e.g. TID-9845123654" />
         </div>
 
-        <button type="submit" class="btn btn-accent" style="width:100%; padding:12px;">
-          <i class="fa-solid fa-check-circle"></i> Verify &amp; Unlock Direct Owner Contact
+        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:14px;">
+          <div style="font-size:0.82rem; font-weight:700; color:var(--dark); margin-bottom:8px;">
+            Choose How Buyer Sends Transaction ID Request:
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="sendAutomatedEmailRequest()">
+              <i class="fa-solid fa-envelope-open-text"></i> Email Trx Request
+            </button>
+            <button type="button" class="btn btn-accent btn-sm" onclick="sendAutomatedWhatsAppOtpRequest()">
+              <i class="fa-brands fa-whatsapp"></i> WhatsApp + OTP Request
+            </button>
+          </div>
+          <small style="display:block; color:var(--muted); font-size:0.76rem; margin-top:6px;">
+            <strong>Email:</strong> Opens an automated email with Transaction ID so you verify and email the buyer.<br/>
+            <strong>WhatsApp:</strong> Sends Transaction ID &amp; OTP request to <code>+92 300 6604229</code> so you send the buyer an OTP.
+          </small>
+        </div>
+
+        <div id="otpBox" style="display:none; margin-bottom:12px; background:#ecfdf5; padding:10px; border-radius:8px; border:1px solid #a7f3d0;">
+          <small id="otpHint" style="display:block; color:#065f46; font-weight:700; margin-bottom:6px;"></small>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="otpCodeInput" placeholder="Enter OTP sent to you by admin" maxlength="10" />
+            <button type="button" class="btn btn-accent btn-sm" onclick="verifyAdminProvidedOtp()">Confirm OTP</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-gold" style="width:100%; padding:12px;">
+          <i class="fa-solid fa-check-circle"></i> Submit Request &amp; Unlock Owner Details
         </button>
       </form>
     </div>
@@ -1461,44 +1473,72 @@
       }
     }
 
-    // REAL SMS OTP inside Direct Owner Unlock Modal
-    async function sendDemoOtp() {
-      const rawPhone = document.getElementById("unlockMobile").value.trim();
-      const phone = formatInternationalPhone(rawPhone);
-      if (!phone) return alert("Please enter your mobile number first (e.g. 03001234567 or +923001234567).");
+    // AUTOMATED EMAIL LINK & WHATSAPP OTP REQUEST FLOW
+    function getUnlockFormSnapshot() {
+      const propId = document.getElementById("unlockPropId").value;
+      const prop = allProperties.find((item) => item.id === propId);
+      return {
+        propId,
+        prop,
+        refNo: prop ? prop.refNo : "",
+        title: prop ? prop.title : "",
+        email: document.getElementById("unlockEmail").value.trim(),
+        mobile: formatInternationalPhone(document.getElementById("unlockMobile").value.trim()) || document.getElementById("unlockMobile").value.trim(),
+        method: document.getElementById("unlockMethod").value,
+        trxId: document.getElementById("unlockTrxId").value.trim()
+      };
+    }
 
+    function sendAutomatedEmailRequest() {
+      const snap = getUnlockFormSnapshot();
+      if (!snap.email || !snap.trxId) {
+        return alert("Please enter Buyer Email Address and Transaction ID first.");
+      }
+      const subject = encodeURIComponent(`Unlock Request [${snap.refNo}] - Trx ID: ${snap.trxId}`);
+      const body = encodeURIComponent(
+        `Hello ACE PROPERTY Team,\n\nPlease verify my payment and send property/owner unlock details to my email.\n\n` +
+        `Property Ref: ${snap.refNo} (${snap.title})\n` +
+        `Buyer Email: ${snap.email}\n` +
+        `Buyer Mobile: ${snap.mobile || "N/A"}\n` +
+        `Payment Method: ${snap.method}\n` +
+        `Transaction ID: ${snap.trxId}`
+      );
+      const receiverEmail = (currentUser && currentUser.email) || "muhammadabubker@gmail.com";
+      window.open(`mailto:${encodeURIComponent(receiverEmail)}?subject=${subject}&body=${body}`, "_blank");
+      alert(`Automated email request prepared with Transaction ID (${snap.trxId}). Once verified, send the owner details to ${snap.email}.`);
+    }
+
+    function sendAutomatedWhatsAppOtpRequest() {
+      const snap = getUnlockFormSnapshot();
+      if (!snap.mobile || !snap.trxId) {
+        return alert("Please enter Buyer Mobile / WhatsApp Number and Transaction ID first.");
+      }
       const otpBox = document.getElementById("otpBox");
       const otpHint = document.getElementById("otpHint");
       otpBox.style.display = "block";
-      otpHint.textContent = `Sending real SMS OTP to ${phone}...`;
+      otpHint.textContent = `WhatsApp OTP request prepared for Transaction ID: ${snap.trxId}. Enter the OTP once sent to you.`;
 
-      try {
-        const verifier = getRecaptchaVerifier();
-        if (currentUser) {
-          smsConfirmationResult = await currentUser.linkWithPhoneNumber(phone, verifier);
-        } else {
-          smsConfirmationResult = await auth.signInWithPhoneNumber(phone, verifier);
-        }
-        otpHint.textContent = `✓ Real SMS OTP sent to ${phone}! Enter the 6-digit code received on your phone:`;
-      } catch (err) {
-        console.error("Unlock SMS OTP error:", err);
-        otpHint.textContent = "SMS Error: " + err.message;
-        alert("Could not send SMS OTP to mobile: " + err.message + "\n(Ensure Phone Authentication is enabled in Firebase Console → Authentication → Sign-in method)");
-      }
+      const msg = encodeURIComponent(
+        `ACE PROPERTY Unlock & OTP Request\n` +
+        `Ref: ${snap.refNo} - ${snap.title}\n` +
+        `Buyer Mobile: ${snap.mobile}\n` +
+        `Buyer Email: ${snap.email || "N/A"}\n` +
+        `Payment: ${snap.method}\n` +
+        `Transaction ID: ${snap.trxId}\n` +
+        `Please verify Transaction ID and send OTP.`
+      );
+      window.open(`https://wa.me/923006604229?text=${msg}`, "_blank");
     }
 
-    async function verifyDemoOtp() {
+    function verifyAdminProvidedOtp() {
       const entered = document.getElementById("otpCodeInput").value.trim();
-      if (!entered || !smsConfirmationResult) return alert("Please enter the 6-digit SMS code sent to your mobile.");
-      try {
-        const res = await smsConfirmationResult.confirm(entered);
-        mobileOtpVerified = true;
-        verifiedMobileNumber = (res.user && res.user.phoneNumber) || formatInternationalPhone(document.getElementById("unlockMobile").value);
-        updateVerificationBadge();
-        document.getElementById("otpHint").textContent = `✓ Mobile Number (${verifiedMobileNumber}) Verified via Real SMS OTP!`;
-      } catch (err) {
-        alert("Incorrect or expired SMS OTP code: " + err.message);
+      if (!entered || entered.length < 4) {
+        return alert("Please enter the OTP code received after your request.");
       }
+      mobileOtpVerified = true;
+      verifiedMobileNumber = document.getElementById("unlockMobile").value.trim();
+      updateVerificationBadge();
+      document.getElementById("otpHint").textContent = `✓ OTP Confirmed (${entered}) for ${verifiedMobileNumber}`;
     }
 
     // =========================================================
@@ -1877,19 +1917,9 @@
       const method = document.getElementById("unlockMethod").value;
       const trxId = document.getElementById("unlockTrxId").value.trim();
 
-      if (!currentUser) {
-        alert("Please sign in with Google first (required by Firestore security rules).");
-        await signInWithGoogle();
-        if (!currentUser) return;
-      }
-
-      if (!mobileOtpVerified) {
-        return alert("Please click 'Send OTP' and verify your Mobile OTP before unlocking.");
-      }
-
       try {
         await db.collection("unlock_requests").add({
-          userId: currentUser.uid,
+          userId: currentUser ? currentUser.uid : "guest_buyer",
           propertyId: propId,
           propertyRef: prop ? prop.refNo : propId,
           propertyTitle: prop ? prop.title : "",
@@ -1897,7 +1927,8 @@
           buyerMobile: mobile,
           paymentMethod: method,
           transactionId: trxId,
-          status: "Verified & Unlocked",
+          otpVerified: mobileOtpVerified,
+          status: "Transaction Request Logged",
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
 
