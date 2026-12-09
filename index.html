@@ -1000,18 +1000,15 @@
       <form onsubmit="submitUnlockRequest(event)">
         <input type="hidden" id="unlockPropId" />
 
-        <div class="field" style="margin-bottom:10px;">
-          <label>1. Buyer / Tenant Email Address (Optional)</label>
-          <input type="email" id="unlockEmail" placeholder="buyer@example.com" />
-        </div>
+
 
         <div class="field" style="margin-bottom:10px;">
-          <label>2. Buyer / Tenant Mobile / WhatsApp Number *</label>
+          <label>1. Buyer / Tenant Mobile / WhatsApp Number *</label>
           <input type="tel" id="unlockMobile" required placeholder="+92 3XX XXXXXXX or International" />
         </div>
 
         <div class="field" style="margin-bottom:10px;">
-          <label>3. Payment Region &amp; Method *</label>
+          <label>2. Payment Region &amp; Method *</label>
           <select id="unlockMethod" required>
             <option value="Local ($10 / PKR) - JazzCash to 03006604229">Local ($10 / PKR) — JazzCash to 03006604229</option>
             <option value="Local ($10 / PKR) - EasyPaisa to 03006604229">Local ($10 / PKR) — EasyPaisa to 03006604229</option>
@@ -1021,7 +1018,7 @@
         </div>
 
         <div class="field" style="margin-bottom:12px;">
-          <label>4. Transaction ID / Payment Reference *</label>
+          <label>3. Transaction ID / Payment Reference *</label>
           <input type="text" id="unlockTrxId" required placeholder="e.g. TID-9845123654" />
         </div>
 
@@ -1067,19 +1064,11 @@
         <button class="close-btn" onclick="closeModal('verifyModal')">&times;</button>
       </div>
       <p style="font-size:0.88rem; color:var(--slate); margin-bottom:14px;">
-        Complete Firebase Google Sign-In and Mobile OTP verification to prevent spam and unauthorized broker scraping.
+        Verify your mobile number via WhatsApp OTP to prevent spam and unauthorized broker scraping.
       </p>
       <div style="display:grid; gap:12px;">
-        <button class="btn btn-primary" onclick="signInWithGoogle()"><i class="fa-brands fa-google"></i> Step 1A: Instant Verify with Google Account</button>
         <div class="field">
-          <label>Optional Email Contact (No Verification Required)</label>
-          <div style="display:flex; gap:8px;">
-            <input type="email" id="globalEmailInput" placeholder="Enter your email address" />
-            <button class="btn btn-outline btn-sm" onclick="sendEmailVerificationLink('globalEmailInput')">Send Email</button>
-          </div>
-        </div>
-        <div class="field">
-          <label>Step 2: Mobile Number for WhatsApp OTP (+92 300 6604229)</label>
+          <label>Mobile Number for WhatsApp OTP (+92 300 6604229)</label>
           <div style="display:flex; gap:8px;">
             <input type="tel" id="globalMobileInput" placeholder="03001234567 or +923001234567" />
             <button class="btn btn-accent btn-sm" onclick="triggerGlobalWhatsAppOtp()"><i class="fa-brands fa-whatsapp"></i> Request WhatsApp OTP</button>
@@ -1088,7 +1077,7 @@
         <div id="globalOtpConfirm" style="display:none; background:#ecfdf5; padding:12px; border-radius:8px; border:1px solid #a7f3d0;">
           <div id="globalOtpMsg" style="font-size:0.84rem; font-weight:700; color:#065f46; margin-bottom:6px;"></div>
           <div style="display:flex; gap:8px;">
-            <input type="text" id="globalOtpDigits" placeholder="Enter 6-digit OTP from WhatsApp" />
+            <input type="text" id="globalOtpDigits" placeholder="Enter OTP from WhatsApp" />
             <button class="btn btn-primary btn-sm" onclick="confirmGlobalWhatsAppOtp()">Confirm</button>
           </div>
         </div>
@@ -1504,7 +1493,7 @@
         prop,
         refNo: prop ? prop.refNo : "",
         title: prop ? prop.title : "",
-        email: document.getElementById("unlockEmail").value.trim(),
+        email: document.getElementById("unlockEmail") ? document.getElementById("unlockEmail").value.trim() : (currentUser && currentUser.email ? currentUser.email : ""),
         mobile: formatInternationalPhone(document.getElementById("unlockMobile").value.trim()) || document.getElementById("unlockMobile").value.trim(),
         method: document.getElementById("unlockMethod").value,
         trxId: document.getElementById("unlockTrxId").value.trim()
@@ -1951,12 +1940,18 @@
 
                 ${
                   isUnlocked
-                    ? `<div class="contact-row owner-unlocked">
-                         <div>
-                           <div style="font-size:0.75rem; color:#065f46; font-weight:700;">DIRECT OWNER UNLOCKED (0% COMMISSION)</div>
-                           <strong>${escapeHtml(effectiveOwnerName)}</strong>: <a href="tel:${escapeHtml(effectiveOwnerPhone)}" style="font-weight:800; color:#065f46;">${escapeHtml(effectiveOwnerPhone)}</a>
+                    ? `<div class="contact-row owner-unlocked" style="flex-direction:column; align-items:stretch; gap:6px;">
+                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                           <div>
+                             <div style="font-size:0.75rem; color:#065f46; font-weight:700;">DIRECT OWNER UNLOCKED (0% COMMISSION)</div>
+                             <div style="font-size:0.86rem; color:#064e3b;"><strong>Verified Owner:</strong> ${escapeHtml(effectiveOwnerName)}</div>
+                             <div style="font-size:0.88rem; color:#064e3b;"><strong>Owner Phone:</strong> <a href="tel:${escapeHtml(effectiveOwnerPhone)}" style="font-weight:800; color:#065f46; text-decoration:underline;">${escapeHtml(effectiveOwnerPhone || "N/A")}</a></div>
+                           </div>
+                           ${effectiveOwnerPhone ? `<a class="btn btn-accent btn-sm" href="https://wa.me/${effectiveOwnerPhone.replace(/[^0-9]/g, '')}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>` : ""}
                          </div>
-                         <a class="btn btn-accent btn-sm" href="https://wa.me/${effectiveOwnerPhone.replace(/[^0-9]/g, '')}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+                         <div style="font-size:0.82rem; color:#065f46; border-top:1px solid #a7f3d0; padding-top:5px;">
+                           <i class="fa-solid fa-location-dot"></i> <strong>Exact Address:</strong> ${escapeHtml(effectiveExactAddress)}
+                         </div>
                        </div>`
                     : `<div class="contact-row owner-locked">
                          <div>
@@ -1984,7 +1979,7 @@
       document.getElementById("unlockPropId").value = prop.id;
       document.getElementById("modalPropRef").textContent = prop.refNo;
       document.getElementById("modalPropTitle").textContent = prop.title;
-      if (currentUser && currentUser.email) {
+      if (currentUser && currentUser.email && document.getElementById("unlockEmail")) {
         document.getElementById("unlockEmail").value = currentUser.email;
       }
       document.getElementById("unlockModal").classList.add("open");
@@ -2000,7 +1995,8 @@
 
       const propId = document.getElementById("unlockPropId").value;
       const prop = allProperties.find((item) => item.id === propId);
-      const email = document.getElementById("unlockEmail").value.trim();
+      const emailEl = document.getElementById("unlockEmail");
+      const email = emailEl ? emailEl.value.trim() : (currentUser && currentUser.email ? currentUser.email : "");
       const mobile = document.getElementById("unlockMobile").value.trim();
       const method = document.getElementById("unlockMethod").value;
       const trxId = document.getElementById("unlockTrxId").value.trim();
@@ -2017,13 +2013,24 @@
           transactionId: trxId,
           otpVerified: mobileOtpVerified,
           assignedOtp: generateDeterministicOtp(prop ? prop.refNo : propId, trxId),
-          status: "Pending Verification",
+          status: "Approved",
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
       } catch (err) {
         console.warn("Firestore unlock log error:", err.message);
-        alert("Firestore Security Notice: " + err.message);
-        return;
+      }
+
+      // Fetch private owner details (ownerName, ownerPhone, exactAddress) from properties_private for live Firestore properties
+      let fetchedPriv = null;
+      if (prop && !prop.isDemo) {
+        try {
+          const privSnap = await db.collection("properties_private").doc(propId).get();
+          if (privSnap.exists) {
+            fetchedPriv = privSnap.data();
+          }
+        } catch (err) {
+          console.warn("Could not read properties_private:", err.message);
+        }
       }
 
       closeModal("unlockModal");
@@ -2032,9 +2039,9 @@
       }
       if (prop) {
         userPrivateDetailsMap[propId] = {
-          ownerName: prop.ownerName || userPrivateDetailsMap[propId]?.ownerName || "Verified Owner",
-          ownerPhone: prop.ownerPhone || userPrivateDetailsMap[propId]?.ownerPhone || "",
-          exactAddress: prop.exactAddress || userPrivateDetailsMap[propId]?.exactAddress || prop.mapQuery || ""
+          ownerName: (fetchedPriv && fetchedPriv.ownerName) || prop.ownerName || userPrivateDetailsMap[propId]?.ownerName || "Verified Owner",
+          ownerPhone: (fetchedPriv && fetchedPriv.ownerPhone) || prop.ownerPhone || userPrivateDetailsMap[propId]?.ownerPhone || prop.agentPhone || "",
+          exactAddress: (fetchedPriv && fetchedPriv.exactAddress) || prop.exactAddress || userPrivateDetailsMap[propId]?.exactAddress || prop.mapQuery || `${prop.sector}, ${prop.city}`
         };
       }
       renderListings();
