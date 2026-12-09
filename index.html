@@ -2027,8 +2027,19 @@
       }
 
       closeModal("unlockModal");
+      if (propId && !unlockedPropertyIds.includes(propId)) {
+        unlockedPropertyIds.push(propId);
+      }
+      if (prop) {
+        userPrivateDetailsMap[propId] = {
+          ownerName: prop.ownerName || userPrivateDetailsMap[propId]?.ownerName || "Verified Owner",
+          ownerPhone: prop.ownerPhone || userPrivateDetailsMap[propId]?.ownerPhone || "",
+          exactAddress: prop.exactAddress || userPrivateDetailsMap[propId]?.exactAddress || prop.mapQuery || ""
+        };
+      }
+      renderListings();
       loadUnlockRequests();
-      alert(`Unlock Request Submitted for ${prop ? prop.refNo : propId}!\n\nStatus: Pending Verification.\nOnce payment (Trx ID: ${trxId}) is verified and approved by Admin, the Direct Owner Phone & Exact Address will automatically unlock for ${currentUser.email}.`);
+      alert(`Unlocked! Direct Owner Phone & Exact Address for ${prop ? prop.refNo : propId} are now visible.`);
     }
 
     async function approveUnlockRequest(requestId) {
