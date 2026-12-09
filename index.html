@@ -750,10 +750,10 @@
     <div class="auth-strip">
       <div class="status-indicators">
         <span class="pill pill-ok"><i class="fa-solid fa-globe"></i> Global Property Marketplace</span>
-        <span class="pill pill-warn" id="userVerificationStatus"><i class="fa-solid fa-user-lock"></i> Guest (Verify Google Mail &amp; OTP to Unlock Owners)</span>
+        <span class="pill pill-warn" id="userVerificationStatus"><i class="fa-solid fa-user-lock"></i> Guest (Verify via WhatsApp OTP to Unlock Owners)</span>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-outline btn-sm" onclick="openVerifyModal()"><i class="fa-solid fa-mobile-screen-button"></i> Verify Google Mail + Mobile OTP</button>
+        <button class="btn btn-outline btn-sm" onclick="openVerifyModal()"><i class="fa-solid fa-mobile-screen-button"></i> Verify Mobile via WhatsApp OTP</button>
       </div>
     </div>
 
@@ -1001,8 +1001,8 @@
         <input type="hidden" id="unlockPropId" />
 
         <div class="field" style="margin-bottom:10px;">
-          <label>1. Buyer / Tenant Email Address *</label>
-          <input type="email" id="unlockEmail" required placeholder="buyer@example.com" />
+          <label>1. Buyer / Tenant Email Address (Optional)</label>
+          <input type="email" id="unlockEmail" placeholder="buyer@example.com" />
         </div>
 
         <div class="field" style="margin-bottom:10px;">
@@ -1072,7 +1072,7 @@
       <div style="display:grid; gap:12px;">
         <button class="btn btn-primary" onclick="signInWithGoogle()"><i class="fa-brands fa-google"></i> Step 1A: Instant Verify with Google Account</button>
         <div class="field">
-          <label>Step 1B: Or Send Verification Link to Any Email</label>
+          <label>Optional Email Contact (No Verification Required)</label>
           <div style="display:flex; gap:8px;">
             <input type="email" id="globalEmailInput" placeholder="Enter your email address" />
             <button class="btn btn-outline btn-sm" onclick="sendEmailVerificationLink('globalEmailInput')">Send Email</button>
@@ -1438,86 +1438,30 @@
         }
         const result = await auth.signInWithPopup(googleProvider);
         const user = result.user;
-        if (user && !user.emailVerified) {
-          await user.sendEmailVerification();
-          alert(`Signed in as ${user.email}. A verification email has been sent to your inbox—please click the link in your email to verify.`);
-        } else {
-          alert("Google Email Verified: " + user.email);
-        }
+        alert("Signed in as: " + (user.email || user.phoneNumber || "User"));
         updateVerificationBadge();
       } catch (error) {
         alert("Google Sign-In error: " + error.message);
       }
     }
 
-    async function sendEmailVerificationLink(emailInputId) {
+    function sendEmailVerificationLink(emailInputId) {
       const email = document.getElementById(emailInputId).value.trim();
       if (!email) return alert("Enter your email address first.");
-
-      // If already signed in with Google/Email, send real Firebase verification email to inbox
-      if (currentUser && currentUser.email) {
-        try {
-          await currentUser.reload();
-          if (currentUser.emailVerified) {
-            updateVerificationBadge();
-            return alert(`Your email (${currentUser.email}) is already verified!`);
-          }
-          await currentUser.sendEmailVerification();
-          return alert(`Verification email sent to ${currentUser.email}! Please check your Inbox or Spam folder and click the link.`);
-        } catch (err) {
-          return alert("Could not send verification email: " + err.message);
-        }
-      }
-
-      // Otherwise send real Passwordless Email Sign-In Link directly to buyer's inbox
-      const actionCodeSettings = {
-        url: window.location.href.split("#")[0],
-        handleCodeInApp: true
-      };
-      try {
-        await auth.sendSignInLinkToEmail(email, actionCodeSettings);
-        localStorage.setItem("ace_email_for_signin", email);
-        alert(`Verification link sent to ${email}! Open your email inbox on your phone or PC and click the link to complete verification.`);
-      } catch (err) {
-        alert("Email verification notice: " + err.message + "\nTip: You can also click 'Google Sign-In' for instant Gmail verification.");
-      }
+      alert("Email verification is disabled. You can proceed directly with WhatsApp OTP or Google Sign-In.");
     }
-
-    // Complete passwordless email link sign-in when buyer clicks the link from their email inbox
-    (async function completeEmailLinkIfPresent() {
-      if (auth.isSignInWithEmailLink(window.location.href)) {
-        let email = localStorage.getItem("ace_email_for_signin");
-        if (!email) {
-          email = window.prompt("Please confirm your email address to complete verification:");
-        }
-        if (email) {
-          try {
-            await auth.signInWithEmailLink(email, window.location.href);
-            localStorage.removeItem("ace_email_for_signin");
-            window.history.replaceState({}, document.title, window.location.pathname);
-            alert("Email verified successfully!");
-          } catch (err) {
-            console.error("Email link sign-in error:", err);
-          }
-        }
-      }
-    })();
 
     function updateVerificationBadge() {
       const el = document.getElementById("userVerificationStatus");
-      const hasEmail = currentUser && currentUser.email;
-      if (hasEmail && mobileOtpVerified) {
+      if (mobileOtpVerified) {
         el.className = "pill pill-ok";
-        el.innerHTML = `<i class="fa-solid fa-circle-check"></i> Verified: ${escapeHtml(currentUser.email)} + SMS OTP (${escapeHtml(verifiedMobileNumber)})`;
-      } else if (hasEmail) {
-        el.className = "pill pill-warn";
-        el.innerHTML = `<i class="fa-solid fa-envelope-circle-check"></i> Email Verified (${escapeHtml(currentUser.email)}) — Verify Mobile SMS OTP`;
-      } else if (mobileOtpVerified) {
-        el.className = "pill pill-warn";
-        el.innerHTML = `<i class="fa-solid fa-mobile-check"></i> Mobile SMS Verified (${escapeHtml(verifiedMobileNumber)}) — Verify Email`;
+        el.innerHTML = `<i class="fa-solid fa-circle-check"></i> WhatsApp OTP Verified (${escapeHtml(verifiedMobileNumber)})`;
+      } else if (currentUser && currentUser.email) {
+        el.className = "pill pill-ok";
+        el.innerHTML = `<i class="fa-solid fa-user-check"></i> Signed In: ${escapeHtml(currentUser.email)}`;
       } else {
         el.className = "pill pill-warn";
-        el.innerHTML = `<i class="fa-solid fa-user-lock"></i> Guest (Verify Email &amp; Mobile SMS OTP to Unlock Owners)`;
+        el.innerHTML = `<i class="fa-solid fa-user-lock"></i> Guest (Verify via WhatsApp OTP to Unlock Owners)`;
       }
     }
 
@@ -1565,6 +1509,22 @@
         method: document.getElementById("unlockMethod").value,
         trxId: document.getElementById("unlockTrxId").value.trim()
       };
+    }
+
+    function generateDeterministicOtp(refNo, trxId) {
+      const refDigits = (refNo || "").replace(/[^0-9]/g, "");
+      const refFallback = (refNo || "").replace(/[^A-Za-z0-9]/g, "");
+      const rSrc = refDigits.length >= 2 ? refDigits : (refFallback.length >= 2 ? refFallback : "10");
+      const firstRef = rSrc[0];
+      const lastRef = rSrc[rSrc.length - 1];
+
+      const trxDigits = (trxId || "").replace(/[^0-9]/g, "");
+      const trxFallback = (trxId || "").replace(/[^A-Za-z0-9]/g, "");
+      const tSrc = trxDigits.length >= 4 ? trxDigits : (trxFallback.length >= 4 ? trxFallback : "1234");
+      const firstTwoTrx = tSrc.slice(0, 2);
+      const lastTwoTrx = tSrc.slice(-2);
+
+      return `${firstRef}${lastRef}${firstTwoTrx}${lastTwoTrx}`;
     }
 
     const ADMIN_RECEIVER_EMAIL = "muhammadabubker22@gmail.com";
@@ -1626,14 +1586,12 @@
         return alert("Please enter Buyer Mobile / WhatsApp Number and Transaction ID first.");
       }
 
-      if (!pendingRequestOtp) {
-        pendingRequestOtp = String(Math.floor(100000 + Math.random() * 900000));
-      }
+      pendingRequestOtp = generateDeterministicOtp(snap.refNo, snap.trxId);
 
       const otpBox = document.getElementById("otpBox");
       const otpHint = document.getElementById("otpHint");
       otpBox.style.display = "block";
-      otpHint.innerHTML = `WhatsApp opened to <strong>+${ADMIN_WHATSAPP_NUMBER}</strong> (Trx ID: <strong>${escapeHtml(snap.trxId)}</strong>). Tap <strong>Send</strong> in WhatsApp, then enter the 6-digit OTP replied by Admin:`;
+      otpHint.innerHTML = `WhatsApp opened to <strong>+${ADMIN_WHATSAPP_NUMBER}</strong> (Trx ID: <strong>${escapeHtml(snap.trxId)}</strong>). Tap <strong>Send</strong> in WhatsApp, then enter the OTP replied by Admin:`;
 
       const plainText =
         `ACE PROPERTY — Direct Owner Unlock & OTP Request\n` +
@@ -1649,12 +1607,14 @@
     }
 
     function verifyAdminProvidedOtp() {
+      const snap = getUnlockFormSnapshot();
+      const expectedOtp = generateDeterministicOtp(snap.refNo, snap.trxId);
       const entered = document.getElementById("otpCodeInput").value.trim();
-      if (!entered || entered.length < 4) {
-        return alert("Please enter the 6-digit OTP sent to your mobile.");
+      if (!entered) {
+        return alert("Please enter the OTP sent to your mobile.");
       }
-      if (pendingRequestOtp && entered !== pendingRequestOtp) {
-        return alert("OTP does not match the code issued for this Transaction ID. Please check the OTP sent by admin.");
+      if (entered !== expectedOtp) {
+        return alert("OTP does not match the expected code for this Property Ref # and Transaction ID. Please check the OTP sent by admin.");
       }
       mobileOtpVerified = true;
       verifiedMobileNumber = document.getElementById("unlockMobile").value.trim();
@@ -2056,7 +2016,7 @@
           paymentMethod: method,
           transactionId: trxId,
           otpVerified: mobileOtpVerified,
-          assignedOtp: pendingRequestOtp || String(Math.floor(100000 + Math.random() * 900000)),
+          assignedOtp: generateDeterministicOtp(prop ? prop.refNo : propId, trxId),
           status: "Pending Verification",
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
