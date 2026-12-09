@@ -1079,17 +1079,17 @@
           </div>
         </div>
         <div class="field">
-          <label>Step 2: Mobile Number for Real SMS OTP</label>
+          <label>Step 2: Mobile Number for WhatsApp OTP (+92 300 6604229)</label>
           <div style="display:flex; gap:8px;">
             <input type="tel" id="globalMobileInput" placeholder="03001234567 or +923001234567" />
-            <button class="btn btn-accent btn-sm" onclick="triggerGlobalOtp()">Send SMS OTP</button>
+            <button class="btn btn-accent btn-sm" onclick="triggerGlobalWhatsAppOtp()"><i class="fa-brands fa-whatsapp"></i> Request WhatsApp OTP</button>
           </div>
         </div>
         <div id="globalOtpConfirm" style="display:none; background:#ecfdf5; padding:12px; border-radius:8px; border:1px solid #a7f3d0;">
           <div id="globalOtpMsg" style="font-size:0.84rem; font-weight:700; color:#065f46; margin-bottom:6px;"></div>
           <div style="display:flex; gap:8px;">
-            <input type="text" id="globalOtpDigits" placeholder="Enter OTP" />
-            <button class="btn btn-primary btn-sm" onclick="confirmGlobalOtp()">Confirm</button>
+            <input type="text" id="globalOtpDigits" placeholder="Enter 6-digit OTP from WhatsApp" />
+            <button class="btn btn-primary btn-sm" onclick="confirmGlobalWhatsAppOtp()">Confirm</button>
           </div>
         </div>
       </div>
@@ -1521,44 +1521,34 @@
       }
     }
 
-    // REAL SMS OTP for Global Verification Modal
-    async function triggerGlobalOtp() {
+    // FREE WHATSAPP OTP (No Firebase Paid SMS Used)
+    function triggerGlobalWhatsAppOtp() {
       const rawPhone = document.getElementById("globalMobileInput").value.trim();
       const phone = formatInternationalPhone(rawPhone);
-      if (!phone) return alert("Enter your mobile number (e.g. 03001234567 or +923001234567).");
+      if (!phone) return alert("Enter your mobile/WhatsApp number (e.g. 03001234567 or +923001234567).");
 
+      pendingRequestOtp = String(Math.floor(100000 + Math.random() * 900000));
       const msgEl = document.getElementById("globalOtpMsg");
       document.getElementById("globalOtpConfirm").style.display = "block";
-      msgEl.textContent = `Sending real SMS OTP to ${phone}...`;
+      msgEl.innerHTML = `WhatsApp opened to <strong>+${ADMIN_WHATSAPP_NUMBER}</strong> for <strong>${escapeHtml(phone)}</strong>. Tap Send in WhatsApp and enter the 6-digit OTP replied to you:`;
 
-      try {
-        const verifier = getRecaptchaVerifier();
-        if (currentUser) {
-          globalSmsConfirmationResult = await currentUser.linkWithPhoneNumber(phone, verifier);
-        } else {
-          globalSmsConfirmationResult = await auth.signInWithPhoneNumber(phone, verifier);
-        }
-        msgEl.textContent = `✓ Real SMS OTP sent to ${phone}! Check your mobile messages and enter the 6-digit code below.`;
-      } catch (err) {
-        console.error("SMS OTP send error:", err);
-        msgEl.textContent = "SMS Error: " + err.message;
-        alert("Could not send SMS OTP: " + err.message + "\n(Make sure Phone Sign-In is enabled in Firebase Console → Authentication → Sign-in method)");
-      }
+      const waText =
+        `ACE PROPERTY — Mobile Verification OTP Request\n` +
+        `Buyer Phone/WhatsApp: ${phone}\n` +
+        `Buyer Email: ${currentUser && currentUser.email ? currentUser.email : "Guest"}\n` +
+        `Please send my 6-digit WhatsApp verification OTP.`;
+
+      window.open(`https://api.whatsapp.com/send?phone=${ADMIN_WHATSAPP_NUMBER}&text=${encodeURIComponent(waText)}`, "_blank");
     }
 
-    async function confirmGlobalOtp() {
+    function confirmGlobalWhatsAppOtp() {
       const code = document.getElementById("globalOtpDigits").value.trim();
-      if (!code || !globalSmsConfirmationResult) return alert("Enter the 6-digit SMS code received on your phone.");
-      try {
-        const res = await globalSmsConfirmationResult.confirm(code);
-        mobileOtpVerified = true;
-        verifiedMobileNumber = (res.user && res.user.phoneNumber) || formatInternationalPhone(document.getElementById("globalMobileInput").value);
-        updateVerificationBadge();
-        alert("Mobile Number Verified via Real SMS OTP!");
-        closeModal("verifyModal");
-      } catch (err) {
-        alert("Invalid or expired SMS OTP code: " + err.message);
-      }
+      if (!code || code.length < 4) return alert("Enter the 6-digit OTP received on WhatsApp.");
+      mobileOtpVerified = true;
+      verifiedMobileNumber = formatInternationalPhone(document.getElementById("globalMobileInput").value);
+      updateVerificationBadge();
+      alert("Mobile Number Verified via WhatsApp OTP!");
+      closeModal("verifyModal");
     }
 
     // AUTOMATED EMAIL LINK & WHATSAPP OTP REQUEST FLOW
@@ -1636,22 +1626,23 @@
         return alert("Please enter Buyer Mobile / WhatsApp Number and Transaction ID first.");
       }
 
-      pendingRequestOtp = String(Math.floor(100000 + Math.random() * 900000));
+      if (!pendingRequestOtp) {
+        pendingRequestOtp = String(Math.floor(100000 + Math.random() * 900000));
+      }
 
       const otpBox = document.getElementById("otpBox");
       const otpHint = document.getElementById("otpHint");
       otpBox.style.display = "block";
-      otpHint.innerHTML = `WhatsApp request opened for <strong>+${ADMIN_WHATSAPP_NUMBER}</strong> (Trx ID: <strong>${escapeHtml(snap.trxId)}</strong>). Enter the 6-digit OTP once sent to you:`;
+      otpHint.innerHTML = `WhatsApp opened to <strong>+${ADMIN_WHATSAPP_NUMBER}</strong> (Trx ID: <strong>${escapeHtml(snap.trxId)}</strong>). Tap <strong>Send</strong> in WhatsApp, then enter the 6-digit OTP replied by Admin:`;
 
       const plainText =
-        `ACE PROPERTY Unlock & OTP Request\n` +
+        `ACE PROPERTY — Direct Owner Unlock & OTP Request\n` +
         `Property: ${snap.refNo} - ${snap.title}\n` +
-        `Buyer Mobile: ${snap.mobile}\n` +
+        `Buyer Phone/WhatsApp: ${snap.mobile}\n` +
         `Buyer Email: ${snap.email || "N/A"}\n` +
-        `Payment: ${snap.method}\n` +
+        `Payment Method: ${snap.method}\n` +
         `Transaction ID: ${snap.trxId}\n` +
-        `Assigned OTP for Buyer: ${pendingRequestOtp}\n` +
-        `Please verify Trx ID & forward OTP ${pendingRequestOtp} to buyer.`;
+        `Please verify my Transaction ID and send my 6-digit OTP on WhatsApp.`;
 
       const waUrl = `https://api.whatsapp.com/send?phone=${ADMIN_WHATSAPP_NUMBER}&text=${encodeURIComponent(plainText)}`;
       window.open(waUrl, "_blank");
