@@ -1024,21 +1024,14 @@
 
         <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:14px;">
           <div style="font-size:0.82rem; font-weight:700; color:var(--dark); margin-bottom:8px;">
-            Choose How Buyer Sends Transaction ID Request:
+            Send Transaction ID &amp; Request WhatsApp OTP:
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <button type="button" class="btn btn-primary btn-sm" onclick="sendAutomatedEmailRequest()">
-              <i class="fa-solid fa-envelope-open-text"></i> Email Trx Request
-            </button>
-            <button type="button" class="btn btn-accent btn-sm" onclick="sendAutomatedWhatsAppOtpRequest()">
-              <i class="fa-brands fa-whatsapp"></i> WhatsApp + OTP Request
-            </button>
-          </div>
+          <button type="button" class="btn btn-accent btn-sm" style="width:100%;" onclick="sendAutomatedWhatsAppOtpRequest()">
+            <i class="fa-brands fa-whatsapp"></i> WhatsApp + OTP Request
+          </button>
           <small style="display:block; color:var(--muted); font-size:0.76rem; margin-top:6px;">
-            <strong>Email:</strong> Sends Transaction ID request to <code>muhammadabubker22@gmail.com</code> so you verify and reply to the buyer.<br/>
             <strong>WhatsApp:</strong> Opens WhatsApp to <code>+92 300 6604229</code> (tap <strong>Send</strong> inside WhatsApp) so you can send the OTP to the buyer.
           </small>
-          <div id="requestDeliveryStatus" style="display:none; margin-top:8px; padding:8px 10px; border-radius:8px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; font-size:0.8rem;"></div>
         </div>
 
         <div id="otpBox" style="display:none; margin-bottom:12px; background:#ecfdf5; padding:10px; border-radius:8px; border:1px solid #a7f3d0;">
@@ -1323,11 +1316,34 @@
       return recaptchaVerifierInstance;
     }
 
+    function loadUserLocalUnlocks(uid) {
+      if (!uid) return { ids: [], details: {} };
+      try {
+        const raw = localStorage.getItem("ace_user_unlocks_" + uid);
+        if (!raw) return { ids: [], details: {} };
+        const parsed = JSON.parse(raw);
+        return {
+          ids: Array.isArray(parsed.ids) ? parsed.ids : [],
+          details: parsed.details && typeof parsed.details === "object" ? parsed.details : {}
+        };
+      } catch (e) {
+        return { ids: [], details: {} };
+      }
+    }
+
+    function saveUserLocalUnlocks(uid, ids, details) {
+      if (!uid) return;
+      try {
+        localStorage.setItem("ace_user_unlocks_" + uid, JSON.stringify({ ids, details }));
+      } catch (e) {}
+    }
+
     auth.onAuthStateChanged((user) => {
       currentUser = user;
-      // Immediately clear per-account unlock state whenever auth changes or signs out
-      unlockedPropertyIds = [];
-      userPrivateDetailsMap = {};
+      // Load per-account unlock state for this user (or clear on sign-out)
+      const cached = user ? loadUserLocalUnlocks(user.uid) : { ids: [], details: {} };
+      unlockedPropertyIds = cached.ids;
+      userPrivateDetailsMap = cached.details;
       if (unlockRequestsUnsubscribe) {
         unlockRequestsUnsubscribe();
         unlockRequestsUnsubscribe = null;
@@ -1346,6 +1362,7 @@
           mobileOtpVerified = true;
           verifiedMobileNumber = user.phoneNumber;
         }
+        renderListings();
         subscribeToUserApprovedUnlocks(user);
       } else {
         btn.innerHTML = `<i class="fa-brands fa-google"></i> Google Sign-In`;
@@ -1382,7 +1399,12 @@
               }
             }
           }
-          unlockedPropertyIds = approvedIds;
+          approvedIds.forEach((id) => {
+            if (!unlockedPropertyIds.includes(id)) unlockedPropertyIds.push(id);
+          });
+          if (currentUser) {
+            saveUserLocalUnlocks(currentUser.uid, unlockedPropertyIds, userPrivateDetailsMap);
+          }
           renderListings();
         }, (err) => {
           console.warn("Approved unlocks listener:", err.message);
@@ -1680,6 +1702,7 @@
           time: document.getElementById("pTime").value.trim() || "Immediate",
           city: document.getElementById("pCity").value.trim(),
           sector: document.getElementById("pSector").value.trim(),
+          exactAddress: document.getElementById("pExactAddress").value.trim(),
           road: document.getElementById("pRoad").value,
           approach: document.getElementById("pApproach").value.trim() || "Standard Road",
           mapQuery: extractGoogleMapLocation(document.getElementById("pMapQuery").value),
@@ -1694,6 +1717,8 @@
           qualities,
           description: document.getElementById("pDescription").value.trim(),
           agentPhone: document.getElementById("pAgentPhone").value.trim(),
+          ownerName: document.getElementById("pOwnerName").value.trim(),
+          ownerPhone: document.getElementById("pOwnerPhone").value.trim(),
           imageUrl: uploaded.secureUrl,
           imagePublicId: uploaded.publicId,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -1874,9 +1899,9 @@
         const isOwnListing = Boolean(currentUser && p.ownerUid && p.ownerUid === currentUser.uid);
         const isUnlocked = Boolean(currentUser && (unlockedPropertyIds.includes(p.id) || isOwnListing));
         const priv = isUnlocked ? (userPrivateDetailsMap[p.id] || {}) : {};
-        const effectiveExactAddress = priv.exactAddress || p.exactAddress || p.mapQuery;
-        const effectiveOwnerName = priv.ownerName || p.ownerName || "Verified Owner";
-        const effectiveOwnerPhone = priv.ownerPhone || p.ownerPhone || "";
+        const effectiveExactAddress = priv.exactAddress || p.exactAddress || p.mapQuery || `${p.sector}, ${p.city}`;
+        const effectiveOwnerName = priv.ownerName || p.ownerName || "Property Owner";
+        const effectiveOwnerPhone = priv.ownerPhone || p.ownerPhone || p.agentPhone || "+92 300 6604229";
         const mapSearch = encodeURIComponent(isUnlocked ? effectiveExactAddress : (p.sector + ", " + p.city));
         const mapSrc = `https://maps.google.com/maps?q=${mapSearch}&t=&z=${isUnlocked ? 16 : 13}&ie=UTF8&iwloc=&output=embed`;
 
@@ -2039,10 +2064,13 @@
       }
       if (prop) {
         userPrivateDetailsMap[propId] = {
-          ownerName: (fetchedPriv && fetchedPriv.ownerName) || prop.ownerName || userPrivateDetailsMap[propId]?.ownerName || "Verified Owner",
-          ownerPhone: (fetchedPriv && fetchedPriv.ownerPhone) || prop.ownerPhone || userPrivateDetailsMap[propId]?.ownerPhone || prop.agentPhone || "",
+          ownerName: (fetchedPriv && fetchedPriv.ownerName) || prop.ownerName || userPrivateDetailsMap[propId]?.ownerName || "Property Owner",
+          ownerPhone: (fetchedPriv && fetchedPriv.ownerPhone) || prop.ownerPhone || userPrivateDetailsMap[propId]?.ownerPhone || prop.agentPhone || "+92 300 6604229",
           exactAddress: (fetchedPriv && fetchedPriv.exactAddress) || prop.exactAddress || userPrivateDetailsMap[propId]?.exactAddress || prop.mapQuery || `${prop.sector}, ${prop.city}`
         };
+      }
+      if (currentUser) {
+        saveUserLocalUnlocks(currentUser.uid, unlockedPropertyIds, userPrivateDetailsMap);
       }
       renderListings();
       loadUnlockRequests();
