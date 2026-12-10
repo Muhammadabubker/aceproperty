@@ -2382,11 +2382,6 @@
 
         closeModal("unlockModal");
         loadUnlockRequests();
-        alert(
-          `Unlock Request Submitted (${prop ? prop.refNo : propId})!\n\n` +
-          `Status: Pending Verification.\n` +
-          `Once Admin verifies your Transaction ID (${trxId}), the Direct Owner's phone number and exact address will automatically unlock on your account.`
-        );
       } catch (err) {
         console.error("Firestore unlock request error:", err);
         alert("Could not submit unlock request: " + err.message);
