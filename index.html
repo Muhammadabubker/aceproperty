@@ -688,7 +688,7 @@
 
       <div class="policy-box">
         <i class="fa-solid fa-shield-halved"></i>
-        Every listing displays the <strong>Agent/Reference Number</strong> publicly, while the <strong>Direct Owner's Phone Number &amp; Exact Address</strong> remain hidden to prevent unauthorized broker interference. Pay a short fee of <strong>$10 (or equivalent PKR)</strong> locally via <strong>JazzCash, EasyPaisa, or SadaPay to 03006604229</strong> (or <strong>$25 Foreign</strong>) and verify via <strong>Firebase Google Mail and Mobile OTP</strong> to unlock Direct Owner Contact globally.
+        Every listing displays the <strong>Agent/Reference Number</strong> publicly, while the <strong>Direct Owner's Phone Number &amp; Exact Address</strong> remain hidden to prevent unauthorized broker interference. Pay a short fee of <strong>$10 (or equivalent PKR)</strong> locally via <strong>JazzCash, EasyPaisa, or SadaPay to 03006604229</strong> (or <strong>$25 Foreign</strong>) and verify via <strong>WhatsApp Mobile OTP</strong> to unlock Direct Owner Contact globally.
       </div>
 
       <!-- Search Bar -->
@@ -970,7 +970,7 @@
       <div class="form-card">
         <h2 style="font-size:1.35rem; margin-bottom:6px;">Payment &amp; Direct Owner Unlock Verification Desk</h2>
         <p style="color:var(--muted); font-size:0.9rem; margin-bottom:18px;">
-          Buyers &amp; tenants submit their <strong>$10 Local (JazzCash / EasyPaisa / SadaPay to 03006604229)</strong> or <strong>$25 Foreign</strong> Transaction ID along with Firebase Google Email &amp; Mobile OTP verification. Approved unlock requests are synced in Firestore under <code>unlock_requests</code>.
+          Buyers &amp; tenants submit their <strong>$10 Local (JazzCash / EasyPaisa / SadaPay to 03006604229)</strong> or <strong>$25 Foreign</strong> Transaction ID along with WhatsApp Mobile OTP verification. Approved unlock requests are synced in Firestore under <code>unlock_requests</code>.
         </p>
         <div id="unlockRequestsList" style="display:grid; gap:12px;"></div>
       </div>
@@ -978,7 +978,7 @@
 
   </main>
 
-  <!-- MODAL 1: UNLOCK DIRECT OWNER CONTACT (EMAIL & WHATSAPP TRANSACTION REQUESTS) -->
+  <!-- MODAL 1: UNLOCK DIRECT OWNER CONTACT (WHATSAPP OTP TRANSACTION REQUESTS) -->
   <div class="modal-backdrop" id="unlockModal">
     <div class="modal">
       <div class="modal-header">
@@ -1049,7 +1049,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: GOOGLE MAIL + MOBILE OTP VERIFICATION -->
+  <!-- MODAL 2: WHATSAPP MOBILE OTP VERIFICATION -->
   <div class="modal-backdrop" id="verifyModal">
     <div class="modal">
       <div class="modal-header">
@@ -1112,7 +1112,7 @@
       <div>
         <h4>Direct Unlock Payments</h4>
         <p>Local Pakistan: <strong>$10 (or equivalent PKR)</strong> via JazzCash, EasyPaisa, or SadaPay to <strong>03006604229</strong>.</p>
-        <p style="margin-top:6px;">International / Global: <strong>$25 USD</strong> + Firebase Google Mail &amp; Mobile OTP Verification.</p>
+        <p style="margin-top:6px;">International / Global: <strong>$25 USD</strong> + WhatsApp Mobile OTP Verification.</p>
       </div>
       <div>
         <h4>Global Portal</h4>
@@ -1838,12 +1838,6 @@
       }
     }
 
-    function sendEmailVerificationLink(emailInputId) {
-      const email = document.getElementById(emailInputId).value.trim();
-      if (!email) return alert("Enter your email address first.");
-      alert("Email verification is disabled. You can proceed directly with WhatsApp OTP or Google Sign-In.");
-    }
-
     function updateVerificationBadge() {
       const el = document.getElementById("userVerificationStatus");
       if (mobileOtpVerified) {
@@ -1897,7 +1891,7 @@
         prop,
         refNo: prop ? prop.refNo : "",
         title: prop ? prop.title : "",
-        email: document.getElementById("unlockEmail") ? document.getElementById("unlockEmail").value.trim() : (currentUser && currentUser.email ? currentUser.email : ""),
+
         mobile: formatInternationalPhone(document.getElementById("unlockMobile").value.trim()) || document.getElementById("unlockMobile").value.trim(),
         method: document.getElementById("unlockMethod").value,
         trxId: document.getElementById("unlockTrxId").value.trim()
@@ -1924,55 +1918,6 @@
     const ADMIN_WHATSAPP_NUMBER = "923006604229";
     let pendingRequestOtp = "";
 
-    async function sendAutomatedEmailRequest() {
-      const snap = getUnlockFormSnapshot();
-      if (!snap.email || !snap.trxId) {
-        return alert("Please enter Buyer Email Address and Transaction ID first.");
-      }
-
-      const statusBanner = document.getElementById("requestDeliveryStatus");
-      statusBanner.style.display = "block";
-      statusBanner.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Sending email request directly to <strong>${ADMIN_RECEIVER_EMAIL}</strong>...`;
-
-      try {
-        const res = await fetch(`https://formsubmit.co/ajax/${ADMIN_RECEIVER_EMAIL}`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-          },
-          body: JSON.stringify({
-            _subject: `ACE PROPERTY Unlock Request [${snap.refNo}] - Trx ID: ${snap.trxId}`,
-            _replyto: snap.email,
-            _template: "table",
-            Property_Ref: `${snap.refNo} - ${snap.title}`,
-            Buyer_Email: snap.email,
-            Buyer_Mobile: snap.mobile || "Not provided",
-            Payment_Method: snap.method,
-            Transaction_ID: snap.trxId
-          })
-        });
-        const data = await res.json();
-        if (res.ok && (data.success === "true" || data.success === true)) {
-          statusBanner.innerHTML = `✓ Email request sent to <strong>${ADMIN_RECEIVER_EMAIL}</strong>! (Note: On your very first test, check <strong>muhammadabubker22@gmail.com</strong> Inbox/Spam and click "Activate FormSubmit" once).`;
-        } else {
-          throw new Error(data.message || "FormSubmit activation pending");
-        }
-      } catch (err) {
-        const subject = encodeURIComponent(`ACE PROPERTY Unlock Request [${snap.refNo}] - Trx ID: ${snap.trxId}`);
-        const body = encodeURIComponent(
-          `Hello ACE PROPERTY,\n\nPlease verify my Transaction ID and reply to my email (${snap.email}) with the Direct Owner details.\n\n` +
-          `Property Ref: ${snap.refNo} (${snap.title})\n` +
-          `Buyer Email: ${snap.email}\n` +
-          `Buyer Mobile: ${snap.mobile || "N/A"}\n` +
-          `Payment Method: ${snap.method}\n` +
-          `Transaction ID: ${snap.trxId}`
-        );
-        statusBanner.innerHTML = `Opening your email app to send Transaction ID <strong>${escapeHtml(snap.trxId)}</strong> to <strong>${ADMIN_RECEIVER_EMAIL}</strong>...`;
-        window.location.href = `mailto:${ADMIN_RECEIVER_EMAIL}?subject=${subject}&body=${body}`;
-      }
-    }
-
     function sendAutomatedWhatsAppOtpRequest() {
       const snap = getUnlockFormSnapshot();
       if (!snap.mobile || !snap.trxId) {
@@ -1990,7 +1935,6 @@
         `ACE PROPERTY — Direct Owner Unlock & OTP Request\n` +
         `Property: ${snap.refNo} - ${snap.title}\n` +
         `Buyer Phone/WhatsApp: ${snap.mobile}\n` +
-        `Buyer Email: ${snap.email || "N/A"}\n` +
         `Payment Method: ${snap.method}\n` +
         `Transaction ID: ${snap.trxId}\n` +
         `Please verify my Transaction ID and send my 6-digit OTP on WhatsApp.`;
