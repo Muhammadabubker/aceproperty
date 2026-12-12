@@ -2021,7 +2021,7 @@
     // =========================================================
     function subscribeToProperties() {
       db.collection("properties_public")
-        .orderBy("createdAt", "desc")
+        .orderBy("createdAt.seconds")
         .onSnapshot(
           (snapshot) => {
             const cloudDocs = snapshot.docs.map((doc) => ({
