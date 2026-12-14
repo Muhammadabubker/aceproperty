@@ -1202,7 +1202,9 @@
     let authModalMode = "login";
     let pendingRequestOtp = "";
  
-  function generateAceOtp(propRef, trxId) {
+  function generateDeterministicOtp(refNo, trxId) {
+      return generateAceOtp(refNo, trxId);
+    }
   const refClean = String(propRef || "").trim().toUpperCase();
   const trxClean = String(trxId || "").replace(/[^A-Z0-9]/gi, "").toUpperCase();
 
