@@ -1201,22 +1201,25 @@
     let unlockRequestsUnsubscribe = null;
     let authModalMode = "login";
     let pendingRequestOtp = "";
- 
-  function generateDeterministicOtp(refNo, trxId) {
+
+    function generateAceOtp(propRef, trxId) {
+      const refClean = String(propRef || "").trim().toUpperCase();
+      const trxClean = String(trxId || "").replace(/[^A-Z0-9]/gi, "").toUpperCase();
+
+      const refFirst = refClean ? refClean.charAt(0) : "";
+      const refLast = refClean ? refClean.charAt(refClean.length - 1) : "";
+
+      const trxFirst = trxClean.charAt(0) || "";
+      const trxFourth = trxClean.charAt(3) || "";
+      const trxLastTwo = trxClean.length >= 2 ? trxClean.slice(-2) : trxClean;
+
+      return `${refFirst}${refLast}${trxFirst}${trxFourth}${trxLastTwo}`;
+    }
+
+    function generateDeterministicOtp(refNo, trxId) {
       return generateAceOtp(refNo, trxId);
     }
-  const refClean = String(propRef || "").trim().toUpperCase();
-  const trxClean = String(trxId || "").replace(/[^A-Z0-9]/gi, "").toUpperCase();
 
-  const refFirst = refClean ? refClean.charAt(0) : "";
-  const refLast = refClean ? refClean.charAt(refClean.length - 1) : "";
-
-  const trxFirst = trxClean.charAt(0) || "";
-  const trxFourth = trxClean.charAt(3) || "";
-  const trxLastTwo = trxClean.length >= 2 ? trxClean.slice(-2) : trxClean;
-
-  return `${refFirst}${refLast}${trxFirst}${trxFourth}${trxLastTwo}`;
-}
     function persistUnlockedState() {
       localStorage.setItem("ace_unlocked_props", JSON.stringify(unlockedPropertyIds));
       localStorage.setItem("ace_priv_vault", JSON.stringify(userPrivateDetailsMap));
@@ -1866,22 +1869,6 @@
         method: document.getElementById("unlockMethod").value,
         trxId: document.getElementById("unlockTrxId").value.trim()
       };
-    }
-
-    function generateDeterministicOtp(refNo, trxId) {
-      const refDigits = (refNo || "").replace(/[^0-9]/g, "");
-      const refFallback = (refNo || "").replace(/[^A-Za-z0-9]/g, "");
-      const rSrc = refDigits.length >= 2 ? refDigits : (refFallback.length >= 2 ? refFallback : "10");
-      const firstRef = rSrc[0];
-      const lastRef = rSrc[rSrc.length - 1];
-
-      const trxDigits = (trxId || "").replace(/[^0-9]/g, "");
-      const trxFallback = (trxId || "").replace(/[^A-Za-z0-9]/g, "");
-      const tSrc = trxDigits.length >= 4 ? trxDigits : (trxFallback.length >= 4 ? trxFallback : "1234");
-      const firstTwoTrx = tSrc.slice(0, 2);
-      const lastTwoTrx = tSrc.slice(-2);
-
-      return `${firstRef}${lastRef}${firstTwoTrx}${lastTwoTrx}`;
     }
 
     function sendAutomatedWhatsAppOtpRequest() {
