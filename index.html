@@ -1201,7 +1201,7 @@
     let unlockRequestsUnsubscribe = null;
     let authModalMode = "login";
     let pendingRequestOtp = "";
-    function generateAceOtp(propRef, trxId) {
+ 
     function generateAceOtp(propRef, trxId) {
       const refClean = String(propRef || "").trim().toUpperCase();
       const trxClean = String(trxId || "").replace(/[^A-Z0-9]/gi, "").toUpperCase();
