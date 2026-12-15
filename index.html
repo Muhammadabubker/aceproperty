@@ -3,2652 +3,485 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ACE PROPERTY — Direct Owners Contact, No Commission | Global Real Estate</title>
-  <meta name="description" content="ACE PROPERTY connects property buyers, tenants, sellers, and landlords directly with zero broker commission. Verified listings with Google Maps, Cloudinary photos, and secure direct owner unlock." />
-  <meta name="keywords" content="Ace Property, Direct Owner Property, No Commission Real Estate, Faisalabad Property, Pakistan Real Estate, Global Property Portal, Commercial, Residential, Industrial" />
-  <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://muhammadabubker.github.io/aceproperty/" />
-
-  <!-- Open Graph / Social SEO -->
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="ACE PROPERTY — Direct Owners Contact, No Commission" />
-  <meta property="og:description" content="Browse verified residential, commercial, and industrial properties globally. Unlock direct owner contact and exact location with zero commission." />
-  <meta property="og:url" content="https://muhammadabubker.github.io/aceproperty/" />
-
-  <!-- Structured Data (JSON-LD for Search Engines) -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "RealEstateAgent",
-    "name": "ACE PROPERTY",
-    "url": "https://muhammadabubker.github.io/aceproperty/",
-    "description": "Direct Owners Contact, No Commission Global Real Estate Portal",
-    "telephone": "+923006604229",
-    "areaServed": "Global"
-  }
-  </script>
-
-  <!-- Google Analytics (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-RDT5E0XYQC"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-RDT5E0XYQC');
-  </script>
-
-  <!-- Fonts & Icons -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-
-  <!-- Firebase Compat SDKs (App, Firestore, Analytics - No Firebase Console Auth Required) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
-
+  <title>ACE PROPERTY — Direct Owner Listings (Zero Commission)</title>
   <style>
     :root {
-      --primary: #0b5ed7;
-      --primary-dark: #084298;
-      --accent: #10b981;
-      --accent-dark: #059669;
-      --gold: #f59e0b;
-      --dark: #0f172a;
-      --slate: #334155;
-      --muted: #64748b;
-      --bg: #f1f5f9;
+      --bg: #f4f6f9;
       --card: #ffffff;
-      --border: #e2e8f0;
-      --danger: #dc2626;
-      --radius: 12px;
-      --shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+      --ink: #16202a;
+      --muted: #5c6b7a;
+      --primary: #0f4c81;
+      --primary-dark: #093357;
+      --border: #dde3ea;
+      --avail: #1e7e34;
+      --resale: #d97706;
+      --sold: #b91c1c;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       background: var(--bg);
-      color: var(--dark);
+      color: var(--ink);
       line-height: 1.5;
     }
-
-    /* Top Bar */
-    .topbar {
-      background: var(--dark);
-      color: #e2e8f0;
-      font-size: 0.82rem;
-      padding: 8px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .topbar .badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-    }
-    .topbar span i { color: var(--accent); margin-right: 4px; }
-    .visitor-pill {
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #6ee7b7;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-
-    /* Header */
     header {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 20px;
     }
-    .nav-container {
-      max-width: 1320px;
+    .wrap {
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 14px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
+      padding: 0 16px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: var(--dark);
-    }
-    .brand-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--primary), var(--accent));
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 1.3rem;
-      font-weight: 800;
-    }
-    .brand-title h1 {
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--dark);
-    }
-    .brand-title p {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--accent-dark);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-    .nav-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
+    header h1 { margin: 0 0 4px; font-size: 1.6rem; letter-spacing: 0.4px; }
+    header p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
 
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      border: none;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      text-decoration: none;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-accent { background: var(--accent); color: #fff; }
-    .btn-accent:hover { background: var(--accent-dark); }
-    .btn-gold { background: var(--gold); color: #111827; }
-    .btn-gold:hover { filter: brightness(0.95); }
-    .btn-outline {
-      background: #fff;
-      color: var(--dark);
-      border: 1px solid var(--border);
-    }
-    .btn-outline:hover { background: #f8fafc; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-sm { padding: 7px 12px; font-size: 0.82rem; }
-
-    /* Hero Banner */
-    .hero {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #065f46 100%);
-      color: #fff;
-      padding: 44px 20px 54px;
-    }
-    .hero-inner {
-      max-width: 1320px;
-      margin: 0 auto;
-    }
-    .hero h2 {
-      font-size: clamp(1.65rem, 3.2vw, 2.55rem);
-      font-weight: 800;
-      line-height: 1.2;
-      margin-bottom: 12px;
-    }
-    .hero p.lead {
-      max-width: 840px;
-      color: #e2e8f0;
-      font-size: 1rem;
-      margin-bottom: 22px;
-    }
-    .policy-box {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: var(--radius);
-      padding: 16px 20px;
-      margin-bottom: 24px;
-      font-size: 0.92rem;
-      color: #f8fafc;
-    }
-    .policy-box strong { color: #fde68a; }
-
-    /* Search & Filter Bar */
-    .search-panel {
-      background: #fff;
-      color: var(--dark);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.22);
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-      align-items: end;
-    }
-    .field label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--slate);
-      margin-bottom: 5px;
-      text-transform: uppercase;
-    }
-    .field input, .field select, .field textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.92rem;
-      font-family: inherit;
-      background: #fff;
-      color: var(--dark);
-    }
-    .field input:focus, .field select:focus, .field textarea:focus {
-      outline: 2px solid rgba(11, 94, 215, 0.25);
-      border-color: var(--primary);
-    }
-
-    /* Main Container */
-    .container {
-      max-width: 1320px;
-      margin: 28px auto;
-      padding: 0 20px;
-    }
-
-    /* Status & Auth Strip */
-    .auth-strip {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 18px;
-      margin-bottom: 24px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      box-shadow: var(--shadow);
-    }
-    .status-indicators {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      font-size: 0.84rem;
-    }
-    .pill {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.78rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .pill-ok { background: #dcfce7; color: #166534; }
-    .pill-warn { background: #fef3c7; color: #92400e; }
-
-    /* Tabs */
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 22px;
-    }
-    .tab-btn {
-      padding: 11px 18px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-weight: 700;
-      font-size: 0.92rem;
-      cursor: pointer;
-      color: var(--slate);
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .section-panel { display: none; }
-    .section-panel.active { display: block; }
-
-    /* Property Cards Grid */
-    .listings-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(355px, 1fr));
-      gap: 22px;
-    }
-    .prop-card {
+    .panel {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-    }
-    .prop-media {
-      position: relative;
-      height: 220px;
-      background: #cbd5e1;
-    }
-    .prop-media img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .prop-badge-top {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .badge {
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-    .badge-cat { background: var(--dark); color: #fff; }
-    .badge-purpose { background: var(--accent); color: #fff; }
-    .badge-cond { background: #fff; color: var(--dark); }
-    .badge-own { background: #2563eb; color: #fff; }
-    .ref-tag {
-      position: absolute;
-      bottom: 10px;
-      right: 10px;
-      background: rgba(15,23,42,0.88);
-      color: #fde68a;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .prop-body {
+      border-radius: 10px;
       padding: 18px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      margin: 18px 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
     }
-    .prop-price {
-      font-size: 1.3rem;
-      font-weight: 800;
-      color: var(--primary);
-    }
-    .prop-price small {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    .prop-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--dark);
-    }
-    .prop-loc {
-      font-size: 0.86rem;
-      color: var(--slate);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .specs-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      background: #f8fafc;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 0.8rem;
-    }
-    .spec-item strong { display: block; color: var(--dark); }
-    .spec-item span { color: var(--muted); font-size: 0.74rem; }
+    .panel h2 { margin: 0 0 14px; font-size: 1.15rem; color: var(--primary-dark); }
 
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .chip {
-      background: #eff6ff;
-      color: #1e40af;
-      border: 1px solid #bfdbfe;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 0.74rem;
-      font-weight: 600;
-    }
-
-    /* Map Preview Box */
-    .map-box {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      background: #e2e8f0;
-    }
-    .map-box iframe {
-      width: 100%;
-      height: 155px;
-      border: 0;
-      display: block;
-    }
-    .map-locked-note {
-      padding: 8px 10px;
-      font-size: 0.78rem;
-      background: #fffbeb;
-      color: #92400e;
-      border-top: 1px solid #fde68a;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    /* Contact Dual Box */
-    .contact-box {
-      border-top: 1px solid var(--border);
-      padding-top: 12px;
-      margin-top: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .contact-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #f8fafc;
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 0.85rem;
-    }
-    .owner-locked {
-      background: #fef2f2;
-      border-color: #fecaca;
-    }
-    .owner-unlocked {
-      background: #ecfdf5;
-      border-color: #a7f3d0;
-    }
-
-    /* Registration Form */
-    .form-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 26px;
-      box-shadow: var(--shadow);
-    }
-    .form-section-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--primary);
-      border-bottom: 2px solid #eff6ff;
-      padding-bottom: 8px;
-      margin: 22px 0 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .form-section-title:first-of-type { margin-top: 0; }
-    .form-grid {
+    .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
+      gap: 12px;
     }
-    .checkbox-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-      gap: 10px;
-      background: #f8fafc;
-      padding: 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
+    label {
+      display: flex;
+      flex-direction: column;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      gap: 5px;
     }
-    .check-label {
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: #fff;
+    }
+    textarea { min-height: 70px; resize: vertical; }
+
+    .check-row {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.88rem;
-      font-weight: 500;
-      cursor: pointer;
-    }
-    .check-label input { width: 16px; height: 16px; accent-color: var(--primary); }
-
-    .upload-preview {
-      margin-top: 10px;
-      max-width: 260px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      display: none;
-    }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 999;
-      overflow-y: auto;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff;
-      border-radius: 14px;
-      max-width: 540px;
-      width: 100%;
-      padding: 24px;
-      box-shadow: 0 25px 50px rgba(0,0,0,0.35);
-      position: relative;
-      max-height: 92vh;
-      overflow-y: auto;
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-    .close-btn {
-      background: #f1f5f9;
-      border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      font-size: 1.1rem;
-      cursor: pointer;
-    }
-
-    .payment-account-box {
-      background: #ecfdf5;
-      border: 1px solid #6ee7b7;
-      border-radius: 10px;
-      padding: 14px;
-      margin: 12px 0;
+      margin-top: 12px;
       font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
     }
-    .payment-account-box .acct-num {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: #065f46;
-      letter-spacing: 0.04em;
-    }
+    .check-row input[type="checkbox"] { width: auto; }
 
-    /* Footer */
-    footer {
-      background: var(--dark);
-      color: #cbd5e1;
-      margin-top: 50px;
-      padding: 36px 20px 24px;
-      font-size: 0.88rem;
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 10px 15px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .footer-inner {
-      max-width: 1320px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 24px;
-    }
-    footer h4 { color: #fff; margin-bottom: 10px; font-size: 1rem; }
-    footer a { color: #93c5fd; text-decoration: none; }
-    .footer-bottom {
-      max-width: 1320px;
-      margin: 24px auto 0;
-      padding-top: 16px;
-      border-top: 1px solid #1e293b;
+    button:hover { background: var(--primary-dark); }
+    button.secondary { background: #475569; }
+    button.secondary:hover { background: #334155; }
+    button.danger { background: var(--sold); }
+    button.danger:hover { background: #991b1b; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .toolbar {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 0.8rem;
-      color: #94a3b8;
+      margin-bottom: 14px;
     }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-btn.active { outline: 2px solid var(--primary-dark); outline-offset: 1px; }
 
-    @media (max-width: 640px) {
-      .specs-grid { grid-template-columns: repeat(2, 1fr); }
+    .listings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .card h3 { margin: 0; font-size: 1.08rem; }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #fff;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .badge.available { background: var(--avail); }
+    .badge.resale { background: var(--resale); }
+    .badge.sold { background: var(--sold); }
+
+    .meta { font-size: 0.88rem; color: var(--muted); }
+    .price { font-size: 1.05rem; font-weight: 700; color: var(--primary-dark); }
+    .media-preview {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .media-preview img {
+      width: 84px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .status-box {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .status-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .unlock-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.86rem;
+    }
+    .owner-revealed {
+      background: #ecfdf5;
+      border: 1px solid #10b981;
+      color: #065f46;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+      margin-top: 6px;
     }
   </style>
+
+  <!-- Firebase (Spark Free Plan) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      getDoc,
+      getDocs,
+      updateDoc,
+      deleteDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "aceproperty-8a02d.firebaseapp.com",
+      projectId: "aceproperty-8a02d",
+      storageBucket: "aceproperty-8a02d.appspot.com",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_FIREBASE_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    window.aceDb = {
+      db,
+      collection,
+      doc,
+      setDoc,
+      getDoc,
+      getDocs,
+      updateDoc,
+      deleteDoc
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadProperties();
+    });
+  </script>
 </head>
 <body>
-
-  <!-- Top Utility Bar -->
-  <div class="topbar">
-    <div class="badges">
-      <span><i class="fa-solid fa-shield-halved"></i> Verified Direct-Owner Global Real Estate</span>
-      <span><i class="fa-solid fa-handshake"></i> 0% Broker Commission</span>
-    </div>
-    <div class="badges">
-      <span class="visitor-pill"><i class="fa-solid fa-users"></i> Live Visitors: <strong id="visitorCount">...</strong></span>
-    </div>
-  </div>
-
-  <!-- Header -->
   <header>
-    <div class="nav-container">
-      <a href="#top" class="brand">
-        <div class="brand-logo">AP</div>
-        <div class="brand-title">
-          <h1>ACE PROPERTY</h1>
-          <p>Direct Owners Contact • No Commission</p>
-        </div>
-      </a>
-      <div class="nav-actions">
-        <button class="btn btn-outline btn-sm" onclick="switchTab('browseTab')"><i class="fa-solid fa-building"></i> Browse Properties</button>
-        <button class="btn btn-accent btn-sm" onclick="switchTab('registerTab')"><i class="fa-solid fa-plus-circle"></i> Post Property Free</button>
-        <button class="btn btn-outline btn-sm" onclick="switchTab('adminTab')"><i class="fa-solid fa-shield-halved"></i> Unlock Approvals</button>
-        <button id="mobileAuthBtn" class="btn btn-primary btn-sm" onclick="openAccountModal()"><i class="fa-solid fa-mobile-screen-button"></i> Mobile Login / Register</button>
-      </div>
+    <div class="wrap">
+      <h1>ACE PROPERTY</h1>
+      <p>Direct Owner Listings • Commercial, Domestic &amp; Industrial • Zero Broker Commission</p>
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <section class="hero" id="top">
-    <div class="hero-inner">
-      <h2>Buy, Sell &amp; Rent Directly From Property Owners Worldwide</h2>
-      <p class="lead">Every listing includes a verified Google Map preview, actual property photograph, full construction &amp; utility specs, and dual contact protection.</p>
-
-      <div class="policy-box">
-        <i class="fa-solid fa-shield-halved"></i>
-        Login with your <strong>Mobile Number &amp; Password</strong> (stored directly in Firestore without Firebase Console Auth). Every property posted by your mobile number is automatically <strong>Visible &amp; Unlocked</strong> for you, while <strong>other owners' properties remain locked</strong> until you verify your <strong>WhatsApp OTP</strong> after payment (<strong>$10 Local</strong> via JazzCash / EasyPaisa / SadaPay to <strong>03006604229</strong> or <strong>$25 Foreign</strong>).
-      </div>
-
-      <!-- Search Bar -->
-      <div class="search-panel">
-        <div class="field">
-          <label>Search Keyword / City / Ref #</label>
-          <input type="text" id="filterKeyword" placeholder="e.g. Faisalabad, DHA, Plaza, AP-101..." oninput="renderListings()" />
+  <main class="wrap">
+    <!-- Add Property Form -->
+    <section class="panel">
+      <h2>Add Property Listing</h2>
+      <form id="property-form" onsubmit="handleCreateProperty(event)">
+        <div class="grid">
+          <label>
+            Property Title
+            <input id="prop-title" required placeholder="e.g., 10 Marla House in Canal Road" />
+          </label>
+          <label>
+            Property Ref#
+            <input id="prop-ref" required placeholder="e.g., ACP-1048" />
+          </label>
+          <label>
+            Category
+            <select id="prop-category">
+              <option value="Domestic">Domestic</option>
+              <option value="Commercial">Commercial</option>
+              <option value="Industrial">Industrial</option>
+            </select>
+          </label>
+          <label>
+            Status
+            <select id="prop-status">
+              <option value="available">Available</option>
+              <option value="resale">Resale</option>
+              <option value="sold">Sold</option>
+            </select>
+          </label>
+          <label>
+            Location &amp; Google Maps Link / Coords
+            <input id="prop-location" required placeholder="Faisalabad • Maps link or lat,lng" />
+          </label>
+          <label>
+            Price / Installment Plan
+            <input id="prop-price" required placeholder="e.g., PKR 3.25 Cr or 24-month plan" />
+          </label>
+          <label>
+            Dimensions &amp; Structure / Materials
+            <input id="prop-specs" placeholder="e.g., 2250 sq ft, RCC, tiled floors, gas/water/3-phase" />
+          </label>
+          <label>
+            Direct Owner Phone (Hidden Until Unlocked)
+            <input id="owner-phone" required placeholder="e.g., +923001234567" />
+          </label>
+          <label>
+            Property Photos (Min 3 recommended via Cloudinary)
+            <input id="prop-photos" type="file" accept="image/*" multiple />
+          </label>
+          <label>
+            Property Video Clip (Optional via Cloudinary)
+            <input id="prop-video" type="file" accept="video/*" />
+          </label>
         </div>
-        <div class="field">
-          <label>Category</label>
-          <select id="filterCategory" onchange="renderListings()">
-            <option value="">All Categories</option>
-            <option value="Residential / Domestic">Residential / Domestic</option>
-            <option value="Commercial">Commercial</option>
-            <option value="Industrial">Industrial</option>
-            <option value="Agricultural / Plot">Agricultural / Plot</option>
-            <option value="Shops / Plaza">Shops / Plaza</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Purpose</label>
-          <select id="filterPurpose" onchange="renderListings()">
-            <option value="">Buy &amp; Rent</option>
-            <option value="For Sale">For Sale</option>
-            <option value="For Rent">For Rent</option>
-            <option value="Installments">On Installments</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Road Approach</label>
-          <select id="filterRoad" onchange="renderListings()">
-            <option value="">Any Road</option>
-            <option value="Main Road">Main Road</option>
-            <option value="Link Road">Link Road</option>
-            <option value="Corner / Double Road">Corner / Double Road</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Condition</label>
-          <select id="filterCondition" onchange="renderListings()">
-            <option value="">Any Condition</option>
-            <option value="Fresh / Brand New">Fresh / Brand New</option>
-            <option value="Renovated / Repaired">Renovated / Repaired</option>
-            <option value="Old / Used">Old / Used</option>
-            <option value="Grey Structure / Plot">Grey Structure / Plot</option>
-          </select>
-        </div>
-        <div class="field">
-          <button class="btn btn-primary" style="width:100%;" onclick="renderListings()"><i class="fa-solid fa-magnifying-glass"></i> Filter Listings</button>
-        </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- Main Content -->
-  <main class="container">
+        <label style="margin-top: 12px;">
+          Description &amp; Infrastructure Notes
+          <textarea id="prop-desc" placeholder="Enter dimensions, road width, utilities, installment details..."></textarea>
+        </label>
 
-    <!-- Auth & Verification Strip -->
-    <div class="auth-strip">
-      <div class="status-indicators">
-        <span class="pill pill-ok"><i class="fa-solid fa-database"></i> Firestore Mobile Account System</span>
-        <span class="pill pill-warn" id="userVerificationStatus"><i class="fa-solid fa-user-lock"></i> Not Logged In — Login with Mobile &amp; Password</span>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-primary btn-sm" onclick="openAccountModal()"><i class="fa-solid fa-right-to-bracket"></i> Mobile Login / Sign Up</button>
-        <button class="btn btn-outline btn-sm" onclick="openVerifyModal()"><i class="fa-brands fa-whatsapp"></i> Verify WhatsApp OTP</button>
-      </div>
-    </div>
+        <label class="check-row">
+          <input id="create-auto-delete-sold" type="checkbox" />
+          Delete this listing automatically if status is set or updated to Sold
+        </label>
 
-    <!-- Navigation Tabs -->
-    <div class="tabs">
-      <button class="tab-btn active" id="btn-browseTab" onclick="switchTab('browseTab')"><i class="fa-solid fa-city"></i> Global Property Listings (<span id="listingCount">0</span>)</button>
-      <button class="tab-btn" id="btn-registerTab" onclick="switchTab('registerTab')"><i class="fa-solid fa-file-signature"></i> Register Property (Seller / Landlord)</button>
-      <button class="tab-btn" id="btn-adminTab" onclick="switchTab('adminTab')"><i class="fa-solid fa-key"></i> Payment &amp; Unlock Verification Desk</button>
-    </div>
-
-    <!-- TAB 1: BROWSE LISTINGS -->
-    <section id="browseTab" class="section-panel active">
-      <div id="listingsContainer" class="listings-grid"></div>
+        <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="submit" id="save-listing-btn">Publish Listing</button>
+          <button type="reset" class="secondary">Clear Form</button>
+        </div>
+      </form>
     </section>
 
-    <!-- TAB 2: PROPERTY REGISTRATION FORM (SELLER & LANDLORD) -->
-    <section id="registerTab" class="section-panel">
-      <div class="form-card">
-        <h2 style="font-size:1.4rem; margin-bottom:6px;">Global Seller &amp; Landlord Property Registration</h2>
-        <p style="color:var(--muted); font-size:0.9rem; margin-bottom:18px;">
-          Every property registered under your logged-in Mobile Number is automatically visible &amp; unlocked for your account, while remaining locked for other users until they complete payment and WhatsApp OTP verification.
-        </p>
-
-        <form id="propertyForm" onsubmit="handlePropertySubmit(event)">
-          <!-- 1. Basic Classification -->
-          <div class="form-section-title"><i class="fa-solid fa-layer-group"></i> 1. Property Category, Purpose &amp; Pricing</div>
-          <div class="form-grid">
-            <div class="field">
-              <label>Property Title *</label>
-              <input type="text" id="pTitle" required placeholder="e.g. 10 Marla Brand New Double Story House" />
-            </div>
-            <div class="field">
-              <label>Category *</label>
-              <select id="pCategory" required>
-                <option value="Residential / Domestic">Residential / Domestic</option>
-                <option value="Commercial">Commercial</option>
-                <option value="Industrial">Industrial</option>
-                <option value="Shops / Plaza">Shops / Plaza</option>
-                <option value="Agricultural / Farmhouse">Agricultural / Farmhouse</option>
-                <option value="Other / ECT">Other / ECT</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>Listing Purpose *</label>
-              <select id="pPurpose" required>
-                <option value="For Sale">For Sale</option>
-                <option value="For Rent">For Rent</option>
-                <option value="Installments">For Sale on Installments</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>Demand / Rent Range (PKR or USD) *</label>
-              <input type="text" id="pPrice" required placeholder="e.g. PKR 2.45 Crore or $1,200/month" />
-            </div>
-            <div class="field">
-              <label>Installments Plan Available?</label>
-              <select id="pInstallments">
-                <option value="No (Full Cash / Advance)">No (Full Cash / Advance)</option>
-                <option value="Yes - Monthly Installments">Yes - Monthly Installments</option>
-                <option value="Yes - Quarterly / Yearly">Yes - Quarterly / Yearly</option>
-                <option value="Flexible / Negotiable">Flexible / Negotiable</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>Installment Duration / Possession Time</label>
-              <input type="text" id="pTime" placeholder="e.g. 2 Years Plan / Immediate Possession" />
-            </div>
-          </div>
-
-          <!-- 2. Location & Google Maps -->
-          <div class="form-section-title"><i class="fa-solid fa-map-location-dot"></i> 2. Location, Road Approach &amp; Google Map Pin</div>
-          <div class="form-grid">
-            <div class="field">
-              <label>Country &amp; City (Public Area) *</label>
-              <input type="text" id="pCity" required placeholder="e.g. Faisalabad, Pakistan or Dubai, UAE" />
-            </div>
-            <div class="field">
-              <label>General Sector / Neighborhood (Public) *</label>
-              <input type="text" id="pSector" required placeholder="e.g. Canal Road / Madina Town / Downtown" />
-            </div>
-            <div class="field">
-              <label>Exact Street / House / Plot Address (HIDDEN until Unlock) *</label>
-              <input type="text" id="pExactAddress" required placeholder="e.g. House #42-B, Street 7, Block X (Hidden from brokers)" />
-            </div>
-            <div class="field">
-              <label>Road Approach *</label>
-              <select id="pRoad" required>
-                <option value="Main Road">Main Road</option>
-                <option value="Link Road">Link Road</option>
-                <option value="Corner / Double Road">Corner / Double Road</option>
-                <option value="Commercial Boulevard">Commercial Boulevard</option>
-                <option value="Service Road">Service Road</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>Road Width / Approach Details</label>
-              <input type="text" id="pApproach" placeholder="e.g. 60 ft Wide Carpeted Road, Easy Truck Access" />
-            </div>
-            <div class="field" style="grid-column: 1 / -1;">
-              <label>Pin Property Location on Google Map (Auto-Extract) *</label>
-              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                <input type="text" id="pMapQuery" required placeholder="Type area/landmark, paste any Google Maps share link, or click 'Use My Current GPS Location'" style="flex:1; min-width:240px;" oninput="handleMapInputExtract()" />
-                <button type="button" class="btn btn-primary btn-sm" onclick="useCurrentGpsLocation()"><i class="fa-solid fa-location-crosshairs"></i> Use My Current GPS Location</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="syncMapFromAddressFields()"><i class="fa-solid fa-map-pin"></i> Pin From City &amp; Sector</button>
-                <a class="btn btn-outline btn-sm" href="https://maps.google.com" target="_blank" rel="noopener"><i class="fa-up-right-from-square fa-solid"></i> Open Google Maps</a>
-              </div>
-              <small id="mapExtractStatus" style="display:block; color:var(--accent-dark); font-weight:600; margin-bottom:8px;">
-                Tip: Click "Use My Current GPS Location" while at the property, or paste any Google Maps link/location above—coordinates extract automatically.
-              </small>
-              <div class="map-box">
-                <iframe id="regMapPreview" src="https://maps.google.com/maps?q=Faisalabad%20Pakistan&t=&z=13&ie=UTF8&iwloc=&output=embed" loading="lazy" title="Property Location Preview"></iframe>
-              </div>
-            </div>
-          </div>
-
-          <!-- 3. Dimensions, Structure & Rooms -->
-          <div class="form-section-title"><i class="fa-solid fa-ruler-combined"></i> 3. Area, Covered Area, Floors, Shops &amp; Rooms</div>
-          <div class="form-grid">
-            <div class="field">
-              <label>Total Land Area *</label>
-              <input type="text" id="pArea" required placeholder="e.g. 10 Marla / 1 Kanal / 5,000 Sq.Ft" />
-            </div>
-            <div class="field">
-              <label>Covered Area</label>
-              <input type="text" id="pCoveredArea" placeholder="e.g. 3,800 Sq.Ft" />
-            </div>
-            <div class="field">
-              <label>Condition / Construction Age *</label>
-              <select id="pCondition" required>
-                <option value="Fresh / Brand New">Fresh / Brand New</option>
-                <option value="Renovated / Repaired">Renovated / Repaired</option>
-                <option value="Old / Used">Old / Used</option>
-                <option value="Grey Structure / Plot">Grey Structure / Plot</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>Total Floors</label>
-              <input type="text" id="pFloors" placeholder="e.g. Ground + 2 Floors" />
-            </div>
-            <div class="field">
-              <label>Shops (If Commercial / Plaza)</label>
-              <input type="text" id="pShops" placeholder="e.g. 4 Front Shops or N/A" />
-            </div>
-            <div class="field">
-              <label>Bedrooms / Halls / Offices</label>
-              <input type="text" id="pRooms" placeholder="e.g. 5 Bedrooms + 2 TV Lounges" />
-            </div>
-            <div class="field">
-              <label>Bathrooms</label>
-              <input type="text" id="pBaths" placeholder="e.g. 6 Attached Baths" />
-            </div>
-            <div class="field">
-              <label>Kitchens</label>
-              <input type="text" id="pKitchens" placeholder="e.g. 2 Modern Kitchens" />
-            </div>
-          </div>
-
-          <!-- 4. Utilities & Finishing Qualities -->
-          <div class="form-section-title"><i class="fa-solid fa-bolt"></i> 4. Utilities, Finishing &amp; Construction Qualities</div>
-          <div class="checkbox-grid" id="qualitiesGrid">
-            <label class="check-label"><input type="checkbox" value="Electricity Meter Installed" checked /> Electricity Meter</label>
-            <label class="check-label"><input type="checkbox" value="3-Phase Commercial Meter" /> 3-Phase Meter</label>
-            <label class="check-label"><input type="checkbox" value="Solar System Installed" /> Solar System</label>
-            <label class="check-label"><input type="checkbox" value="Sui Gas / Gas Connection" /> Gas Connection</label>
-            <label class="check-label"><input type="checkbox" value="Sewerage & Drainage" checked /> Sewerage System</label>
-            <label class="check-label"><input type="checkbox" value="Fresh Water / Boring" checked /> Water Supply / Boring</label>
-            <label class="check-label"><input type="checkbox" value="Porcelain / Spanish Tiles" /> Tiles Flooring</label>
-            <label class="check-label"><input type="checkbox" value="Marble / Granite Stone" /> Stone / Marble Work</label>
-            <label class="check-label"><input type="checkbox" value="Plaster / False Ceiling" /> Plaster &amp; Ceiling</label>
-            <label class="check-label"><input type="checkbox" value="Clip / Cladding / Elevation" /> Clip / Front Cladding</label>
-            <label class="check-label"><input type="checkbox" value="Car Parking / Garage" /> Car Parking</label>
-            <label class="check-label"><input type="checkbox" value="Registry / Intiqal Clear" checked /> Clear Title / Registry</label>
-          </div>
-
-          <div class="field" style="margin-top:14px;">
-            <label>Additional Qualities &amp; Description</label>
-            <textarea id="pDescription" rows="3" placeholder="Mention additional specs: corner plot, park facing, industrial load, height, etc."></textarea>
-          </div>
-
-          <!-- 5. Dual Phone Numbers & Actual Photo Upload -->
-          <div class="form-section-title"><i class="fa-solid fa-phone-volume"></i> 5. Dual Contact Numbers &amp; Actual Property Photo</div>
-          <div class="form-grid">
-            <div class="field">
-              <label>Agent / Reference Phone Number (PUBLIC) *</label>
-              <input type="tel" id="pAgentPhone" required value="+92 300 6604229" placeholder="+92 300 6604229" />
-            </div>
-            <div class="field">
-              <label>Direct Owner / Landlord Name (HIDDEN) *</label>
-              <input type="text" id="pOwnerName" required placeholder="e.g. Haji Muhammad Tariq" />
-            </div>
-            <div class="field">
-              <label>Direct Owner Phone / WhatsApp (HIDDEN &amp; Account Key) *</label>
-              <input type="tel" id="pOwnerPhone" required placeholder="e.g. 03001234567 or +92 321 7654321" />
-            </div>
-            <div class="field">
-              <label>Upload 1 Actual Property Picture *</label>
-              <input type="file" id="pImageFile" accept="image/*" required onchange="previewSelectedImage(event)" />
-              <img id="imagePreview" class="upload-preview" alt="Selected property preview" />
-            </div>
-          </div>
-
-          <div style="margin-top:22px; display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
-            <button type="submit" id="submitPropBtn" class="btn btn-accent" style="padding:13px 26px; font-size:1rem;">
-              <i class="fa-solid fa-check-circle"></i> Publish Property Listing
-            </button>
-            <span id="uploadStatusText" style="font-size:0.88rem; color:var(--slate); font-weight:600;"></span>
-          </div>
-        </form>
+    <!-- WhatsApp OTP Verification Panel -->
+    <section class="panel">
+      <h2>Direct Owner Contact Unlock &amp; WhatsApp OTP</h2>
+      <p class="meta">
+        Unlock fee: <strong>2,700 PKR</strong> or <strong>$10</strong> via JazzCash / EasyPaisa / SadaPay to <strong>03006604229</strong> ($25 foreign).
+        OTP uses the first &amp; last digits of Property Ref# + first 2 &amp; last 2 characters of Transaction ID.
+      </p>
+      <div class="grid">
+        <label>
+          Your WhatsApp Number
+          <input id="otp-phone" placeholder="923001234567" />
+        </label>
+        <label>
+          Property Ref#
+          <input id="otp-ref" placeholder="e.g., ACP-1048" />
+        </label>
+        <label>
+          Payment Transaction ID
+          <input id="otp-tx" placeholder="e.g., TX98412AB" />
+        </label>
+        <label>
+          Enter OTP Code
+          <input id="otp-code" placeholder="Enter OTP" />
+        </label>
+      </div>
+      <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="button" onclick="sendWhatsAppOTP()">Generate &amp; Open WhatsApp OTP</button>
+        <button type="button" class="secondary" onclick="verifyWhatsAppOTP()">Verify OTP</button>
       </div>
     </section>
 
-    <!-- TAB 3: ADMIN / PAYMENT VERIFICATION DESK -->
-    <section id="adminTab" class="section-panel">
-      <div class="form-card">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; padding-bottom:14px; border-bottom:1px solid var(--border);">
-          <div>
-            <h2 style="font-size:1.35rem; margin-bottom:4px;">Payment &amp; Direct Owner Unlock Verification Desk</h2>
-            <p style="color:var(--muted); font-size:0.9rem;">
-              Buyers &amp; tenants submit their <strong>$10 Local (JazzCash / EasyPaisa / SadaPay to 03006604229)</strong> or <strong>$25 Foreign</strong> Transaction ID along with WhatsApp Mobile OTP verification. Approved unlocks are saved to their Mobile Account in Firestore.
-            </p>
-          </div>
-          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
-            <button type="button" id="syncStarterBtn" class="btn btn-primary btn-sm" onclick="syncStarterPropertiesToCloud()">
-              <i class="fa-solid fa-cloud-arrow-up"></i> Sync Starter Listings to Firebase &amp; Cloudinary
-            </button>
-            <small id="syncStarterStatus" style="font-size:0.78rem; color:var(--accent-dark); font-weight:600;"></small>
-          </div>
+    <!-- Listings & Status Filter -->
+    <section class="panel">
+      <div class="toolbar">
+        <h2 style="margin: 0;">Properties (<span id="listing-count">0</span>)</h2>
+        <div class="filters">
+          <button type="button" class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">All</button>
+          <button type="button" class="filter-btn secondary" data-filter="available" onclick="setFilter('available', this)">Available</button>
+          <button type="button" class="filter-btn secondary" data-filter="resale" onclick="setFilter('resale', this)">Resale</button>
+          <button type="button" class="filter-btn secondary" data-filter="sold" onclick="setFilter('sold', this)">Sold</button>
         </div>
-        <div id="unlockRequestsList" style="display:grid; gap:12px;"></div>
       </div>
-    </section>
 
+      <div id="listings-container" class="listings-grid"></div>
+    </section>
   </main>
 
-  <!-- MODAL 0: FIRESTORE MOBILE PHONE & PASSWORD LOGIN / REGISTRATION -->
-  <div class="modal-backdrop" id="accountModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3><i class="fa-solid fa-mobile-screen-button" style="color:var(--primary);"></i> Mobile Number &amp; Password Login</h3>
-        <button class="close-btn" onclick="closeModal('accountModal')">&times;</button>
-      </div>
-
-      <p style="font-size:0.86rem; color:var(--slate); margin-bottom:12px;">
-        Saved directly in <strong>Firestore (<code>users</code> collection)</strong> — no Firebase Console Authentication needed. Every property added by your mobile number is automatically unlocked for you; other users' properties stay locked until you verify WhatsApp OTP.
-      </p>
-
-      <div style="display:flex; gap:8px; margin-bottom:14px;">
-        <button type="button" id="tabLoginModeBtn" class="btn btn-primary btn-sm" style="flex:1;" onclick="setAuthModalMode('login')">Login</button>
-        <button type="button" id="tabRegisterModeBtn" class="btn btn-outline btn-sm" style="flex:1;" onclick="setAuthModalMode('register')">Create New Account</button>
-      </div>
-
-      <form onsubmit="handleMobilePasswordAuth(event)">
-        <div class="field" id="regNameField" style="display:none; margin-bottom:10px;">
-          <label>Full Name *</label>
-          <input type="text" id="authFullName" placeholder="e.g. Muhammad Abubker" />
-        </div>
-
-        <div class="field" style="margin-bottom:10px;">
-          <label>Mobile Phone Number (WhatsApp) *</label>
-          <input type="tel" id="authMobileInput" required placeholder="e.g. 03001234567 or +923001234567" />
-        </div>
-
-        <div class="field" style="margin-bottom:14px;">
-          <label>Password *</label>
-          <input type="password" id="authPasswordInput" required minlength="4" placeholder="Enter your password" />
-        </div>
-
-        <button type="submit" id="authSubmitBtn" class="btn btn-accent" style="width:100%; padding:11px;">
-          <i class="fa-solid fa-right-to-bracket"></i> Login with Mobile &amp; Password
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL 1: UNLOCK DIRECT OWNER CONTACT (WHATSAPP OTP TRANSACTION REQUESTS) -->
-  <div class="modal-backdrop" id="unlockModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3><i class="fa-solid fa-unlock-keyhole" style="color:var(--primary);"></i> Unlock Direct Owner Contact</h3>
-        <button class="close-btn" onclick="closeModal('unlockModal')">&times;</button>
-      </div>
-
-      <p style="font-size:0.88rem; color:var(--slate); margin-bottom:10px;">
-        Property Ref: <strong id="modalPropRef"></strong> — <span id="modalPropTitle"></span>
-      </p>
-
-      <div class="payment-account-box">
-        <div><strong>Local Pakistan Fee:</strong> $10 USD (or equivalent PKR)</div>
-        <div><strong>Payment Methods:</strong> JazzCash / EasyPaisa / SadaPay</div>
-        <div class="acct-num"><i class="fa-solid fa-mobile-retro"></i> 03006604229</div>
-        <div style="margin-top:6px;"><strong>International / Foreign Buyers:</strong> $25 USD Global Unlock</div>
-      </div>
-
-      <form onsubmit="submitUnlockRequest(event)">
-        <input type="hidden" id="unlockPropId" />
-
-        <div class="field" style="margin-bottom:10px;">
-          <label>1. Buyer / Tenant Mobile / WhatsApp Number *</label>
-          <input type="tel" id="unlockMobile" required placeholder="+92 3XX XXXXXXX or International" />
-        </div>
-
-        <div class="field" style="margin-bottom:10px;">
-          <label>2. Payment Region &amp; Method *</label>
-          <select id="unlockMethod" required>
-            <option value="Local ($10 / PKR) - JazzCash to 03006604229">Local ($10 / PKR) — JazzCash to 03006604229</option>
-            <option value="Local ($10 / PKR) - EasyPaisa to 03006604229">Local ($10 / PKR) — EasyPaisa to 03006604229</option>
-            <option value="Local ($10 / PKR) - SadaPay to 03006604229">Local ($10 / PKR) — SadaPay to 03006604229</option>
-            <option value="Foreign ($25 USD) - International Transfer">Foreign ($25 USD) — International Transfer</option>
-          </select>
-        </div>
-
-        <div class="field" style="margin-bottom:12px;">
-          <label>3. Transaction ID / Payment Reference *</label>
-          <input type="text" id="unlockTrxId" required placeholder="e.g. TID-9845123654" />
-        </div>
-
-        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:14px;">
-          <div style="font-size:0.82rem; font-weight:700; color:var(--dark); margin-bottom:8px;">
-            Send Transaction ID &amp; Request WhatsApp OTP:
-          </div>
-          <button type="button" class="btn btn-accent btn-sm" style="width:100%;" onclick="sendAutomatedWhatsAppOtpRequest()">
-            <i class="fa-brands fa-whatsapp"></i> WhatsApp + OTP Request
-          </button>
-          <small style="display:block; color:var(--muted); font-size:0.76rem; margin-top:6px;">
-            <strong>WhatsApp:</strong> Opens WhatsApp to <code>+92 300 6604229</code> (tap <strong>Send</strong> inside WhatsApp) so you can receive your OTP.
-          </small>
-        </div>
-
-        <div id="otpBox" style="display:none; margin-bottom:12px; background:#ecfdf5; padding:10px; border-radius:8px; border:1px solid #a7f3d0;">
-          <small id="otpHint" style="display:block; color:#065f46; font-weight:700; margin-bottom:6px;"></small>
-          <div style="display:flex; gap:8px;">
-            <input type="text" id="otpCodeInput" placeholder="Enter OTP sent to your WhatsApp" maxlength="10" />
-            <button type="button" class="btn btn-accent btn-sm" onclick="verifyAdminProvidedOtp()">Confirm OTP &amp; Unlock</button>
-          </div>
-        </div>
-
-        <button type="submit" class="btn btn-gold" style="width:100%; padding:12px;">
-          <i class="fa-solid fa-paper-plane"></i> Submit Payment &amp; Unlock Property
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL 2: WHATSAPP MOBILE OTP VERIFICATION -->
-  <div class="modal-backdrop" id="verifyModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3><i class="fa-solid fa-user-shield" style="color:var(--accent-dark);"></i> WhatsApp Mobile OTP Verification</h3>
-        <button class="close-btn" onclick="closeModal('verifyModal')">&times;</button>
-      </div>
-      <p style="font-size:0.88rem; color:var(--slate); margin-bottom:14px;">
-        Verify your mobile number via WhatsApp OTP so any property approved for your mobile number unlocks immediately.
-      </p>
-      <div style="display:grid; gap:12px;">
-        <div class="field">
-          <label>Mobile Number for WhatsApp OTP (+92 300 6604229)</label>
-          <div style="display:flex; gap:8px;">
-            <input type="tel" id="globalMobileInput" placeholder="03001234567 or +923001234567" />
-            <button class="btn btn-accent btn-sm" onclick="triggerGlobalWhatsAppOtp()"><i class="fa-brands fa-whatsapp"></i> Request WhatsApp OTP</button>
-          </div>
-        </div>
-        <div id="globalOtpConfirm" style="display:none; background:#ecfdf5; padding:12px; border-radius:8px; border:1px solid #a7f3d0;">
-          <div id="globalOtpMsg" style="font-size:0.84rem; font-weight:700; color:#065f46; margin-bottom:6px;"></div>
-          <div style="display:flex; gap:8px;">
-            <input type="text" id="globalOtpDigits" placeholder="Enter OTP from WhatsApp" />
-            <button class="btn btn-primary btn-sm" onclick="confirmGlobalWhatsAppOtp()">Confirm</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Footer -->
-  <footer>
-    <div class="footer-inner">
-      <div>
-        <h4>ACE PROPERTY</h4>
-        <p>Direct Owners Contact, No Commission. Built for global property buyers, tenants, sellers, and landlords across residential, commercial, and industrial sectors.</p>
-      </div>
-      <div>
-        <h4>Direct Unlock Payments</h4>
-        <p>Local Pakistan: <strong>$10 (or equivalent PKR)</strong> via JazzCash, EasyPaisa, or SadaPay to <strong>03006604229</strong>.</p>
-        <p style="margin-top:6px;">International / Global: <strong>$25 USD</strong> + WhatsApp Mobile OTP Verification.</p>
-      </div>
-      <div>
-        <h4>Global Portal</h4>
-        <p>Website: <a href="https://muhammadabubker.github.io/aceproperty/" target="_blank" rel="noopener">muhammadabubker.github.io/aceproperty/</a></p>
-        <p>Categories: Residential, Commercial, Industrial &amp; Plots</p>
-        <p>Direct Owner Verification &amp; Secure Contact Protection</p>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <span>&copy; 2026 ACE PROPERTY. All Rights Reserved. SSL Protected &amp; SEO Ready.</span>
-      <span>Zero Broker Commission Policy</span>
-    </div>
-  </footer>
-
   <script>
-    // =========================================================
-    // 1. FIREBASE & CLOUDINARY CONFIGURATION (NO FIREBASE AUTH)
-    // =========================================================
-    const firebaseConfig = {
-      apiKey: "AIzaSyD-Use-VkEP4eXEEFQKtdZnNRdRRjMcldk",
-      authDomain: "aceproperty-8a02d.firebaseapp.com",
-      databaseURL: "https://aceproperty-8a02d-default-rtdb.firebaseio.com",
-      projectId: "aceproperty-8a02d",
-      storageBucket: "aceproperty-8a02d.firebasestorage.app",
-      messagingSenderId: "195642216443",
-      appId: "1:195642216443:web:ce5cfca78fd1c46d01855e",
-      measurementId: "G-RDT5E0XYQC"
-    };
+    const CLOUDINARY_CLOUD = "tulzvcya";
+    const CLOUDINARY_PRESET = "aceproperty_unsigned";
 
-    const CLOUDINARY_CLOUD_NAME = "tulzvcya";
-    const CLOUDINARY_UPLOAD_PRESET = "aceproperty_unsigned";
-
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.firestore();
-    try { firebase.analytics(); } catch (e) {}
-
-    const ADMIN_WHATSAPP_NUMBER = "923006604229";
-    const ADMIN_PHONE_KEY = "923006604229";
-
-    // =========================================================
-    // 2. APP STATE & NORMALIZATION HELPERS
-    // =========================================================
-    function formatInternationalPhone(rawPhone) {
-      let cleaned = (rawPhone || "").replace(/[\s\-\(\)]/g, "");
-      if (!cleaned) return "";
-      if (/^03\d{9}$/.test(cleaned)) {
-        cleaned = "+92" + cleaned.slice(1);
-      } else if (/^923\d{9}$/.test(cleaned)) {
-        cleaned = "+" + cleaned;
-      } else if (!cleaned.startsWith("+")) {
-        cleaned = "+" + cleaned;
-      }
-      return cleaned;
-    }
-
-    function normalizePhoneKey(rawPhone) {
-      const formatted = formatInternationalPhone(rawPhone);
-      return formatted.replace(/[^0-9]/g, "");
-    }
-
-    let currentSessionUser = null;
-    try {
-      const savedSession = localStorage.getItem("ace_firestore_user");
-      if (savedSession) currentSessionUser = JSON.parse(savedSession);
-    } catch (e) {}
-
-    let mobileOtpVerified = Boolean(localStorage.getItem("ace_verified_mobile"));
-    let verifiedMobileNumber = localStorage.getItem("ace_verified_mobile") || "";
     let allProperties = [];
-    let unlockedPropertyIds = JSON.parse(localStorage.getItem("ace_unlocked_props") || "[]");
-    let userPrivateDetailsMap = JSON.parse(localStorage.getItem("ace_priv_vault") || "{}");
-    let unlockRequestsUnsubscribe = null;
-    let authModalMode = "login";
-    let pendingRequestOtp = "";
+    let currentFilter = "all";
+    let unlockedOwnerAccess = false;
 
-    function generateAceOtp(propRef, trxId) {
-      const refClean = String(propRef || "").trim().toUpperCase();
-      const trxClean = String(trxId || "").replace(/[^A-Z0-9]/gi, "").toUpperCase();
-
-      const refFirst = refClean ? refClean.charAt(0) : "";
-      const refLast = refClean ? refClean.charAt(refClean.length - 1) : "";
-
-      const trxFirst = trxClean.charAt(0) || "";
-      const trxFourth = trxClean.charAt(3) || "";
-      const trxLastTwo = trxClean.length >= 2 ? trxClean.slice(-2) : trxClean;
-
-      return `${refFirst}${refLast}${trxFirst}${trxFourth}${trxLastTwo}`;
+    function normalizeStatus(status) {
+      const s = (status || "available").toLowerCase().trim();
+      if (s === "sold" || s === "resale" || s === "available") return s;
+      return "available";
     }
 
-    function generateDeterministicOtp(refNo, trxId) {
-      return generateAceOtp(refNo, trxId);
-    }
-
-    function persistUnlockedState() {
-      localStorage.setItem("ace_unlocked_props", JSON.stringify(unlockedPropertyIds));
-      localStorage.setItem("ace_priv_vault", JSON.stringify(userPrivateDetailsMap));
-    }
-
-    // Sample initial showcase properties (displayed alongside live Firestore records)
-    const starterProperties = [
-      {
-        id: "demo-ap-101",
-        refNo: "AP-101",
-        ownerPhoneKey: "923008661122",
-        title: "10 Marla Brand New Luxury House — Canal Road",
-        category: "Residential / Domestic",
-        purpose: "For Sale",
-        price: "PKR 3.25 Crore",
-        installments: "No (Full Cash / Advance)",
-        time: "Immediate Possession",
-        city: "Faisalabad, Pakistan",
-        sector: "Canal Road / Madina Town Vicinity",
-        road: "Main Road",
-        approach: "80 ft Wide Main Boulevard",
-        mapQuery: "Canal Road Faisalabad",
-        area: "10 Marla",
-        coveredArea: "4,200 Sq.Ft",
-        condition: "Fresh / Brand New",
-        floors: "Ground + 1 + Mumty",
-        shops: "N/A",
-        rooms: "5 Master Bedrooms + Drawing/Dining",
-        baths: "6 Attached Baths",
-        kitchens: "2 Designer Kitchens",
-        qualities: ["Electricity Meter Installed", "Solar System Installed", "Sui Gas / Gas Connection", "Sewerage & Drainage", "Porcelain / Spanish Tiles", "Marble / Granite Stone", "Plaster & False Ceiling", "Clip / Cladding / Elevation"],
-        description: "Direct owner sale. Solid A+ construction with imported Spanish tiles, granite stairs, 10kW hybrid solar, and zero broker commission.",
-        agentPhone: "+92 300 6604229",
-        imageUrl: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80",
-        isDemo: true
-      },
-      {
-        id: "demo-ap-102",
-        refNo: "AP-102",
-        ownerPhoneKey: "923219664455",
-        title: "Commercial Corner Plaza With 6 Front Shops & Basement",
-        category: "Commercial",
-        purpose: "For Sale",
-        price: "PKR 6.80 Crore ($245,000)",
-        installments: "Yes - Quarterly / Yearly",
-        time: "1 Year Easy Installment Plan",
-        city: "Faisalabad, Pakistan",
-        sector: "D-Ground Commercial Hub",
-        road: "Corner / Double Road",
-        approach: "100 ft Main Road + 40 ft Link Road",
-        mapQuery: "D Ground Faisalabad",
-        area: "12 Marla",
-        coveredArea: "9,500 Sq.Ft",
-        condition: "Fresh / Brand New",
-        floors: "Basement + Ground + 3 Floors",
-        shops: "6 Wide Front Shops",
-        rooms: "8 Corporate Office Halls",
-        baths: "8 Commercial Washrooms",
-        kitchens: "4 Pantry Kitchens",
-        qualities: ["3-Phase Commercial Meter", "Solar System Installed", "Sewerage & Drainage", "Porcelain / Spanish Tiles", "Clip / Cladding / Elevation", "Car Parking / Garage", "Registry / Intiqal Clear"],
-        description: "Prime high-footfall commercial plaza ideal for banks, brands, and corporate offices. Direct landlord deal.",
-        agentPhone: "+92 300 6604229",
-        imageUrl: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80",
-        isDemo: true
-      },
-      {
-        id: "demo-ap-103",
-        refNo: "AP-103",
-        ownerPhoneKey: "923336619988",
-        title: "2 Kanal Industrial Shed & Warehouse With Heavy Load",
-        category: "Industrial",
-        purpose: "For Rent",
-        price: "PKR 450,000 / Month ($1,620)",
-        installments: "Yes - Monthly Installments",
-        time: "Long Term Lease (3–10 Years)",
-        city: "Faisalabad, Pakistan",
-        sector: "Sargodha Road Industrial Zone",
-        road: "Main Road",
-        approach: "40-ft Container & Trailer Access",
-        mapQuery: "Sargodha Road Faisalabad",
-        area: "2 Kanal (1,000 Sq.Yds)",
-        coveredArea: "8,200 Sq.Ft RCC + Steel Shed",
-        condition: "Renovated / Repaired",
-        floors: "High-Ceiling Ground + Admin Block",
-        shops: "2 Gate Offices",
-        rooms: "4 Admin & Manager Offices",
-        baths: "5 Staff & Executive Baths",
-        kitchens: "1 Staff Mess Kitchen",
-        qualities: ["3-Phase Commercial Meter", "Sui Gas / Gas Connection", "Sewerage & Drainage", "Fresh Water / Boring", "Plaster & False Ceiling"],
-        description: "Ready-to-operate industrial warehouse with 200 kVA transformer connection, wide gate, and direct owner lease agreement.",
-        agentPhone: "+92 300 6604229",
-        imageUrl: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80",
-        isDemo: true
-      },
-      {
-        id: "demo-ap-104",
-        refNo: "AP-104",
-        ownerPhoneKey: "923006604229",
-        title: "5 Marla Modern Designer House — Wapda Town Phase 1",
-        category: "Residential / Domestic",
-        purpose: "For Sale",
-        price: "PKR 1.65 Crore",
-        installments: "No (Full Cash / Advance)",
-        time: "Immediate Possession",
-        city: "Faisalabad, Pakistan",
-        sector: "Wapda Town Phase 1",
-        road: "Link Road",
-        approach: "40 ft Wide Link Road",
-        mapQuery: "Wapda Town Faisalabad",
-        area: "5 Marla",
-        coveredArea: "2,250 Sq.Ft",
-        condition: "Fresh / Brand New",
-        floors: "Ground + 1",
-        shops: "N/A",
-        rooms: "3 Bedrooms",
-        baths: "4 Baths",
-        kitchens: "2 Kitchens",
-        qualities: ["Electricity Meter Installed", "Sui Gas / Gas Connection", "Sewerage & Drainage", "Car Parking / Garage"],
-        description: "5 Marla modern designer house in Wapda Town Phase 1 featuring 3 bedrooms, 4 baths, 2 kitchens, car porch, and electricity & gas installed.",
-        agentPhone: "+92 300 6604229",
-        imageUrl: "https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=900&q=80",
-        isDemo: true
-      },
-      {
-        id: "demo-ap-105",
-        refNo: "AP-105",
-        ownerPhoneKey: "923006604229",
-        title: "1 Kanal Luxury Corner Bungalow — People's Colony No. 1",
-        category: "Residential / Domestic",
-        purpose: "For Sale",
-        price: "PKR 6.90 Crore",
-        installments: "Flexible / Negotiable",
-        time: "Negotiable / Immediate",
-        city: "Faisalabad, Pakistan",
-        sector: "People's Colony No. 1",
-        road: "Corner / Double Road",
-        approach: "60 ft + 40 ft Corner Road",
-        mapQuery: "Peoples Colony Faisalabad",
-        area: "1 Kanal",
-        coveredArea: "7,500 Sq.Ft",
-        condition: "Renovated / Repaired",
-        floors: "Ground + 1",
-        shops: "N/A",
-        rooms: "6 Master Bedrooms + Servant Quarter",
-        baths: "7 Baths",
-        kitchens: "2 Kitchens",
-        qualities: ["Electricity Meter Installed", "Sui Gas / Gas Connection", "Sewerage & Drainage", "Car Parking / Garage"],
-        description: "1 Kanal renovated corner bungalow in People's Colony No. 1 with 6 master bedrooms, 7 baths, 2 kitchens, lawn, and servant quarter.",
-        agentPhone: "+92 300 6604229",
-        imageUrl: "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=80",
-        isDemo: true
-      },
-      {
-        id: "demo-ap-106",
-        refNo: "AP-106",
-        ownerPhoneKey: "923006604229",
-        title: "7 Marla Upper/Full Portion — Madina Town (Susan Road Vicinity)",
-        category: "Residential / Domestic",
-        purpose: "For Rent",
-        price: "PKR 85,000 / Month",
-        installments: "Yes - Monthly Installments",
-        time: "Monthly Rental",
-        city: "Faisalabad, Pakistan",
-        sector: "Madina Town, Near Susan Road",
-        road: "Link Road",
-        approach: "35 ft Wide Link Road",
-        mapQuery: "Madina Town Faisalabad",
-        area: "7 Marla",
-        coveredArea: "2,800 Sq.Ft",
-        condition: "Renovated / Repaired",
-        floors: "Ground + 1",
-        shops: "N/A",
-        rooms: "4 Bedrooms",
-        baths: "4 Baths",
-        kitchens: "2 Kitchens",
-        qualities: ["Electricity Meter Installed", "Sui Gas / Gas Connection", "Sewerage & Drainage"],
-        description: "7 Marla renovated portion near Susan Road in Madina Town with 4 bedrooms, 4 baths, 2 kitchens, and separate electricity & gas meters.",
-        agentPhone: "+92 300 6604229",
-        imageUrl: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80",
-        isDemo: true
-      },
-      {
-        id: "demo-ap-107",
-        refNo: "AP-107",
-        ownerPhoneKey: "923006604229",
-        title: "2-Shop Ground Floor Commercial Showroom — Susan Road",
-        category: "Shops / Plaza",
-        purpose: "For Rent",
-        price: "PKR 260,000 / Month",
-        installments: "Yes - Monthly Installments",
-        time: "Monthly Rental",
-        city: "Faisalabad, Pakistan",
-        sector: "Main Susan Road, Madina Town",
-        road: "Main Road",
-        approach: "100 ft Wide Commercial Boulevard",
-        mapQuery: "Susan Road Faisalabad",
-        area: "6 Marla",
-        coveredArea: "2,400 Sq.Ft",
-        condition: "Fresh / Brand New",
-        floors: "Ground + Mezzanine",
-        shops: "2 Ground Floor Shops",
-        rooms: "Showroom Hall",
-        baths: "1+ Washroom",
-        kitchens: "N/A",
-        qualities: ["3-Phase Commercial Meter", "Car Parking / Garage"],
-        description: "6 Marla brand new commercial showroom on Susan Road with 2 shops, glass front, dedicated parking, and 3-phase commercial meter.",
-        agentPhone: "+92 300 6604229",
-        imageUrl: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=80",
-        isDemo: true
-      },
-      {
-        id: "demo-ap-108",
-        refNo: "AP-108",
-        ownerPhoneKey: "923006604229",
-        title: "Corporate Office Floor (3,200 Sq.Ft) — Kohinoor / Jaranwala Road",
-        category: "Commercial",
-        purpose: "For Rent",
-        price: "PKR 190,000 / Month",
-        installments: "Yes - Monthly Installments",
-        time: "Monthly Rental",
-        city: "Faisalabad, Pakistan",
-        sector: "Jaranwala Road (Near Kohinoor City)",
-        road: "Main Road",
-        approach: "120 ft Wide Main Road",
-        mapQuery: "Jaranwala Road Faisalabad",
-        area: "8 Marla",
-        coveredArea: "3,200 Sq.Ft",
-        condition: "Fresh / Brand New",
-        floors: "2nd Floor",
-        shops: "N/A",
-        rooms: "4 Executive Cabins + Open Hall",
-        baths: "3 Washrooms",
-        kitchens: "1 Pantry",
-        qualities: ["Solar System Installed", "Electricity Meter Installed"],
-        description: "3,200 Sq.Ft 2nd-floor corporate office near Kohinoor City on Jaranwala Road with 4 cabins, open hall, 3 washrooms, pantry, and solar backup.",
-        agentPhone: "+92 300 6604229",
-        imageUrl: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80",
-        isDemo: true
-      },
-      {
-        id: "demo-ap-109",
-        refNo: "AP-109",
-        ownerPhoneKey: "923006604229",
-        title: "4 Kanal Industrial Factory Setup — Sheikhupura Road (Khurrianwala Belt)",
-        category: "Industrial",
-        purpose: "For Sale",
-        price: "PKR 7.50 Crore",
-        installments: "Flexible / Negotiable",
-        time: "Negotiable / Immediate",
-        city: "Faisalabad, Pakistan",
-        sector: "Sheikhupura Road (Khurrianwala Belt)",
-        road: "Main Road",
-        approach: "80 ft Industrial Road",
-        mapQuery: "Sheikhupura Road Faisalabad",
-        area: "4 Kanal",
-        coveredArea: "15,000 Sq.Ft",
-        condition: "Renovated / Repaired",
-        floors: "Ground + Admin Floor",
-        shops: "N/A",
-        rooms: "6 Offices",
-        baths: "6 Baths",
-        kitchens: "N/A",
-        qualities: ["3-Phase Commercial Meter", "Fresh Water / Boring", "Registry / Intiqal Clear"],
-        description: "4 Kanal industrial factory setup on Sheikhupura Road with 80 ft road access, heavy transformer load, boring water, 6 offices, 6 baths, and clear registry.",
-        agentPhone: "+92 300 6604229",
-        imageUrl: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=900&q=80",
-        isDemo: true
-      },
-      {
-        id: "demo-ap-110",
-        refNo: "AP-110",
-        ownerPhoneKey: "923006604229",
-        title: "1 Kanal Textile / Garment Stitching Unit Hall — Millat Road",
-        category: "Industrial",
-        purpose: "For Rent",
-        price: "PKR 240,000 / Month",
-        installments: "Yes - Monthly Installments",
-        time: "Monthly Rental",
-        city: "Faisalabad, Pakistan",
-        sector: "Millat Road Industrial Area",
-        road: "Link Road",
-        approach: "45 ft Wide Link Road",
-        mapQuery: "Millat Road Faisalabad",
-        area: "1 Kanal",
-        coveredArea: "4,500 Sq.Ft",
-        condition: "Fresh / Brand New",
-        floors: "Ground + 1",
-        shops: "N/A",
-        rooms: "2 Halls + 2 Offices",
-        baths: "4 Washrooms",
-        kitchens: "N/A",
-        qualities: ["3-Phase Commercial Meter", "Sewerage & Drainage"],
-        description: "1 Kanal brand new industrial unit on Millat Road with 45 ft road access, 2 halls, 2 offices, 4 washrooms, 3-phase meter, and sewerage.",
-        agentPhone: "+92 300 6604229",
-        imageUrl: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=900&q=80",
-        isDemo: true
-      }
-    ];
-
-    const demoPrivateVault = {
-      "demo-ap-101": {
-        ownerName: "Chaudhry Muhammad Aslam",
-        ownerPhone: "+92 300 8661122",
-        exactAddress: "House #18-A, Street 4, Executive Block, Canal Road, Faisalabad"
-      },
-      "demo-ap-102": {
-        ownerName: "Sheikh Kamran Ahmed",
-        ownerPhone: "+92 321 9664455",
-        exactAddress: "Plot #77-C, Main Commercial Market, D-Ground, Faisalabad"
-      },
-      "demo-ap-103": {
-        ownerName: "Mian Zahid Mahmood",
-        ownerPhone: "+92 333 6619988",
-        exactAddress: "Factory #14, Millat Industrial Estate, Sargodha Road, Faisalabad"
-      },
-      "demo-ap-104": {
-        ownerName: "Verified Owner — Wapda Town House",
-        ownerPhone: "+92 300 6604229",
-        exactAddress: "Wapda Town Phase 1, Faisalabad"
-      },
-      "demo-ap-105": {
-        ownerName: "Verified Owner — People's Colony Bungalow",
-        ownerPhone: "+92 300 6604229",
-        exactAddress: "People's Colony No. 1, Faisalabad"
-      },
-      "demo-ap-106": {
-        ownerName: "Verified Owner — Madina Town Portion",
-        ownerPhone: "+92 300 6604229",
-        exactAddress: "Madina Town, Near Susan Road, Faisalabad"
-      },
-      "demo-ap-107": {
-        ownerName: "Verified Owner — Susan Road Showroom",
-        ownerPhone: "+92 300 6604229",
-        exactAddress: "Main Susan Road, Madina Town, Faisalabad"
-      },
-      "demo-ap-108": {
-        ownerName: "Verified Owner — Jaranwala Road Office",
-        ownerPhone: "+92 300 6604229",
-        exactAddress: "Jaranwala Road (Near Kohinoor City), Faisalabad"
-      },
-      "demo-ap-109": {
-        ownerName: "Verified Owner — Sheikhupura Road Factory",
-        ownerPhone: "+92 300 6604229",
-        exactAddress: "Sheikhupura Road (Khurrianwala Belt), Faisalabad"
-      },
-      "demo-ap-110": {
-        ownerName: "Verified Owner — Millat Road Unit",
-        ownerPhone: "+92 300 6604229",
-        exactAddress: "Millat Road Industrial Area, Faisalabad"
-      }
-    };
-
-    // =========================================================
-    // 3. LIVE VISITOR COUNTER (FIRESTORE)
-    // =========================================================
-    async function initVisitorCounter() {
-      const counterEl = document.getElementById("visitorCount");
-      const statsRef = db.collection("site_stats").doc("visitors");
-      try {
-        await db.runTransaction(async (tx) => {
-          const doc = await tx.get(statsRef);
-          const current = doc.exists ? (doc.data().count || 1240) : 1240;
-          const next = current + 1;
-          tx.set(statsRef, { count: next, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
-          counterEl.textContent = next.toLocaleString();
-        });
-      } catch (err) {
-        const localCount = Number(localStorage.getItem("ace_local_visitors") || 1248) + 1;
-        localStorage.setItem("ace_local_visitors", localCount);
-        counterEl.textContent = localCount.toLocaleString();
-      }
-    }
-
-    // =========================================================
-    // 4. FIRESTORE MOBILE NUMBER & PASSWORD LOGIN (NO FIREBASE AUTH)
-    // =========================================================
-    async function hashPassword(rawPassword) {
-      if (window.crypto && window.crypto.subtle) {
-        const data = new TextEncoder().encode("ACE_PROP_" + rawPassword);
-        const buf = await window.crypto.subtle.digest("SHA-256", data);
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-      }
-      return btoa("ACE_PROP_" + rawPassword);
-    }
-
-    function openAccountModal() {
-      if (currentSessionUser) {
-        const doLogout = confirm(
-          `Logged in as ${currentSessionUser.name || "Owner"} (${currentSessionUser.phone}).\n\nClick OK to Logout, or Cancel to stay logged in.`
-        );
-        if (doLogout) {
-          logoutMobileAccount();
-        }
-        return;
-      }
-      setAuthModalMode("login");
-      document.getElementById("accountModal").classList.add("open");
-    }
-
-    function setAuthModalMode(mode) {
-      authModalMode = mode;
-      const isReg = mode === "register";
-      document.getElementById("regNameField").style.display = isReg ? "block" : "none";
-      document.getElementById("authFullName").required = isReg;
-      document.getElementById("tabLoginModeBtn").className = isReg ? "btn btn-outline btn-sm" : "btn btn-primary btn-sm";
-      document.getElementById("tabRegisterModeBtn").className = isReg ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
-      document.getElementById("authSubmitBtn").innerHTML = isReg
-        ? `<i class="fa-solid fa-user-plus"></i> Create Account &amp; Save to Firestore`
-        : `<i class="fa-solid fa-right-to-bracket"></i> Login with Mobile &amp; Password`;
-    }
-
-    async function handleMobilePasswordAuth(e) {
-      e.preventDefault();
-      const rawPhone = document.getElementById("authMobileInput").value.trim();
-      const formattedPhone = formatInternationalPhone(rawPhone);
-      const phoneKey = normalizePhoneKey(rawPhone);
-      const password = document.getElementById("authPasswordInput").value;
-      const fullName = document.getElementById("authFullName").value.trim();
-
-      if (!phoneKey || phoneKey.length < 10) {
-        return alert("Please enter a valid mobile phone number (e.g. 03001234567 or +923001234567).");
-      }
-
-      const btn = document.getElementById("authSubmitBtn");
-      btn.disabled = true;
-
-      try {
-        const passwordHash = await hashPassword(password);
-        const userRef = db.collection("users").doc(phoneKey);
-        const userSnap = await userRef.get();
-
-        if (authModalMode === "register") {
-          if (userSnap.exists) {
-            alert("This mobile number is already registered in Firestore. Please switch to Login and enter your password.");
-            setAuthModalMode("login");
-            return;
-          }
-          const userData = {
-            phoneKey,
-            phone: formattedPhone,
-            name: fullName || "Property Owner",
-            passwordHash,
-            unlockedPropertyIds: [],
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-          };
-          await userRef.set(userData);
-          currentSessionUser = { phoneKey, phone: formattedPhone, name: userData.name };
-          localStorage.setItem("ace_firestore_user", JSON.stringify(currentSessionUser));
-          alert(`Account Created & Saved in Firestore!\nMobile: ${formattedPhone}\nAny property added with this mobile number is automatically unlocked for you.`);
-        } else {
-          if (!userSnap.exists) {
-            alert("Mobile number not found in Firestore. Please click 'Create New Account' to register your mobile number & password.");
-            setAuthModalMode("register");
-            return;
-          }
-          const data = userSnap.data();
-          if (data.passwordHash !== passwordHash) {
-            alert("Incorrect password for " + formattedPhone + ". Please try again.");
-            return;
-          }
-          currentSessionUser = { phoneKey, phone: data.phone || formattedPhone, name: data.name || "Owner" };
-          localStorage.setItem("ace_firestore_user", JSON.stringify(currentSessionUser));
-
-          // Restore any properties already unlocked on this user's Firestore account
-          if (Array.isArray(data.unlockedPropertyIds)) {
-            for (const pid of data.unlockedPropertyIds) {
-              if (!unlockedPropertyIds.includes(pid)) {
-                unlockedPropertyIds.push(pid);
-              }
-            }
-            persistUnlockedState();
-          }
-        }
-
-        // Pre-fill owner phone in registration form and unlock modal
-        const ownerPhoneInput = document.getElementById("pOwnerPhone");
-        if (ownerPhoneInput && !ownerPhoneInput.value) ownerPhoneInput.value = currentSessionUser.phone;
-        const unlockMobileInput = document.getElementById("unlockMobile");
-        if (unlockMobileInput && !unlockMobileInput.value) unlockMobileInput.value = currentSessionUser.phone;
-
-        closeModal("accountModal");
-        updateAuthUI();
-        subscribeToApprovedUnlocks();
-        await hydrateUnlockedPrivateDetails();
-        renderListings();
-      } catch (err) {
-        console.error("Firestore login error:", err);
-        alert("Firestore Login Error: " + err.message);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function logoutMobileAccount() {
-      currentSessionUser = null;
-      localStorage.removeItem("ace_firestore_user");
-      // Reset unlocked list so other users' properties lock again when logged out
-      unlockedPropertyIds = [];
-      userPrivateDetailsMap = {};
-      persistUnlockedState();
-      updateAuthUI();
-      renderListings();
-      alert("Logged out. Only properties unlocked via verified WhatsApp OTP will show owner contacts.");
-    }
-
-    function updateAuthUI() {
-      const navBtn = document.getElementById("mobileAuthBtn");
-      const statusEl = document.getElementById("userVerificationStatus");
-
-      if (currentSessionUser) {
-        if (navBtn) {
-          navBtn.innerHTML = `<i class="fa-solid fa-user-check"></i> ${escapeHtml(currentSessionUser.phone)} (Logout)`;
-        }
-        if (statusEl) {
-          statusEl.className = "pill pill-ok";
-          statusEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> Logged In: ${escapeHtml(currentSessionUser.name)} (${escapeHtml(currentSessionUser.phone)}) — Your Own Listings Visible • Others Locked Until WhatsApp OTP`;
-        }
-      } else {
-        if (navBtn) {
-          navBtn.innerHTML = `<i class="fa-solid fa-mobile-screen-button"></i> Mobile Login / Register`;
-        }
-        if (statusEl) {
-          if (mobileOtpVerified && verifiedMobileNumber) {
-            statusEl.className = "pill pill-ok";
-            statusEl.innerHTML = `<i class="fa-brands fa-whatsapp"></i> WhatsApp OTP Verified (${escapeHtml(verifiedMobileNumber)})`;
-          } else {
-            statusEl.className = "pill pill-warn";
-            statusEl.innerHTML = `<i class="fa-solid fa-user-lock"></i> Not Logged In — Login with Mobile &amp; Password`;
-          }
-        }
-      }
-    }
-
-    async function hydrateUnlockedPrivateDetails() {
-      let updated = false;
-      for (const propId of unlockedPropertyIds) {
-        if (!userPrivateDetailsMap[propId]) {
-          if (demoPrivateVault[propId]) {
-            userPrivateDetailsMap[propId] = demoPrivateVault[propId];
-            updated = true;
-          } else {
-            try {
-              const privSnap = await db.collection("properties_private").doc(propId).get();
-              if (privSnap.exists) {
-                userPrivateDetailsMap[propId] = privSnap.data();
-                updated = true;
-              }
-            } catch (e) {}
-          }
-        }
-      }
-      if (updated) persistUnlockedState();
-    }
-
-    // =========================================================
-    // 5. WHATSAPP OTP VERIFICATION & UNLOCKING OTHER OWNERS' PROPERTIES
-    // =========================================================
-    function getActivePhoneKey() {
-      if (currentSessionUser && currentSessionUser.phoneKey) return currentSessionUser.phoneKey;
-      if (verifiedMobileNumber) return normalizePhoneKey(verifiedMobileNumber);
-      return "";
-    }
-
-    function subscribeToApprovedUnlocks() {
-      if (unlockRequestsUnsubscribe) {
-        unlockRequestsUnsubscribe();
-      }
-      unlockRequestsUnsubscribe = db.collection("unlock_requests")
-        .onSnapshot(async (snap) => {
-          const activeKey = getActivePhoneKey();
-          let changed = false;
-          for (const d of snap.docs) {
-            const data = d.data();
-            const reqKey = normalizePhoneKey(data.buyerMobile || data.userId || "");
-            const matchesUser = Boolean(activeKey && reqKey && activeKey === reqKey);
-            if (data.status === "Approved" && data.propertyId && matchesUser) {
-              if (!unlockedPropertyIds.includes(data.propertyId)) {
-                unlockedPropertyIds.push(data.propertyId);
-                changed = true;
-              }
-              if (!userPrivateDetailsMap[data.propertyId]) {
-                if (demoPrivateVault[data.propertyId]) {
-                  userPrivateDetailsMap[data.propertyId] = demoPrivateVault[data.propertyId];
-                  changed = true;
-                } else {
-                  try {
-                    const privSnap = await db.collection("properties_private").doc(data.propertyId).get();
-                    if (privSnap.exists) {
-                      userPrivateDetailsMap[data.propertyId] = privSnap.data();
-                      changed = true;
-                    }
-                  } catch (err) {}
-                }
-              }
-            }
-          }
-          if (changed) {
-            persistUnlockedState();
-            renderListings();
-          }
-        }, (err) => {
-          console.warn("Approved unlocks listener:", err.message);
-        });
-    }
-
-    // Global WhatsApp OTP Verification Modal
-    function triggerGlobalWhatsAppOtp() {
-      const rawPhone = document.getElementById("globalMobileInput").value.trim();
-      const phone = formatInternationalPhone(rawPhone);
-      if (!phone) return alert("Enter your mobile/WhatsApp number (e.g. 03001234567 or +923001234567).");
-
-      const msgEl = document.getElementById("globalOtpMsg");
-      document.getElementById("globalOtpConfirm").style.display = "block";
-      msgEl.innerHTML = `WhatsApp opened to <strong>+${ADMIN_WHATSAPP_NUMBER}</strong> for <strong>${escapeHtml(phone)}</strong>. Tap Send in WhatsApp and enter the OTP replied to you:`;
-
-      const waText =
-        `ACE PROPERTY — Mobile Verification OTP Request\n` +
-        `Buyer Phone/WhatsApp: ${phone}\n` +
-        `Please send my WhatsApp verification OTP.`;
-
-      window.open(`https://api.whatsapp.com/send?phone=${ADMIN_WHATSAPP_NUMBER}&text=${encodeURIComponent(waText)}`, "_blank");
-    }
-
-    async function confirmGlobalWhatsAppOtp() {
-      const code = document.getElementById("globalOtpDigits").value.trim();
-      if (!code || code.length < 4) return alert("Enter the OTP received on WhatsApp.");
-      mobileOtpVerified = true;
-      verifiedMobileNumber = formatInternationalPhone(document.getElementById("globalMobileInput").value);
-      localStorage.setItem("ace_verified_mobile", verifiedMobileNumber);
-      updateAuthUI();
-      subscribeToApprovedUnlocks();
-      await hydrateUnlockedPrivateDetails();
-      renderListings();
-      alert("Mobile Number Verified via WhatsApp OTP!");
-      closeModal("verifyModal");
-    }
-
-    function getUnlockFormSnapshot() {
-      const propId = document.getElementById("unlockPropId").value;
-      const prop = allProperties.find((item) => item.id === propId);
-      return {
-        propId,
-        prop,
-        refNo: prop ? prop.refNo : "",
-        title: prop ? prop.title : "",
-        mobile: formatInternationalPhone(document.getElementById("unlockMobile").value.trim()) || document.getElementById("unlockMobile").value.trim(),
-        method: document.getElementById("unlockMethod").value,
-        trxId: document.getElementById("unlockTrxId").value.trim()
-      };
-    }
-
-    function sendAutomatedWhatsAppOtpRequest() {
-      const snap = getUnlockFormSnapshot();
-      if (!snap.mobile || !snap.trxId) {
-        return alert("Please enter Buyer Mobile / WhatsApp Number and Transaction ID first.");
-      }
-
-      pendingRequestOtp = generateDeterministicOtp(snap.refNo, snap.trxId);
-
-      const otpBox = document.getElementById("otpBox");
-      const otpHint = document.getElementById("otpHint");
-      otpBox.style.display = "block";
-      otpHint.innerHTML = `WhatsApp opened to <strong>+${ADMIN_WHATSAPP_NUMBER}</strong> (Trx ID: <strong>${escapeHtml(snap.trxId)}</strong>). Tap <strong>Send</strong> in WhatsApp, then enter the OTP replied by Admin:`;
-
-      const plainText =
-        `ACE PROPERTY — Direct Owner Unlock & OTP Request\n` +
-        `Property: ${snap.refNo} - ${snap.title}\n` +
-        `Buyer Phone/WhatsApp: ${snap.mobile}\n` +
-        `Payment Method: ${snap.method}\n` +
-        `Transaction ID: ${snap.trxId}\n` +
-        `Please verify my Transaction ID and send my OTP on WhatsApp.`;
-
-      const waUrl = `https://api.whatsapp.com/send?phone=${ADMIN_WHATSAPP_NUMBER}&text=${encodeURIComponent(plainText)}`;
-      window.open(waUrl, "_blank");
-    }
-
-    async function unlockPropertyImmediately(propId) {
-      if (!propId) return;
-      if (!unlockedPropertyIds.includes(propId)) {
-        unlockedPropertyIds.push(propId);
-      }
-      if (!userPrivateDetailsMap[propId]) {
-        if (demoPrivateVault[propId]) {
-          userPrivateDetailsMap[propId] = demoPrivateVault[propId];
-        } else {
-          try {
-            const privSnap = await db.collection("properties_private").doc(propId).get();
-            if (privSnap.exists) {
-              userPrivateDetailsMap[propId] = privSnap.data();
-            }
-          } catch (err) {
-            console.warn("Could not read properties_private:", err.message);
-          }
-        }
-      }
-
-      // Also persist unlocked property ID in Firestore user document if logged in
-      if (currentSessionUser && currentSessionUser.phoneKey) {
-        try {
-          await db.collection("users").doc(currentSessionUser.phoneKey).set({
-            unlockedPropertyIds: firebase.firestore.FieldValue.arrayUnion(propId)
-          }, { merge: true });
-        } catch (e) {}
-      }
-
-      persistUnlockedState();
-      renderListings();
-    }
-
-    async function verifyAdminProvidedOtp() {
-      const snap = getUnlockFormSnapshot();
-      if (!snap.mobile || !snap.trxId) {
-        return alert("Please enter Buyer Mobile / WhatsApp Number and Transaction ID first.");
-      }
-      const expectedOtp = generateDeterministicOtp(snap.refNo, snap.trxId);
-      const entered = document.getElementById("otpCodeInput").value.trim();
-      if (!entered) {
-        return alert("Please enter the OTP sent to your WhatsApp.");
-      }
-      if (entered !== expectedOtp) {
-        return alert("OTP does not match the expected code for this Property Ref # and Transaction ID. Please check the OTP sent on WhatsApp.");
-      }
-      mobileOtpVerified = true;
-      verifiedMobileNumber = snap.mobile;
-      localStorage.setItem("ace_verified_mobile", verifiedMobileNumber);
-      updateAuthUI();
-      document.getElementById("otpHint").textContent = `✓ WhatsApp OTP Verified (${entered})! Direct Owner Contact & Exact Address Unlocked.`;
-      await unlockPropertyImmediately(snap.propId);
-    }
-
-    // =========================================================
-    // 6. CLOUDINARY IMAGE UPLOAD & FIRESTORE PROPERTY SAVE
-    // =========================================================
-    function previewSelectedImage(event) {
-      const file = event.target.files[0];
-      const preview = document.getElementById("imagePreview");
-      if (file) {
-        preview.src = URL.createObjectURL(file);
-        preview.style.display = "block";
-      }
-    }
-
-    async function uploadImageToCloudinary(file) {
-      const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
+    async function uploadToCloudinary(file, resourceType = "image") {
       const formData = new FormData();
       formData.append("file", file);
-      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-      formData.append("folder", "aceproperty_listings");
+      formData.append("upload_preset", CLOUDINARY_PRESET);
 
-      const response = await fetch(url, { method: "POST", body: formData });
-      if (!response.ok) {
-        const errText = await response.text();
-        throw new Error("Cloudinary upload error: " + errText);
-      }
-      const data = await response.json();
-      return {
-        secureUrl: data.secure_url,
-        publicId: data.public_id
-      };
-    }
-
-    async function handlePropertySubmit(e) {
-      e.preventDefault();
-      const btn = document.getElementById("submitPropBtn");
-      const statusText = document.getElementById("uploadStatusText");
-      const fileInput = document.getElementById("pImageFile");
-      const file = fileInput.files[0];
-
-      if (!currentSessionUser) {
-        alert("Please login or create an account with your Mobile Phone Number & Password first so your listings are linked to your mobile number.");
-        openAccountModal();
-        return;
-      }
-
-      if (!file) return alert("Please select 1 actual picture of the property.");
-
-      btn.disabled = true;
-      statusText.textContent = "Step 1/2: Uploading actual property photo...";
-
-      try {
-        const uploaded = await uploadImageToCloudinary(file);
-        statusText.textContent = "Step 2/2: Saving property listing to Firestore...";
-
-        const qualities = Array.from(document.querySelectorAll("#qualitiesGrid input:checked")).map(cb => cb.value);
-        const refNo = "AP-" + Math.floor(1000 + Math.random() * 9000);
-        const propDocRef = db.collection("properties_public").doc();
-        const propId = propDocRef.id;
-
-        const ownerPhoneInputVal = document.getElementById("pOwnerPhone").value.trim() || currentSessionUser.phone;
-        const ownerPhoneKey = currentSessionUser.phoneKey || normalizePhoneKey(ownerPhoneInputVal);
-
-        const publicData = {
-          refNo,
-          ownerPhoneKey,
-          ownerMobile: currentSessionUser.phone,
-          title: document.getElementById("pTitle").value.trim(),
-          category: document.getElementById("pCategory").value,
-          purpose: document.getElementById("pPurpose").value,
-          price: document.getElementById("pPrice").value.trim(),
-          installments: document.getElementById("pInstallments").value,
-          time: document.getElementById("pTime").value.trim() || "Immediate",
-          city: document.getElementById("pCity").value.trim(),
-          sector: document.getElementById("pSector").value.trim(),
-          road: document.getElementById("pRoad").value,
-          approach: document.getElementById("pApproach").value.trim() || "Standard Road",
-          mapQuery: `${document.getElementById("pSector").value.trim()}, ${document.getElementById("pCity").value.trim()}`,
-          area: document.getElementById("pArea").value.trim(),
-          coveredArea: document.getElementById("pCoveredArea").value.trim() || "N/A",
-          condition: document.getElementById("pCondition").value,
-          floors: document.getElementById("pFloors").value.trim() || "Ground",
-          shops: document.getElementById("pShops").value.trim() || "N/A",
-          rooms: document.getElementById("pRooms").value.trim() || "N/A",
-          baths: document.getElementById("pBaths").value.trim() || "N/A",
-          kitchens: document.getElementById("pKitchens").value.trim() || "N/A",
-          qualities,
-          description: document.getElementById("pDescription").value.trim(),
-          agentPhone: document.getElementById("pAgentPhone").value.trim(),
-          imageUrl: uploaded.secureUrl,
-          imagePublicId: uploaded.publicId,
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        };
-
-        const privateData = {
-          refNo,
-          ownerPhoneKey,
-          ownerName: document.getElementById("pOwnerName").value.trim(),
-          ownerPhone: formatInternationalPhone(ownerPhoneInputVal) || ownerPhoneInputVal,
-          exactAddress: document.getElementById("pExactAddress").value.trim(),
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        };
-
-        const batch = db.batch();
-        batch.set(propDocRef, publicData);
-        batch.set(db.collection("properties_private").doc(propId), privateData);
-        await batch.commit();
-
-        userPrivateDetailsMap[propId] = privateData;
-        persistUnlockedState();
-
-        statusText.textContent = `✓ Published! Reference #${refNo} is now live globally.`;
-        document.getElementById("propertyForm").reset();
-        document.getElementById("imagePreview").style.display = "none";
-        alert(`Property Registered Successfully!\nReference Number: ${refNo}\nBecause you posted this under ${currentSessionUser.phone}, it is automatically visible & unlocked for you, while locked for other users until WhatsApp OTP verification.`);
-        switchTab("browseTab");
-      } catch (error) {
-        console.error(error);
-        statusText.textContent = "Error: " + error.message;
-        alert("Failed to publish property: " + error.message);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    // =========================================================
-    // 6B. GOOGLE MAP PIN & LINK EXTRACTOR FOR SELLERS/LANDLORDS
-    // =========================================================
-    function extractGoogleMapLocation(rawInput) {
-      const val = (rawInput || "").trim();
-      if (!val) return "";
-      const atMatch = val.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
-      if (atMatch) return `${atMatch[1]}, ${atMatch[2]}`;
-      const dataMatch = val.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
-      if (dataMatch) return `${dataMatch[1]}, ${dataMatch[2]}`;
-      const qCoordMatch = val.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
-      if (qCoordMatch) return `${qCoordMatch[1]}, ${qCoordMatch[2]}`;
-      const qTextMatch = val.match(/[?&](?:q|query)=([^&]+)/);
-      if (qTextMatch) {
-        try { return decodeURIComponent(qTextMatch[1].replace(/\+/g, " ")); } catch (e) {}
-      }
-      const placeMatch = val.match(/\/maps\/place\/([^/@?]+)/);
-      if (placeMatch) {
-        try { return decodeURIComponent(placeMatch[1].replace(/\+/g, " ")); } catch (e) {}
-      }
-      return val;
-    }
-
-    function updateRegMapIframe(locationQuery) {
-      if (!locationQuery) return;
-      const iframe = document.getElementById("regMapPreview");
-      if (iframe) {
-        iframe.src = `https://maps.google.com/maps?q=${encodeURIComponent(locationQuery)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
-      }
-    }
-
-    function handleMapInputExtract() {
-      const inputEl = document.getElementById("pMapQuery");
-      const statusEl = document.getElementById("mapExtractStatus");
-      const extracted = extractGoogleMapLocation(inputEl.value);
-      if (extracted && extracted !== inputEl.value.trim()) {
-        inputEl.value = extracted;
-        statusEl.textContent = `✓ Extracted Google Map Pin: ${extracted}`;
-      } else if (extracted) {
-        statusEl.textContent = `✓ Map Pin Preview Updated: ${extracted}`;
-      }
-      updateRegMapIframe(extracted);
-    }
-
-    function useCurrentGpsLocation() {
-      const inputEl = document.getElementById("pMapQuery");
-      const statusEl = document.getElementById("mapExtractStatus");
-      if (!navigator.geolocation) {
-        return alert("GPS location is not supported by your browser. Please type your area or paste a Google Maps link.");
-      }
-      statusEl.textContent = "Detecting exact GPS location from device...";
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const coords = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
-          inputEl.value = coords;
-          statusEl.textContent = `✓ GPS Coordinates Extracted: ${coords}`;
-          updateRegMapIframe(coords);
-        },
-        (err) => {
-          statusEl.textContent = "Could not access GPS (" + err.message + "). Please allow location permission or click 'Pin From City & Sector'.";
-        },
-        { enableHighAccuracy: true, timeout: 10000 }
+      const res = await fetch(
+        `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/${resourceType}/upload`,
+        { method: "POST", body: formData }
       );
+      if (!res.ok) throw new Error("Cloudinary upload failed");
+      const data = await res.json();
+      return data.secure_url;
     }
 
-    function syncMapFromAddressFields() {
-      const exact = document.getElementById("pExactAddress").value.trim();
-      const sector = document.getElementById("pSector").value.trim();
-      const city = document.getElementById("pCity").value.trim();
-      const combined = [exact, sector, city].filter(Boolean).join(", ");
-      if (!combined) {
-        return alert("Please enter City and Sector/Neighborhood first.");
-      }
-      document.getElementById("pMapQuery").value = combined;
-      document.getElementById("mapExtractStatus").textContent = `✓ Pinned on Google Map: ${combined}`;
-      updateRegMapIframe(combined);
-    }
-
-    // =========================================================
-    // 7. REAL-TIME FIRESTORE LISTINGS LISTENER & RENDERING
-    // =========================================================
-    function subscribeToProperties() {
-      db.collection("properties_public")
-        .onSnapshot(
-          (snapshot) => {
-            const cloudDocs = snapshot.docs
-              .map((doc) => ({
-                id: doc.id,
-                ...doc.data()
-              }))
-              .sort((a, b) => {
-                const ta = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
-                const tb = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
-                return tb - ta;
-              });
-            const cloudRefs = new Set(cloudDocs.map((d) => d.refNo));
-            const remainingStarters = starterProperties.filter((s) => !cloudRefs.has(s.refNo));
-            allProperties = [...cloudDocs, ...remainingStarters];
-            renderListings();
-          },
-          (error) => {
-            console.warn("Firestore read fallback:", error.message);
-            allProperties = [...starterProperties];
-            renderListings();
-          }
-        );
-    }
-
-    function renderListings() {
-      const kw = document.getElementById("filterKeyword").value.toLowerCase().trim();
-      const cat = document.getElementById("filterCategory").value;
-      const purp = document.getElementById("filterPurpose").value;
-      const road = document.getElementById("filterRoad").value;
-      const cond = document.getElementById("filterCondition").value;
-
-      const filtered = allProperties.filter((p) => {
-        const hay = `${p.refNo} ${p.title} ${p.city} ${p.sector} ${p.category} ${p.description}`.toLowerCase();
-        if (kw && !hay.includes(kw)) return false;
-        if (cat && p.category !== cat) return false;
-        if (purp && p.purpose !== purp) return false;
-        if (road && p.road !== road) return false;
-        if (cond && p.condition !== cond) return false;
-        return true;
-      });
-
-      document.getElementById("listingCount").textContent = filtered.length;
-      const container = document.getElementById("listingsContainer");
-
-      if (!filtered.length) {
-        container.innerHTML = `<div class="form-card" style="grid-column:1/-1; text-align:center;">No properties match your filter criteria.</div>`;
-        return;
-      }
-
-      const loggedPhoneKey = currentSessionUser ? currentSessionUser.phoneKey : "";
-
-      container.innerHTML = filtered.map((p) => {
-        // 1. Check if this property belongs to the currently logged-in mobile phone number
-        const propOwnerKey = p.ownerPhoneKey || normalizePhoneKey(p.ownerMobile || "");
-        const isOwnListing = Boolean(loggedPhoneKey && propOwnerKey && loggedPhoneKey === propOwnerKey);
-
-        // 2. Other owners' properties remain locked unless unlocked via verified WhatsApp OTP
-        const isUnlocked = Boolean(isOwnListing || unlockedPropertyIds.includes(p.id));
-
-        const priv = isUnlocked ? (userPrivateDetailsMap[p.id] || demoPrivateVault[p.id] || {}) : {};
-        if (isUnlocked && !userPrivateDetailsMap[p.id] && !p.isDemo) {
-          db.collection("properties_private").doc(p.id).get().then((snap) => {
-            if (snap.exists) {
-              userPrivateDetailsMap[p.id] = snap.data();
-              persistUnlockedState();
-              renderListings();
-            }
-          }).catch(() => {});
-        }
-
-        const effectiveExactAddress = priv.exactAddress || `${p.sector}, ${p.city}`;
-        const effectiveOwnerName = priv.ownerName || "Verified Property Owner";
-        const effectiveOwnerPhone = priv.ownerPhone || p.ownerMobile || "";
-        const mapSearch = encodeURIComponent(isUnlocked ? effectiveExactAddress : (p.sector + ", " + p.city));
-        const mapSrc = `https://maps.google.com/maps?q=${mapSearch}&t=&z=${isUnlocked ? 16 : 13}&ie=UTF8&iwloc=&output=embed`;
-
-        return `
-          <article class="prop-card">
-            <div class="prop-media">
-              <img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}" loading="lazy" />
-              <div class="prop-badge-top">
-                <span class="badge badge-cat">${escapeHtml(p.category)}</span>
-                <span class="badge badge-purpose">${escapeHtml(p.purpose)}</span>
-                <span class="badge badge-cond">${escapeHtml(p.condition)}</span>
-                ${isOwnListing ? `<span class="badge badge-own"><i class="fa-solid fa-user-check"></i> Your Listing</span>` : ""}
-              </div>
-              <span class="ref-tag">Ref: ${escapeHtml(p.refNo)}</span>
-            </div>
-
-            <div class="prop-body">
-              <div>
-                <div class="prop-price">${escapeHtml(p.price)} <small>• ${escapeHtml(p.installments)}</small></div>
-                <h3 class="prop-title">${escapeHtml(p.title)}</h3>
-                <div class="prop-loc">
-                  <i class="fa-solid fa-location-dot" style="color:var(--danger);"></i>
-                  <span>${escapeHtml(p.sector)}, ${escapeHtml(p.city)} (${escapeHtml(p.road)})</span>
-                </div>
-              </div>
-
-              <div class="specs-grid">
-                <div class="spec-item"><strong>${escapeHtml(p.area)}</strong><span>Total Area</span></div>
-                <div class="spec-item"><strong>${escapeHtml(p.coveredArea)}</strong><span>Covered Area</span></div>
-                <div class="spec-item"><strong>${escapeHtml(p.floors)}</strong><span>Floors</span></div>
-                <div class="spec-item"><strong>${escapeHtml(p.rooms)}</strong><span>Rooms / Halls</span></div>
-                <div class="spec-item"><strong>${escapeHtml(p.baths)}</strong><span>Bathrooms</span></div>
-                <div class="spec-item"><strong>${escapeHtml(p.kitchens)}</strong><span>Kitchens / Shops: ${escapeHtml(p.shops)}</span></div>
-              </div>
-
-              <div class="chips">
-                <span class="chip"><i class="fa-solid fa-road"></i> ${escapeHtml(p.road)} (${escapeHtml(p.approach)})</span>
-                <span class="chip"><i class="fa-regular fa-clock"></i> ${escapeHtml(p.time)}</span>
-                ${(p.qualities || []).slice(0, 6).map(q => `<span class="chip">${escapeHtml(q)}</span>`).join("")}
-              </div>
-
-              <!-- Google Map Integration -->
-              <div class="map-box">
-                <iframe src="${mapSrc}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Google Map for ${escapeHtml(p.refNo)}"></iframe>
-                ${
-                  isUnlocked
-                    ? `<div class="map-locked-note" style="background:#ecfdf5; color:#065f46; border-color:#a7f3d0;">
-                         <i class="fa-solid fa-location-crosshairs"></i> <strong>Exact Address Visible:</strong> ${escapeHtml(effectiveExactAddress)}
-                       </div>`
-                    : `<div class="map-locked-note">
-                         <i class="fa-solid fa-eye-slash"></i> Exact House/Plot Street Address locked until WhatsApp OTP Unlock
-                       </div>`
-                }
-              </div>
-
-              <!-- Dual Phone Numbers (Agent Public / Owner Locked or Unlocked) -->
-              <div class="contact-box">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.78rem; color:var(--muted);">
-                  <span>Direct Ad Link: <code>?ref=${escapeHtml(p.refNo)}</code></span>
-                  <button type="button" class="btn btn-outline btn-sm" style="padding:4px 10px; font-size:0.76rem;" onclick="copyPropertyAdLink('${escapeHtml(p.refNo)}')">
-                    <i class="fa-solid fa-share-nodes"></i> Copy Ad Link
-                  </button>
-                </div>
-                <div class="contact-row">
-                  <span><i class="fa-solid fa-headset" style="color:var(--primary);"></i> <strong>Agent / Ref # (${escapeHtml(p.refNo)}):</strong></span>
-                  <a href="tel:${escapeHtml(p.agentPhone)}" style="font-weight:700; color:var(--primary); text-decoration:none;">${escapeHtml(p.agentPhone)}</a>
-                </div>
-
-                ${
-                  isUnlocked
-                    ? `<div class="contact-row owner-unlocked" style="flex-direction:column; align-items:stretch; gap:6px;">
-                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                           <div>
-                             <div style="font-size:0.75rem; color:#065f46; font-weight:700;">${isOwnListing ? "YOUR OWN PROPERTY (VISIBLE)" : "DIRECT OWNER UNLOCKED (WHATSAPP OTP VERIFIED)"}</div>
-                             <div style="font-size:0.86rem; color:#064e3b;"><strong>Verified Owner:</strong> ${escapeHtml(effectiveOwnerName)}</div>
-                             <div style="font-size:0.88rem; color:#064e3b;"><strong>Owner Phone:</strong> <a href="tel:${escapeHtml(effectiveOwnerPhone)}" style="font-weight:800; color:#065f46; text-decoration:underline;">${escapeHtml(effectiveOwnerPhone || "N/A")}</a></div>
-                           </div>
-                           ${effectiveOwnerPhone ? `<a class="btn btn-accent btn-sm" href="https://wa.me/${effectiveOwnerPhone.replace(/[^0-9]/g, '')}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>` : ""}
-                         </div>
-                         <div style="font-size:0.82rem; color:#065f46; border-top:1px solid #a7f3d0; padding-top:5px;">
-                           <i class="fa-solid fa-location-dot"></i> <strong>Exact Address:</strong> ${escapeHtml(effectiveExactAddress)}
-                         </div>
-                       </div>`
-                    : `<div class="contact-row owner-locked">
-                         <div>
-                           <div style="font-size:0.75rem; color:#991b1b; font-weight:700;"><i class="fa-solid fa-lock"></i> OTHER OWNER LOCKED</div>
-                           <span style="font-family:monospace; font-weight:700; color:#7f1d1d;">+92 3XX-XXXXXXX</span>
-                         </div>
-                         <button class="btn btn-gold btn-sm" onclick="openUnlockModal('${p.id}')">
-                           <i class="fa-solid fa-unlock"></i> Unlock ($10 / $25)
-                         </button>
-                       </div>`
-                }
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
-
-    // =========================================================
-    // 8. DIRECT OWNER UNLOCK FLOW & FIRESTORE RECORDING
-    // =========================================================
-    function openUnlockModal(propId) {
-      const prop = allProperties.find((item) => item.id === propId);
-      if (!prop) return;
-      document.getElementById("unlockPropId").value = prop.id;
-      document.getElementById("modalPropRef").textContent = prop.refNo;
-      document.getElementById("modalPropTitle").textContent = prop.title;
-      if (currentSessionUser && currentSessionUser.phone) {
-        document.getElementById("unlockMobile").value = currentSessionUser.phone;
-      } else if (verifiedMobileNumber) {
-        document.getElementById("unlockMobile").value = verifiedMobileNumber;
-      }
-      document.getElementById("unlockModal").classList.add("open");
-    }
-
-    async function submitUnlockRequest(e) {
-      e.preventDefault();
-
-      const propId = document.getElementById("unlockPropId").value;
-      const prop = allProperties.find((item) => item.id === propId);
-      const mobile = formatInternationalPhone(document.getElementById("unlockMobile").value.trim()) || document.getElementById("unlockMobile").value.trim();
-      const method = document.getElementById("unlockMethod").value;
-      const trxId = document.getElementById("unlockTrxId").value.trim();
-
-      if (!propId || !mobile || !trxId) {
-        return alert("Please fill in your Mobile Number and Transaction ID.");
-      }
-
-      const expectedOtp = generateDeterministicOtp(prop ? prop.refNo : propId, trxId);
-      const enteredOtp = (document.getElementById("otpCodeInput").value || "").trim();
-      const isOtpOk = Boolean(enteredOtp && enteredOtp === expectedOtp);
-      if (isOtpOk) {
-        mobileOtpVerified = true;
-        verifiedMobileNumber = mobile;
-        localStorage.setItem("ace_verified_mobile", verifiedMobileNumber);
-        updateAuthUI();
-      }
-
-      const safePhoneKey = normalizePhoneKey(mobile) || "guest";
-      const reqDocId = `${safePhoneKey}_${propId}`;
+    async function handleCreateProperty(event) {
+      event.preventDefault();
+      const { db, collection, doc, setDoc, deleteDoc } = window.aceDb;
+      const btn = document.getElementById("save-listing-btn");
+      btn.disabled = true;
 
       try {
-        await db.collection("unlock_requests").doc(reqDocId).set({
-          userId: safePhoneKey,
-          propertyId: propId,
-          propertyRef: prop ? prop.refNo : propId,
-          propertyTitle: prop ? prop.title : "",
-          buyerMobile: mobile,
-          paymentMethod: method,
-          transactionId: trxId,
-          otpVerified: isOtpOk,
-          assignedOtp: expectedOtp,
-          status: isOtpOk ? "Approved" : "Pending Verification",
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
+        const status = normalizeStatus(document.getElementById("prop-status").value);
+        const autoDeleteSold = document.getElementById("create-auto-delete-sold").checked;
+        const propRef = document.getElementById("prop-ref").value.trim();
+        const id = `${Date.now()}_${propRef.replace(/\W+/g, "") || "prop"}`;
 
-        if (isOtpOk) {
-          await unlockPropertyImmediately(propId);
-          alert("WhatsApp OTP Verified! Direct Owner Contact & Exact Address are now unlocked.");
-        } else {
-          alert("Payment & Unlock Request submitted to Firestore! Enter the OTP replied on WhatsApp (or approve in Unlock Approvals) to view the owner contact.");
-        }
-
-        closeModal("unlockModal");
-        loadUnlockRequests();
-      } catch (err) {
-        console.error("Firestore unlock request error:", err);
-        if (isOtpOk) {
-          await unlockPropertyImmediately(propId);
-          closeModal("unlockModal");
-        } else {
-          alert("Could not submit unlock request: " + err.message);
-        }
-      }
-    }
-
-    async function approveUnlockRequest(requestId, propertyId, buyerPhoneKey) {
-      try {
-        await db.collection("unlock_requests").doc(requestId).update({
-          status: "Approved",
-          approvedAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-        if (buyerPhoneKey && propertyId) {
-          try {
-            await db.collection("users").doc(buyerPhoneKey).set({
-              unlockedPropertyIds: firebase.firestore.FieldValue.arrayUnion(propertyId)
-            }, { merge: true });
-          } catch (e) {}
-        }
-        if (propertyId) {
-          await unlockPropertyImmediately(propertyId);
-        }
-        alert("Request Approved in Firestore! Direct Owner contact and exact address are now unlocked.");
-        loadUnlockRequests();
-      } catch (err) {
-        alert("Approval error: " + err.message);
-      }
-    }
-
-    async function loadUnlockRequests() {
-      const listEl = document.getElementById("unlockRequestsList");
-      if (!listEl) return;
-      try {
-        const snap = await db.collection("unlock_requests").get();
-        if (snap.empty) {
-          listEl.innerHTML = `<p style="color:var(--muted);">No unlock transactions logged yet.</p>`;
+        if (status === "sold" && autoDeleteSold) {
+          alert("Listing marked Sold with auto-delete enabled — not added as active.");
+          document.getElementById("property-form").reset();
           return;
         }
-        const sortedDocs = snap.docs.sort((a, b) => {
-          const ta = a.data().createdAt && a.data().createdAt.seconds ? a.data().createdAt.seconds : 0;
-          const tb = b.data().createdAt && b.data().createdAt.seconds ? b.data().createdAt.seconds : 0;
-          return tb - ta;
-        });
-        const renderedItems = await Promise.all(sortedDocs.map(async (d) => {
-          const r = d.data();
-          let priv = demoPrivateVault[r.propertyId] || userPrivateDetailsMap[r.propertyId] || {};
-          if (r.propertyId && !priv.ownerPhone && !demoPrivateVault[r.propertyId]) {
-            try {
-              const privSnap = await db.collection("properties_private").doc(r.propertyId).get();
-              if (privSnap.exists) {
-                priv = privSnap.data();
-                userPrivateDetailsMap[r.propertyId] = priv;
-              }
-            } catch (e) {}
-          }
-          const buyerWa = normalizePhoneKey(r.buyerMobile || "");
-          const waOtpMsg = encodeURIComponent(
-            `ACE PROPERTY: Your Transaction ID (${r.transactionId}) for Ref ${r.propertyRef} is verified. Your OTP is: ${r.assignedOtp || generateDeterministicOtp(r.propertyRef, r.transactionId)}`
-          );
 
-          return `
-            <div style="border:1px solid var(--border); border-radius:10px; padding:14px; background:#f8fafc; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
-              <div>
-                <strong>Ref: ${escapeHtml(r.propertyRef)}</strong> — ${escapeHtml(r.propertyTitle)}<br/>
-                <small>Mobile: <strong>${escapeHtml(r.buyerMobile)}</strong> | WhatsApp OTP Code: <strong>${escapeHtml(r.assignedOtp || generateDeterministicOtp(r.propertyRef, r.transactionId))}</strong></small><br/>
-                <small>Payment: ${escapeHtml(r.paymentMethod)} | <strong>Trx ID: ${escapeHtml(r.transactionId)}</strong></small>
-              </div>
-              <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-                ${r.status !== "Approved" ? `<button class="btn btn-gold btn-sm" onclick="approveUnlockRequest('${d.id}', '${escapeHtml(r.propertyId || "")}', '${escapeHtml(buyerWa)}')"><i class="fa-solid fa-check"></i> Approve &amp; Unlock</button>` : `<button class="btn btn-outline btn-sm" onclick="unlockPropertyImmediately('${escapeHtml(r.propertyId || "")}')"><i class="fa-solid fa-eye"></i> View Unlocked Card</button>`}
-                ${buyerWa ? `<a class="btn btn-accent btn-sm" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=${buyerWa}&text=${waOtpMsg}"><i class="fa-brands fa-whatsapp"></i> Send OTP to Buyer</a>` : ""}
-                <span class="pill ${r.status === "Approved" ? "pill-ok" : "pill-warn"}">${escapeHtml(r.status || "Pending Verification")}</span>
-              </div>
-            </div>
-          `;
-        }));
-        listEl.innerHTML = renderedItems.join("");
-      } catch (err) {
-        listEl.innerHTML = `<p style="color:var(--muted);">Unable to load unlock logs: ${escapeHtml(err.message)}</p>`;
-      }
-    }
+        const photoFiles = Array.from(document.getElementById("prop-photos").files || []);
+        const videoFile = document.getElementById("prop-video").files[0] || null;
 
-    // =========================================================
-    // 9. ONE-CLICK MIGRATE STARTER LISTINGS TO CLOUDINARY & FIRESTORE
-    // =========================================================
-    async function uploadRemoteImageUrlToCloudinary(imageUrl, refNo) {
-      const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
-      const formData = new FormData();
-      formData.append("file", imageUrl);
-      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-      formData.append("folder", "aceproperty_listings");
-      formData.append("public_id", `${refNo.toLowerCase()}_${Date.now()}`);
-
-      const response = await fetch(url, { method: "POST", body: formData });
-      if (!response.ok) {
-        const errText = await response.text();
-        throw new Error("Cloudinary upload error: " + errText);
-      }
-      const data = await response.json();
-      return {
-        secureUrl: data.secure_url,
-        publicId: data.public_id
-      };
-    }
-
-    async function syncStarterPropertiesToCloud() {
-      const btn = document.getElementById("syncStarterBtn");
-      const statusEl = document.getElementById("syncStarterStatus");
-
-      btn.disabled = true;
-      let syncedCount = 0;
-      let skippedCount = 0;
-
-      try {
-        statusEl.textContent = "Checking existing Firestore listings...";
-        const existingSnap = await db.collection("properties_public").get();
-        const existingRefs = new Set(existingSnap.docs.map((d) => d.data().refNo));
-
-        for (let i = 0; i < starterProperties.length; i++) {
-          const item = starterProperties[i];
-          if (existingRefs.has(item.refNo)) {
-            skippedCount++;
-            continue;
-          }
-
-          statusEl.textContent = `Uploading ${item.refNo} (${i + 1}/${starterProperties.length}) to Cloudinary & Firestore...`;
-
-          let finalImageUrl = item.imageUrl;
-          let finalPublicId = "";
-          try {
-            const uploaded = await uploadRemoteImageUrlToCloudinary(item.imageUrl, item.refNo);
-            finalImageUrl = uploaded.secureUrl;
-            finalPublicId = uploaded.publicId;
-          } catch (imgErr) {
-            console.warn(`Cloudinary remote fetch fallback for ${item.refNo}:`, imgErr.message);
-          }
-
-          const propDocRef = db.collection("properties_public").doc(item.id);
-          const { id, isDemo, ...cleanPublicFields } = item;
-
-          const publicPayload = {
-            ...cleanPublicFields,
-            imageUrl: finalImageUrl,
-            imagePublicId: finalPublicId,
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-          };
-
-          const privInfo = demoPrivateVault[item.id] || {
-            ownerName: "Verified Owner — " + item.refNo,
-            ownerPhone: item.agentPhone || "+92 300 6604229",
-            exactAddress: `${item.sector}, ${item.city}`
-          };
-
-          const privatePayload = {
-            refNo: item.refNo,
-            ownerPhoneKey: item.ownerPhoneKey || ADMIN_PHONE_KEY,
-            ownerName: privInfo.ownerName,
-            ownerPhone: privInfo.ownerPhone,
-            exactAddress: privInfo.exactAddress,
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-          };
-
-          const batch = db.batch();
-          batch.set(propDocRef, publicPayload);
-          batch.set(db.collection("properties_private").doc(item.id), privatePayload);
-          await batch.commit();
-          syncedCount++;
+        const photoUrls = [];
+        for (const f of photoFiles) {
+          photoUrls.push(await uploadToCloudinary(f, "image"));
         }
 
-        statusEl.textContent = `✓ Done! Synced ${syncedCount} new listings (${skippedCount} already in Firestore).`;
-        alert(`Sync Complete!\n\nNewly added to Firebase Firestore & Cloudinary: ${syncedCount}\nAlready existed in Firestore: ${skippedCount}`);
+        let videoUrl = "";
+        if (videoFile) {
+          videoUrl = await uploadToCloudinary(videoFile, "video");
+        }
+
+        const propertyDoc = {
+          id,
+          title: document.getElementById("prop-title").value.trim(),
+          propRef,
+          category: document.getElementById("prop-category").value,
+          status,
+          location: document.getElementById("prop-location").value.trim(),
+          price: document.getElementById("prop-price").value.trim(),
+          specs: document.getElementById("prop-specs").value.trim(),
+          ownerPhone: document.getElementById("owner-phone").value.trim(),
+          description: document.getElementById("prop-desc").value.trim(),
+          photoUrls,
+          videoUrl,
+          views: 1,
+          createdAt: Date.now()
+        };
+
+        await setDoc(doc(db, "properties", id), propertyDoc);
+        document.getElementById("property-form").reset();
+        await loadProperties();
       } catch (err) {
-        console.error("Sync error:", err);
-        statusEl.textContent = "Error: " + err.message;
-        alert("Sync failed: " + err.message);
+        console.error(err);
+        alert("Error saving property: " + err.message);
       } finally {
         btn.disabled = false;
       }
     }
 
-    // =========================================================
-    // 10. UTILITIES, TABS & MODALS
-    // =========================================================
-    function switchTab(tabId) {
-      document.querySelectorAll(".section-panel").forEach((el) => el.classList.remove("active"));
-      document.querySelectorAll(".tab-btn").forEach((el) => el.classList.remove("active"));
-      document.getElementById(tabId).classList.add("active");
-      document.getElementById("btn-" + tabId).classList.add("active");
-      if (tabId === "adminTab") loadUnlockRequests();
+    async function loadProperties() {
+      const { db, collection, getDocs } = window.aceDb;
+      const snap = await getDocs(collection(db, "properties"));
+      allProperties = [];
+      snap.forEach((d) => {
+        const item = d.data();
+        item.id = item.id || d.id;
+        item.status = normalizeStatus(item.status);
+        allProperties.push(item);
+      });
+      allProperties.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      renderFilteredProperties();
     }
 
-    function openVerifyModal() {
-      if (currentSessionUser && currentSessionUser.phone) {
-        document.getElementById("globalMobileInput").value = currentSessionUser.phone;
+    function setFilter(filterName, btnEl) {
+      currentFilter = filterName;
+      document.querySelectorAll(".filter-btn").forEach((b) => {
+        b.classList.remove("active");
+        b.classList.add("secondary");
+      });
+      if (btnEl) {
+        btnEl.classList.add("active");
+        btnEl.classList.remove("secondary");
       }
-      document.getElementById("verifyModal").classList.add("open");
+      renderFilteredProperties();
     }
 
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function renderFilteredProperties() {
+      const filtered =
+        currentFilter === "all"
+          ? allProperties
+          : allProperties.filter((p) => normalizeStatus(p.status) === currentFilter);
 
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return "";
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-    }
+      document.getElementById("listing-count").textContent = filtered.length;
+      const container = document.getElementById("listings-container");
 
-    function applyUrlRefFilter() {
-      const params = new URLSearchParams(window.location.search);
-      const refParam = (params.get("ref") || "").trim();
-      if (refParam) {
-        const kwInput = document.getElementById("filterKeyword");
-        if (kwInput) {
-          kwInput.value = refParam;
-          renderListings();
-          const listingsEl = document.getElementById("listingsContainer");
-          if (listingsEl) {
-            listingsEl.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
-        }
-      }
-    }
-
-    function copyPropertyAdLink(refNo) {
-      const shareUrl = `https://muhammadabubker.github.io/aceproperty/?ref=${encodeURIComponent(refNo)}`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(shareUrl).then(() => {
-          alert(`Ad Link Copied for ${refNo}:\n${shareUrl}\n\nPaste this link in Facebook or WhatsApp to open ${refNo} directly!`);
-        }).catch(() => {
-          prompt(`Copy this direct link for ${refNo}:`, shareUrl);
-        });
-      } else {
-        prompt(`Copy this direct link for ${refNo}:`, shareUrl);
-      }
-    }
-
-    // Initialize App
-    updateAuthUI();
-    initVisitorCounter();
-    hydrateUnlockedPrivateDetails().then(() => {
-      subscribeToProperties();
-      subscribeToApprovedUnlocks();
-      loadUnlockRequests();
-      applyUrlRefFilter();
-    });
-  </script>
-</body>
-</html>
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="
