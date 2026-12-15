@@ -372,6 +372,9 @@
     .badge-purpose { background: var(--accent); color: #fff; }
     .badge-cond { background: #fff; color: var(--dark); }
     .badge-own { background: #2563eb; color: #fff; }
+    .badge-status-sale { background: #16a34a; color: #fff; }
+    .badge-status-resale { background: #d97706; color: #fff; }
+    .badge-status-sold { background: #dc2626; color: #fff; }
     .ref-tag {
       position: absolute;
       bottom: 10px;
@@ -726,6 +729,15 @@
           </select>
         </div>
         <div class="field">
+          <label>Listing Status</label>
+          <select id="filterStatus" onchange="renderListings()">
+            <option value="">All Statuses</option>
+            <option value="Sale">Sale</option>
+            <option value="Resale">Resale</option>
+            <option value="Sold">Sold</option>
+          </select>
+        </div>
+        <div class="field">
           <button class="btn btn-primary" style="width:100%;" onclick="renderListings()"><i class="fa-solid fa-magnifying-glass"></i> Filter Listings</button>
         </div>
       </div>
@@ -792,6 +804,14 @@
                 <option value="For Sale">For Sale</option>
                 <option value="For Rent">For Rent</option>
                 <option value="Installments">For Sale on Installments</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Listing Status (Sale / Resale / Sold) *</label>
+              <select id="pStatus" required>
+                <option value="Sale">Sale</option>
+                <option value="Resale">Resale</option>
+                <option value="Sold">Sold</option>
               </select>
             </div>
             <div class="field">
@@ -1207,7 +1227,6 @@
       localStorage.setItem("ace_priv_vault", JSON.stringify(userPrivateDetailsMap));
     }
 
-    // Sample initial showcase properties (displayed alongside live Firestore records)
     const starterProperties = [
       {
         id: "demo-ap-101",
@@ -1216,6 +1235,7 @@
         title: "10 Marla Brand New Luxury House — Canal Road",
         category: "Residential / Domestic",
         purpose: "For Sale",
+        listingStatus: "Sale",
         price: "PKR 3.25 Crore",
         installments: "No (Full Cash / Advance)",
         time: "Immediate Possession",
@@ -1245,6 +1265,7 @@
         title: "Commercial Corner Plaza With 6 Front Shops & Basement",
         category: "Commercial",
         purpose: "For Sale",
+        listingStatus: "Sale",
         price: "PKR 6.80 Crore ($245,000)",
         installments: "Yes - Quarterly / Yearly",
         time: "1 Year Easy Installment Plan",
@@ -1274,6 +1295,7 @@
         title: "2 Kanal Industrial Shed & Warehouse With Heavy Load",
         category: "Industrial",
         purpose: "For Rent",
+        listingStatus: "Sale",
         price: "PKR 450,000 / Month ($1,620)",
         installments: "Yes - Monthly Installments",
         time: "Long Term Lease (3–10 Years)",
@@ -1303,6 +1325,7 @@
         title: "5 Marla Modern Designer House — Wapda Town Phase 1",
         category: "Residential / Domestic",
         purpose: "For Sale",
+        listingStatus: "Resale",
         price: "PKR 1.65 Crore",
         installments: "No (Full Cash / Advance)",
         time: "Immediate Possession",
@@ -1332,6 +1355,7 @@
         title: "1 Kanal Luxury Corner Bungalow — People's Colony No. 1",
         category: "Residential / Domestic",
         purpose: "For Sale",
+        listingStatus: "Resale",
         price: "PKR 6.90 Crore",
         installments: "Flexible / Negotiable",
         time: "Negotiable / Immediate",
@@ -1665,7 +1689,6 @@
           currentSessionUser = { phoneKey, phone: data.phone || formattedPhone, name: data.name || "Owner" };
           localStorage.setItem("ace_firestore_user", JSON.stringify(currentSessionUser));
 
-          // Restore any properties already unlocked on this user's Firestore account
           if (Array.isArray(data.unlockedPropertyIds)) {
             for (const pid of data.unlockedPropertyIds) {
               if (!unlockedPropertyIds.includes(pid)) {
@@ -1676,7 +1699,6 @@
           }
         }
 
-        // Pre-fill owner phone in registration form and unlock modal
         const ownerPhoneInput = document.getElementById("pOwnerPhone");
         if (ownerPhoneInput && !ownerPhoneInput.value) ownerPhoneInput.value = currentSessionUser.phone;
         const unlockMobileInput = document.getElementById("unlockMobile");
@@ -1698,7 +1720,6 @@
     function logoutMobileAccount() {
       currentSessionUser = null;
       localStorage.removeItem("ace_firestore_user");
-      // Reset unlocked list so other users' properties lock again when logged out
       unlockedPropertyIds = [];
       userPrivateDetailsMap = {};
       persistUnlockedState();
@@ -1807,7 +1828,6 @@
         });
     }
 
-    // Global WhatsApp OTP Verification Modal
     function triggerGlobalWhatsAppOtp() {
       const rawPhone = document.getElementById("globalMobileInput").value.trim();
       const phone = formatInternationalPhone(rawPhone);
@@ -1853,6 +1873,7 @@
       };
     }
 
+    // OTP = Property No first and last + Transaction ID's 2nd, 4th, 6th and last no.
     function generateDeterministicOtp(refNo, trxId) {
       const refDigits = (refNo || "").replace(/[^0-9]/g, "");
       const refFallback = (refNo || "").replace(/[^A-Za-z0-9]/g, "");
@@ -1862,11 +1883,17 @@
 
       const trxDigits = (trxId || "").replace(/[^0-9]/g, "");
       const trxFallback = (trxId || "").replace(/[^A-Za-z0-9]/g, "");
-      const tSrc = trxDigits.length >= 4 ? trxDigits : (trxFallback.length >= 4 ? trxFallback : "1234");
-      const firstTwoTrx = tSrc.slice(0, 2);
-      const lastTwoTrx = tSrc.slice(-2);
+      const tSrc = trxDigits.length >= 1 ? trxDigits : (trxFallback.length >= 1 ? trxFallback : "0");
+      const pickTrxChar = (oneBasedIdx) => {
+        if (tSrc.length >= oneBasedIdx) return tSrc[oneBasedIdx - 1];
+        return tSrc[tSrc.length - 1];
+      };
+      const secondTrx = pickTrxChar(2);
+      const fourthTrx = pickTrxChar(4);
+      const sixthTrx = pickTrxChar(6);
+      const lastTrx = tSrc[tSrc.length - 1];
 
-      return `${firstRef}${lastRef}${firstTwoTrx}${lastTwoTrx}`;
+      return `${firstRef}${lastRef}${secondTrx}${fourthTrx}${sixthTrx}${lastTrx}`;
     }
 
     function sendAutomatedWhatsAppOtpRequest() {
@@ -1914,7 +1941,6 @@
         }
       }
 
-      // Also persist unlocked property ID in Firestore user document if logged in
       if (currentSessionUser && currentSessionUser.phoneKey) {
         try {
           await db.collection("users").doc(currentSessionUser.phoneKey).set({
@@ -2016,6 +2042,7 @@
           title: document.getElementById("pTitle").value.trim(),
           category: document.getElementById("pCategory").value,
           purpose: document.getElementById("pPurpose").value,
+          listingStatus: document.getElementById("pStatus") ? document.getElementById("pStatus").value : "Sale",
           price: document.getElementById("pPrice").value.trim(),
           installments: document.getElementById("pInstallments").value,
           time: document.getElementById("pTime").value.trim() || "Immediate",
@@ -2185,14 +2212,17 @@
       const purp = document.getElementById("filterPurpose").value;
       const road = document.getElementById("filterRoad").value;
       const cond = document.getElementById("filterCondition").value;
+      const stFilter = document.getElementById("filterStatus") ? document.getElementById("filterStatus").value : "";
 
       const filtered = allProperties.filter((p) => {
         const hay = `${p.refNo} ${p.title} ${p.city} ${p.sector} ${p.category} ${p.description}`.toLowerCase();
+        const itemStatus = p.listingStatus || "Sale";
         if (kw && !hay.includes(kw)) return false;
         if (cat && p.category !== cat) return false;
         if (purp && p.purpose !== purp) return false;
         if (road && p.road !== road) return false;
         if (cond && p.condition !== cond) return false;
+        if (stFilter && itemStatus !== stFilter) return false;
         return true;
       });
 
@@ -2207,12 +2237,13 @@
       const loggedPhoneKey = currentSessionUser ? currentSessionUser.phoneKey : "";
 
       container.innerHTML = filtered.map((p) => {
-        // 1. Check if this property belongs to the currently logged-in mobile phone number
         const propOwnerKey = p.ownerPhoneKey || normalizePhoneKey(p.ownerMobile || "");
         const isOwnListing = Boolean(loggedPhoneKey && propOwnerKey && loggedPhoneKey === propOwnerKey);
+        const isAdminUser = Boolean(loggedPhoneKey && loggedPhoneKey === ADMIN_PHONE_KEY);
+        const itemStatus = p.listingStatus || "Sale";
+        const statusBadgeClass = itemStatus === "Sold" ? "badge-status-sold" : (itemStatus === "Resale" ? "badge-status-resale" : "badge-status-sale");
 
-        // 2. Other owners' properties remain locked unless unlocked via verified WhatsApp OTP
-        const isUnlocked = Boolean(isOwnListing || unlockedPropertyIds.includes(p.id));
+        const isUnlocked = Boolean(isOwnListing || isAdminUser || unlockedPropertyIds.includes(p.id));
 
         const priv = isUnlocked ? (userPrivateDetailsMap[p.id] || demoPrivateVault[p.id] || {}) : {};
         if (isUnlocked && !userPrivateDetailsMap[p.id] && !p.isDemo) {
@@ -2236,6 +2267,7 @@
             <div class="prop-media">
               <img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}" loading="lazy" />
               <div class="prop-badge-top">
+                <span class="badge ${statusBadgeClass}">${escapeHtml(itemStatus)}</span>
                 <span class="badge badge-cat">${escapeHtml(p.category)}</span>
                 <span class="badge badge-purpose">${escapeHtml(p.purpose)}</span>
                 <span class="badge badge-cond">${escapeHtml(p.condition)}</span>
@@ -2295,6 +2327,19 @@
                   <span><i class="fa-solid fa-headset" style="color:var(--primary);"></i> <strong>Agent / Ref # (${escapeHtml(p.refNo)}):</strong></span>
                   <a href="tel:${escapeHtml(p.agentPhone)}" style="font-weight:700; color:var(--primary); text-decoration:none;">${escapeHtml(p.agentPhone)}</a>
                 </div>
+                ${
+                  isAdminUser
+                    ? `<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; background:#fffbeb; border:1px solid #fde68a; padding:8px; border-radius:8px;">
+                         <select id="adminStatus_${escapeHtml(p.id)}" style="padding:5px 8px; border-radius:6px; border:1px solid #cbd5e1; font-size:0.8rem;">
+                           <option value="Sale" ${itemStatus === "Sale" ? "selected" : ""}>Sale</option>
+                           <option value="Resale" ${itemStatus === "Resale" ? "selected" : ""}>Resale</option>
+                           <option value="Sold" ${itemStatus === "Sold" ? "selected" : ""}>Sold</option>
+                         </select>
+                         <button type="button" class="btn btn-primary btn-sm" onclick="adminUpdatePropertyStatus('${escapeHtml(p.id)}', ${Boolean(p.isDemo)})">Save Status</button>
+                         <button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteProperty('${escapeHtml(p.id)}', '${escapeHtml(p.refNo)}', ${Boolean(p.isDemo)})"><i class="fa-solid fa-trash"></i> Delete</button>
+                       </div>`
+                    : ""
+                }
 
                 ${
                   isUnlocked
@@ -2326,6 +2371,50 @@
           </article>
         `;
       }).join("");
+    }
+
+    // =========================================================
+    // 7B. ADMIN (03006604229) STATUS (SALE/RESALE/SOLD) & DELETE
+    // =========================================================
+    async function adminUpdatePropertyStatus(propId, isDemo) {
+      if (!currentSessionUser || currentSessionUser.phoneKey !== ADMIN_PHONE_KEY) {
+        return alert("Only Admin (03006604229) can update property status.");
+      }
+      const sel = document.getElementById("adminStatus_" + propId);
+      const nextStatus = sel ? sel.value : "Sale";
+      try {
+        if (!isDemo) {
+          await db.collection("properties_public").doc(propId).update({
+            listingStatus: nextStatus,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
+        allProperties = allProperties.map((item) => item.id === propId ? { ...item, listingStatus: nextStatus } : item);
+        renderListings();
+        alert(`Status updated to ${nextStatus}.`);
+      } catch (err) {
+        alert("Failed to update status: " + err.message);
+      }
+    }
+
+    async function adminDeleteProperty(propId, refNo, isDemo) {
+      if (!currentSessionUser || currentSessionUser.phoneKey !== ADMIN_PHONE_KEY) {
+        return alert("Only Admin (03006604229) can delete property listings.");
+      }
+      if (!confirm(`Delete property ${refNo || propId}?`)) return;
+      try {
+        if (!isDemo) {
+          const batch = db.batch();
+          batch.delete(db.collection("properties_public").doc(propId));
+          batch.delete(db.collection("properties_private").doc(propId));
+          await batch.commit();
+        }
+        allProperties = allProperties.filter((item) => item.id !== propId);
+        renderListings();
+        alert(`Property ${refNo || propId} deleted.`);
+      } catch (err) {
+        alert("Failed to delete property: " + err.message);
+      }
     }
 
     // =========================================================
