@@ -739,8 +739,9 @@
             <option value="Sold">Sold</option>
           </select>
         </div>
-        <div class="field">
-          <button class="btn btn-primary" style="width:100%;" onclick="renderListings()"><i class="fa-solid fa-magnifying-glass"></i> Filter Listings</button>
+        <div class="field" style="display:flex; gap:6px;">
+          <button class="btn btn-primary" style="flex:1;" onclick="renderListings()"><i class="fa-solid fa-magnifying-glass"></i> Filter</button>
+          <button type="button" class="btn btn-outline" onclick="refreshAllFromFirestore()" title="Reload latest listings"><i class="fa-solid fa-rotate-right"></i></button>
         </div>
       </div>
     </div>
@@ -752,7 +753,7 @@
     <!-- Auth & Verification Strip -->
     <div class="auth-strip">
       <div class="status-indicators">
-        <span class="pill pill-ok"><i class="fa-solid fa-database"></i> Firestore Mobile Account System</span>
+        <span class="pill pill-ok"><i class="fa-solid fa-database"></i> Firestore Long-Polling Active</span>
         <span class="pill pill-warn" id="userVerificationStatus"><i class="fa-solid fa-user-lock"></i> Not Logged In — Login with Mobile &amp; Password</span>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1166,7 +1167,7 @@
 
   <script>
     // =========================================================
-    // 1. FIREBASE & CLOUDINARY CONFIGURATION (NO FIREBASE AUTH)
+    // 1. FIREBASE & CLOUDINARY CONFIGURATION (LONG-POLLING, NO QUIC STREAMING)
     // =========================================================
     const firebaseConfig = {
       apiKey: "AIzaSyD-Use-VkEP4eXEEFQKtdZnNRdRRjMcldk",
@@ -1184,6 +1185,14 @@
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
+    try {
+      db.settings({
+        experimentalForceLongPolling: true,
+        useFetchStreams: false
+      });
+    } catch (e) {
+      console.warn("Firestore settings fallback:", e.message);
+    }
     try { firebase.analytics(); } catch (e) {}
 
     const ADMIN_WHATSAPP_NUMBER = "923006604229";
@@ -1221,7 +1230,6 @@
     let allProperties = [];
     let unlockedPropertyIds = JSON.parse(localStorage.getItem("ace_unlocked_props") || "[]");
     let userPrivateDetailsMap = JSON.parse(localStorage.getItem("ace_priv_vault") || "{}");
-    let unlockRequestsUnsubscribe = null;
     let authModalMode = "login";
     let pendingRequestOtp = "";
 
@@ -2414,7 +2422,7 @@
 
         closeModal("accountModal");
         updateAuthUI();
-        subscribeToApprovedUnlocks();
+        await syncApprovedUnlocksOnce();
         await hydrateUnlockedPrivateDetails();
         renderListings();
       } catch (err) {
@@ -2494,46 +2502,44 @@
       return "";
     }
 
-    function subscribeToApprovedUnlocks() {
-      if (unlockRequestsUnsubscribe) {
-        unlockRequestsUnsubscribe();
-      }
-      unlockRequestsUnsubscribe = db.collection("unlock_requests")
-        .onSnapshot(async (snap) => {
-          const activeKey = getActivePhoneKey();
-          let changed = false;
-          for (const d of snap.docs) {
-            const data = d.data();
-            const reqKey = normalizePhoneKey(data.buyerMobile || data.userId || "");
-            const matchesUser = Boolean(activeKey && reqKey && activeKey === reqKey);
-            if (data.status === "Approved" && data.propertyId && matchesUser) {
-              if (!unlockedPropertyIds.includes(data.propertyId)) {
-                unlockedPropertyIds.push(data.propertyId);
+    async function syncApprovedUnlocksOnce() {
+      const activeKey = getActivePhoneKey();
+      if (!activeKey) return;
+      try {
+        const snap = await db.collection("unlock_requests").get();
+        let changed = false;
+        for (const d of snap.docs) {
+          const data = d.data();
+          const reqKey = normalizePhoneKey(data.buyerMobile || data.userId || "");
+          const matchesUser = Boolean(reqKey && activeKey === reqKey);
+          if (data.status === "Approved" && data.propertyId && matchesUser) {
+            if (!unlockedPropertyIds.includes(data.propertyId)) {
+              unlockedPropertyIds.push(data.propertyId);
+              changed = true;
+            }
+            if (!userPrivateDetailsMap[data.propertyId]) {
+              if (demoPrivateVault[data.propertyId]) {
+                userPrivateDetailsMap[data.propertyId] = demoPrivateVault[data.propertyId];
                 changed = true;
-              }
-              if (!userPrivateDetailsMap[data.propertyId]) {
-                if (demoPrivateVault[data.propertyId]) {
-                  userPrivateDetailsMap[data.propertyId] = demoPrivateVault[data.propertyId];
-                  changed = true;
-                } else {
-                  try {
-                    const privSnap = await db.collection("properties_private").doc(data.propertyId).get();
-                    if (privSnap.exists) {
-                      userPrivateDetailsMap[data.propertyId] = privSnap.data();
-                      changed = true;
-                    }
-                  } catch (err) {}
-                }
+              } else {
+                try {
+                  const privSnap = await db.collection("properties_private").doc(data.propertyId).get();
+                  if (privSnap.exists) {
+                    userPrivateDetailsMap[data.propertyId] = privSnap.data();
+                    changed = true;
+                  }
+                } catch (err) {}
               }
             }
           }
-          if (changed) {
-            persistUnlockedState();
-            renderListings();
-          }
-        }, (err) => {
-          console.warn("Approved unlocks listener:", err.message);
-        });
+        }
+        if (changed) {
+          persistUnlockedState();
+          renderListings();
+        }
+      } catch (err) {
+        console.warn("Approved unlocks fetch:", err.message);
+      }
     }
 
     function triggerGlobalWhatsAppOtp() {
@@ -2560,7 +2566,7 @@
       verifiedMobileNumber = formatInternationalPhone(document.getElementById("globalMobileInput").value);
       localStorage.setItem("ace_verified_mobile", verifiedMobileNumber);
       updateAuthUI();
-      subscribeToApprovedUnlocks();
+      await syncApprovedUnlocksOnce();
       await hydrateUnlockedPrivateDetails();
       renderListings();
       alert("Mobile Number Verified via WhatsApp OTP!");
@@ -2796,6 +2802,7 @@
         document.getElementById("propertyForm").reset();
         document.getElementById("imagePreview").style.display = "none";
         alert(`Property Registered Successfully!\nReference Number: ${refNo}\nBecause you posted this under ${currentSessionUser.phone}, it is automatically visible & unlocked for you, while locked for other users until WhatsApp OTP verification.`);
+        await loadPropertiesOnce();
         switchTab("browseTab");
       } catch (error) {
         console.error(error);
@@ -2885,33 +2892,36 @@
     }
 
     // =========================================================
-    // 7. REAL-TIME FIRESTORE LISTINGS LISTENER & RENDERING
+    // 7. ONE-TIME FIRESTORE LISTINGS FETCH & RENDERING (NO STREAMING)
     // =========================================================
-    function subscribeToProperties() {
-      db.collection("properties_public")
-        .onSnapshot(
-          (snapshot) => {
-            const cloudDocs = snapshot.docs
-              .map((doc) => ({
-                id: doc.id,
-                ...doc.data()
-              }))
-              .sort((a, b) => {
-                const ta = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
-                const tb = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
-                return tb - ta;
-              });
-            const cloudRefs = new Set(cloudDocs.map((d) => d.refNo));
-            const remainingStarters = starterProperties.filter((s) => !cloudRefs.has(s.refNo));
-            allProperties = [...cloudDocs, ...remainingStarters];
-            renderListings();
-          },
-          (error) => {
-            console.warn("Firestore read fallback:", error.message);
-            allProperties = [...starterProperties];
-            renderListings();
-          }
-        );
+    async function loadPropertiesOnce() {
+      try {
+        const snapshot = await db.collection("properties_public").get();
+        const cloudDocs = snapshot.docs
+          .map((doc) => ({
+            id: doc.id,
+            ...doc.data()
+          }))
+          .sort((a, b) => {
+            const ta = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
+            const tb = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
+            return tb - ta;
+          });
+        const cloudRefs = new Set(cloudDocs.map((d) => d.refNo));
+        const remainingStarters = starterProperties.filter((s) => !cloudRefs.has(s.refNo));
+        allProperties = [...cloudDocs, ...remainingStarters];
+      } catch (error) {
+        console.warn("Firestore read fallback:", error.message);
+        allProperties = [...starterProperties];
+      }
+      renderListings();
+    }
+
+    async function refreshAllFromFirestore() {
+      await loadPropertiesOnce();
+      await syncApprovedUnlocksOnce();
+      await hydrateUnlockedPrivateDetails();
+      renderListings();
     }
 
     function renderListings() {
@@ -3060,7 +3070,7 @@
                            </div>
                            ${effectiveOwnerPhone ? `<a class="btn btn-accent btn-sm" href="https://wa.me/${effectiveOwnerPhone.replace(/[^0-9]/g, '')}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>` : ""}
                          </div>
-                         <div style="font-size:0.82rem; color:#065f46; border-top:1px solid #a7f3d0; padding-top:5px;">
+                         <div style="font-size:0.82rem; color:#064e3b; border-top:1px solid #a7f3d0; padding-top:5px;">
                            <i class="fa-solid fa-location-dot"></i> <strong>Exact Address:</strong> ${escapeHtml(effectiveExactAddress)}
                          </div>
                        </div>`
@@ -3367,6 +3377,7 @@
 
         statusEl.textContent = `✓ Done! Synced ${syncedCount} new listings (${skippedCount} already in Firestore).`;
         alert(`Sync Complete!\n\nNewly added to Firebase Firestore & Cloudinary: ${syncedCount}\nAlready existed in Firestore: ${skippedCount}`);
+        await loadPropertiesOnce();
       } catch (err) {
         console.error("Sync error:", err);
         statusEl.textContent = "Error: " + err.message;
@@ -3435,13 +3446,13 @@
       }
     }
 
-    // Initialize App
+    // Initialize App (One-time fetch on load, no long-lived Listen/channel stream)
     updateAuthUI();
     initVisitorCounter();
-    hydrateUnlockedPrivateDetails().then(() => {
-      subscribeToProperties();
-      subscribeToApprovedUnlocks();
-      loadUnlockRequests();
+    hydrateUnlockedPrivateDetails().then(async () => {
+      await loadPropertiesOnce();
+      await syncApprovedUnlocksOnce();
+      await loadUnlockRequests();
       applyUrlRefFilter();
     });
   </script>
